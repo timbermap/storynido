@@ -437,6 +437,11 @@ export interface PageReviewRequest {
   visualBible?: string;
   /** Contrato del pedido para el dibujo (`imageContractNote`, DECISIONS 333). */
   contract?: string;
+  /**
+   * Secundarios que esta página incluye, con su aspecto fijo (`secondaryCheck`, DECISIONS 361):
+   * especie, género, pelo, colores y ropa no cambian de una página a otra.
+   */
+  secondaries?: string;
 }
 
 /** Revisión del libro entero (miniaturas de todas las páginas contra la biblia visual). */

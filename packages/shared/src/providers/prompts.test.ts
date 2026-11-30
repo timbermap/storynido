@@ -30,6 +30,7 @@ import {
   bookBibleSummary,
   mainCastMember,
   sceneIncludes,
+  secondaryCheck,
   sceneOutfit,
   varyShots,
   visualBibleCheck,
@@ -388,6 +389,26 @@ describe('revisión del libro entero', () => {
     expect(mainCastMember({ cast: [classmate, teacher], scenes })).toEqual(teacher);
     expect(mainCastMember({ cast: [classmate], scenes })).toBeNull();
     expect(mainCastMember(null)).toBeNull();
+  });
+
+  it('la revisión de cada página recibe la ficha de los secundarios que la escena incluye (DECISIONS 361)', () => {
+    const dog = { name: 'Tino', look: 'small brown dog with a white chest and a red collar' };
+    const dentist = {
+      role: 'the dentist',
+      name: null,
+      gender: 'female' as const,
+      look: 'short black hair, light blue scrubs',
+    };
+    const both = secondaryCheck({
+      companion: dog,
+      cast: [dentist, classmate],
+      scene: scene(0, ['Sofi', 'Tino wagging his tail', 'the dentist']),
+    });
+    expect(both).toContain('Tino (recurring companion, second reference image): small brown dog');
+    expect(both).toContain('the dentist: female, short black hair, light blue scrubs');
+    expect(both).not.toContain('classmate');
+    expect(secondaryCheck({ companion: dog, cast: [dentist], scene: scene(1, ['Sofi']) })).toBe('');
+    expect(secondaryCheck({ companion: dog, cast: [dentist], scene: null })).toBe('');
   });
 
   it('resume la biblia visual y qué tiene cada página', () => {
