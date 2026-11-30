@@ -12,6 +12,11 @@ export const routing = defineRouting({
   // Sin cookie automática: next-intl la guardaba al visitar cualquier página en un idioma y desde
   // ahí ignoraba la IP. La elección a mano la guarda la web (lib/locale-choice).
   localeCookie: false,
+  // Sin cabecera `Link` con hreflang: next-intl la arma con el mismo slug en los tres idiomas
+  // (/pt/eventos/temas/graduacion, /en/blog/<slug en español>) y con un x-default sin idioma que
+  // redirige con 307. Google rastreaba esas URLs: 404 y «Google eligió otra canónica». El hreflang
+  // correcto ya va en el <head> de cada página (lib/seo, DECISIONS 362).
+  alternateLinks: false,
   pathnames: {
     '/': '/',
     // Solo desarrollo: la home con sesión con datos de prueba (da 404 en producción).
