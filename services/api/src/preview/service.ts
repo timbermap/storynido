@@ -69,6 +69,7 @@ import {
   pageOutfitNote,
   describeLookCharacter,
   lookMustKeep,
+  secondaryCheck,
   type CharacterLook,
   coverOutfit,
   coverProps,
@@ -2185,6 +2186,11 @@ export class PreviewService {
                   mustKeep: reviewMustKeep,
                   scene,
                   visualBible: scene ? visualBibleCheck(preview.plan, scene) : '',
+                  secondaries: secondaryCheck({
+                    companion,
+                    cast: preview.plan?.cast ?? null,
+                    scene,
+                  }),
                 }),
               );
             } catch (error) {

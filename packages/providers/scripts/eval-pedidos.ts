@@ -68,6 +68,7 @@ import {
   TOUCH_FREE_REWRITE,
   imageContractNote,
   spanishVoiceFor,
+  secondaryCheck,
   visualBibleCheck,
   withChildName,
   type ContractClauseId,
@@ -634,6 +635,12 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
             scene,
             visualBible: index === 0 ? '' : visualBibleCheck(storyPlan, scene),
             contract: note,
+            // Igual que el worker (DECISIONS 361).
+            secondaries: secondaryCheck({
+              companion: storyPlan.companion,
+              cast: storyPlan.cast,
+              scene,
+            }),
           });
         } catch (error) {
           // El worker redibuja la página más pudorosa si el filtro bloquea la revisión; acá queda

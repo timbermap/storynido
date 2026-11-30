@@ -83,6 +83,7 @@ import {
   pageOutfitNote,
   describeLookCharacter,
   lookMustKeep,
+  secondaryCheck,
   visualBibleCheck,
   visualBibleNote,
   catalogPrices,
@@ -1447,6 +1448,14 @@ export function generationHandlers(deps: Deps): PipelineHandlers {
       scene: index === 0 ? null : (snapshot.scenes?.[index - 1] ?? null),
       visualBible: index === 0 ? '' : visualBibleCheck(snapshot, snapshot.scenes?.[index - 1]),
       contract,
+      secondaries:
+        index === 0
+          ? ''
+          : secondaryCheck({
+              companion: snapshot.companion,
+              cast: snapshot.cast,
+              scene: snapshot.scenes?.[index - 1],
+            }),
     });
 
     const indices = Array.from({ length: total }, (_, index) => index);

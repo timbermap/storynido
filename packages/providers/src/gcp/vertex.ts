@@ -1359,7 +1359,14 @@ second tower outside the window", "the protagonist wears pajamas". Never repeat 
 what is shown instead); never mention text or letters. Empty array when status is pass.
 
 Protagonist: ${request.character}
-Essential traits (must match in every illustration): ${request.mustKeep.join('; ') || 'none'}
+Essential traits (must match in every illustration): ${request.mustKeep.join('; ') || 'none'}${
+            request.secondaries
+              ? `
+Recurring supporting characters in this page (each must look exactly as described: same species, gender, apparent age, hair,
+colors and clothes; an animal stays that animal with the same fur color, never a person; a different look is a critical repair
+that names who changed): ${request.secondaries}`
+              : ''
+          }
 ${scene}
 Page text: ${request.text ?? '(cover: no text)'}${
             request.contract
