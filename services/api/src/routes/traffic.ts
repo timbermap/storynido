@@ -11,8 +11,9 @@ import {
   cleanLabel,
   cleanPath,
   detailKey,
+  looksAutomated,
 } from '../traffic/classify';
-import { buildReport, recordHit, type TrafficDay } from '../traffic/service';
+import { buildReport, recordHit, recordRobot, type TrafficDay } from '../traffic/service';
 
 type HitBody = z.output<(typeof apiRoutes)['trafficHit']['body']>;
 
@@ -28,8 +29,22 @@ export function registerTrafficRoutes(app: FastifyInstance): void {
 
   addRoute(app, apiRoutes.trafficHit, {}, async (request) => {
     const body = request.body as HitBody;
-    const device = classifyDevice(request.headers['user-agent']);
-    if (!device) return { ok: true as const };
+    const header = (name: string) => {
+      const value = request.headers[name];
+      return Array.isArray(value) ? value.join(',') : value;
+    };
+    const device = classifyDevice(header('user-agent'));
+    const robot = looksAutomated({
+      userAgent: header('user-agent'),
+      acceptLanguage: header('accept-language'),
+      secChUa: header('sec-ch-ua'),
+      automated: body.automated,
+    });
+    if (robot || !device) {
+      // Los robots se cuentan aparte (cuántos y de qué país) para que no inflen las visitas.
+      if (!body.event) await recordRobot(db, dayOf(new Date()), cleanCountry(body.country));
+      return { ok: true as const };
+    }
     const source = classifySource(body.utmSource, body.referrer, body.clickId);
     await recordHit(db, {
       day: dayOf(new Date()),

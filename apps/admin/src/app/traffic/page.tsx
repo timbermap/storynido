@@ -210,7 +210,11 @@ function FunnelTable({
 }
 
 /** Barras por día: visitas (fuerte) y entradas (suave), con el valor al pasar el mouse. */
-function DailyViews({ daily }: { daily: { day: string; views: number; entries: number }[] }) {
+function DailyViews({
+  daily,
+}: {
+  daily: { day: string; views: number; entries: number; robots: number }[];
+}) {
   const max = Math.max(1, ...daily.map((day) => day.views));
   return (
     <div
@@ -222,7 +226,7 @@ function DailyViews({ daily }: { daily: { day: string; views: number; entries: n
         <div
           key={day.day}
           className="group relative flex h-full flex-1 flex-col justify-end"
-          title={`${day.day}: ${String(day.views)} visitas, ${String(day.entries)} entradas`}
+          title={`${day.day}: ${String(day.views)} visitas, ${String(day.entries)} entradas, ${String(day.robots)} robots`}
         >
           <div
             className="bg-chart-1 rounded-t-sm"
@@ -396,7 +400,11 @@ export default function TrafficPage() {
       {data && (
         <div className="grid gap-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Kpi label="Visitas a páginas" value={nf.format(data.totals.views)} />
+            <Kpi
+              label="Visitas a páginas"
+              value={nf.format(data.totals.views)}
+              hint={`Solo personas. Aparte, ${nf.format(data.totals.robots)} vistas de robots descartadas (se separan desde el 30 nov 2026).`}
+            />
             <Kpi
               label="Entradas"
               value={nf.format(data.totals.entries)}

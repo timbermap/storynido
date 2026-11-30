@@ -3633,3 +3633,10 @@ La ronda de 6 libros con el armado band (US$3,93) mostró que el texto ya no cae
 ## 359 — MAYÚSCULAS solo de 5 a 6 años (28 nov)
 
 En la ronda band del 27 nov, el juez comprador se quejó de que todo el texto salía en MAYÚSCULAS en 3 de los 6 libros. Sebas eligió MAYÚSCULAS solo de 5 a 6 años (español y portugués), porque a esa edad el chico empieza a leer solo con la imprenta mayúscula. De 0 a 4 años lee el adulto: el texto va en mayúscula y minúscula, que se lee mejor y ocupa menos. Sigue Quicksand de 0 a 6. Reemplaza el punto de mayúsculas de la tipografía por edad (de 0 a 6). Aplica a muestras y pedidos nuevos; los ya generados toman la letra de su franja al rearmar el PDF.
+
+## 360 — El panel de visitas separa robots (30 nov)
+
+- **Problema**: el panel «Visitas y campañas» contaba como personas a rastreadores que ejecutan JavaScript con navegador común (el 81 % de las vistas eran «Canadá», recorriendo todas las páginas de historias). Solo se descartaban los que se declaraban «bot» en el navegador.
+- **Decisión**: una vista es de robot si el navegador se declara robot, si se declara automatizado (`navigator.webdriver`, «HeadlessChrome», sin idiomas), si Sec-CH-UA dice headless o si el pedido no trae Accept-Language. Los robots se cuentan aparte (`robots` y `robotCountries` en `trafficDaily`) y no suman a visitas, entradas, páginas ni fuentes. Nada de esto se guarda: ni IP ni navegador.
+- **Límite**: los días anteriores al 30 nov quedan como estaban. Un rastreador que imita del todo a una persona sigue pasando; si vuelve a pasar, el siguiente paso es contar solo vistas con la página visible un par de segundos.
+- **GA4**: el mismo día se activó el filtro de tráfico interno (IP de la casa de Sebas, que también usan los hilos de Claude en su Chrome).

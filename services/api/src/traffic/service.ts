@@ -61,11 +61,21 @@ export async function recordHit(db: Firestore, hit: HitRecord): Promise<void> {
   await ref.set(update, { merge: true });
 }
 
+/** Una vista de robot: solo se cuenta cuántas hubo y desde qué país, aparte de las personas. */
+export async function recordRobot(db: Firestore, day: string, country: string): Promise<void> {
+  await db
+    .collection(COLLECTIONS.trafficDaily)
+    .doc(day)
+    .set({ day, robots: inc(), robotCountries: { [country]: inc() } }, { merge: true });
+}
+
 type CountMap = Record<string, number>;
 export interface TrafficDay {
   day: string;
   views?: number;
   entries?: number;
+  robots?: number;
+  robotCountries?: CountMap;
   pages?: CountMap;
   landings?: CountMap;
   sources?: CountMap;
@@ -103,9 +113,11 @@ export function buildReport(docs: TrafficDay[], days: number, since: string) {
   const funnelCampaign = new Map<string, number>();
   let views = 0;
   let entries = 0;
+  let robots = 0;
   for (const doc of docs) {
     views += doc.views ?? 0;
     entries += doc.entries ?? 0;
+    robots += doc.robots ?? 0;
     merge(pages, doc.pages);
     merge(landings, doc.landings);
     merge(sources, doc.sources);
@@ -150,9 +162,15 @@ export function buildReport(docs: TrafficDay[], days: number, since: string) {
       views,
       entries,
       campaignEntries: [...campaigns.values()].reduce((sum, n) => sum + n, 0),
+      robots,
     },
     daily: docs
-      .map((doc) => ({ day: doc.day, views: doc.views ?? 0, entries: doc.entries ?? 0 }))
+      .map((doc) => ({
+        day: doc.day,
+        views: doc.views ?? 0,
+        entries: doc.entries ?? 0,
+        robots: doc.robots ?? 0,
+      }))
       .sort((a, b) => a.day.localeCompare(b.day)),
     pages: rows(pages, landings, 25),
     sources: top(sources, 25).map(([key, count]) => ({
