@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { Card, Notice, PageHeader } from '@/components/ui/page-header';
 import { api } from '@/lib/api';
@@ -234,9 +234,22 @@ function DailyViews({ daily }: { daily: { day: string; views: number; entries: n
   );
 }
 
+const PROD_SITE = 'https://storynido.com/es';
+const STAGING_SITE = 'https://staging.storynido.com/es';
+const noSubscribe = () => () => undefined;
+
+/** Sitio público de este admin: producción, salvo en el admin de staging o local. */
+function siteForThisAdmin(): string {
+  const host = window.location.hostname;
+  const staging = host.includes('staging') || host === 'localhost' || host === '127.0.0.1';
+  return staging ? STAGING_SITE : PROD_SITE;
+}
+
 /** Armador de enlaces con UTM: para que cada publicación o anuncio se pueda medir. */
 function UtmBuilder() {
-  const [url, setUrl] = useState('https://staging.storynido.com/es');
+  const defaultUrl = useSyncExternalStore(noSubscribe, siteForThisAdmin, () => PROD_SITE);
+  const [typedUrl, setUrl] = useState<string | null>(null);
+  const url = typedUrl ?? defaultUrl;
   const [source, setSource] = useState('instagram');
   const [medium, setMedium] = useState('social');
   const [campaign, setCampaign] = useState('');
