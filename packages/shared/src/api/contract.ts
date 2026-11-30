@@ -2052,6 +2052,8 @@ export const apiRoutes = {
       /** Origen guardado en este navegador (solo si aceptó la analítica). */
       attrSource: z.string().max(60).nullable().default(null),
       attrCampaign: z.string().max(140).nullable().default(null),
+      /** El navegador se declara automatizado (webdriver, sin idiomas, headless): no se cuenta como persona. */
+      automated: z.boolean().default(false),
     }),
     response: z.object({ ok: z.literal(true) }),
   },
@@ -2065,8 +2067,16 @@ export const apiRoutes = {
     response: z.object({
       days: z.number(),
       since: z.string(),
-      totals: z.object({ views: z.number(), entries: z.number(), campaignEntries: z.number() }),
-      daily: z.array(z.object({ day: z.string(), views: z.number(), entries: z.number() })),
+      totals: z.object({
+        views: z.number(),
+        entries: z.number(),
+        campaignEntries: z.number(),
+        /** Vistas descartadas por parecer robots (desde el 30 nov 2026). */
+        robots: z.number(),
+      }),
+      daily: z.array(
+        z.object({ day: z.string(), views: z.number(), entries: z.number(), robots: z.number() }),
+      ),
       pages: z.array(trafficRowSchema),
       sources: z.array(trafficRowSchema),
       campaigns: z.array(trafficRowSchema),

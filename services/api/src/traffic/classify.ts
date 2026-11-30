@@ -121,6 +121,23 @@ export function classifyDevice(userAgent: string | undefined): Device | null {
   return 'desktop';
 }
 
+/**
+ * ¿Parece un robot? Navegador que se declara robot o automatizado, Chrome sin interfaz
+ * (Sec-CH-UA «HeadlessChrome») o un pedido sin Accept-Language, que todo navegador de una
+ * persona manda. Nada de esto se guarda.
+ */
+export function looksAutomated(input: {
+  userAgent: string | undefined;
+  acceptLanguage: string | undefined;
+  secChUa: string | undefined;
+  automated: boolean;
+}): boolean {
+  if (input.automated) return true;
+  if (classifyDevice(input.userAgent) === null) return true;
+  if (/headless/i.test(input.secChUa ?? '')) return true;
+  return !(input.acceptLanguage ?? '').trim();
+}
+
 /** Ruta pública sin idioma ni parámetros: «/es/como-funciona» → «/como-funciona». */
 export function cleanPath(path: string): string {
   const withoutQuery = path.toLowerCase().split(/[?#]/)[0] ?? '';

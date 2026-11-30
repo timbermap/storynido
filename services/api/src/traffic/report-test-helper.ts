@@ -24,6 +24,7 @@ export function buildReportForTest() {
       day: '2026-11-20',
       views: 3,
       entries: 1,
+      robots: 5,
       pages: { [encodeKey('/')]: 2, [encodeKey('/crear')]: 1 },
       landings: { [encodeKey('/')]: 1 },
       sources: { direct: 1 },

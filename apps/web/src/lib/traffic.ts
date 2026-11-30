@@ -128,9 +128,18 @@ const localeOf = (pathname: string): 'es' | 'en' | 'pt' => {
 
 type Hit = z.input<(typeof apiRoutes)['trafficHit']['body']>;
 
+/** El navegador se declara automatizado: webdriver (Puppeteer, Playwright, Selenium), sin interfaz o sin idiomas. */
+export function browserLooksAutomated(): boolean {
+  return (
+    navigator.webdriver || /headless/i.test(navigator.userAgent) || navigator.languages.length === 0
+  );
+}
+
 function send(body: Partial<Hit> & { path: string; locale: 'es' | 'en' | 'pt' }) {
   if (trackingOptedOut()) return;
-  void api('trafficHit', { body }).catch(() => undefined);
+  void api('trafficHit', { body: { ...body, automated: browserLooksAutomated() } }).catch(
+    () => undefined,
+  );
 }
 
 /** Una vista de página pública (sin consentimiento: es solo un contador). */

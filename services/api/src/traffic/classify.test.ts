@@ -10,6 +10,7 @@ import {
   decodeKey,
   detailKey,
   encodeKey,
+  looksAutomated,
 } from './classify';
 
 describe('classifySource', () => {
@@ -74,7 +75,7 @@ describe('classifyDevice', () => {
 describe('buildReport', () => {
   it('suma los días y arma el embudo por fuente', () => {
     const report = buildReportForTest();
-    expect(report.totals).toEqual({ views: 7, entries: 3, campaignEntries: 2 });
+    expect(report.totals).toEqual({ views: 7, entries: 3, campaignEntries: 2, robots: 5 });
     expect(report.pages[0]).toMatchObject({ key: '/', views: 5, entries: 3 });
     expect(report.funnelBySource[0]).toMatchObject({
       key: 'instagram',
@@ -85,5 +86,25 @@ describe('buildReport', () => {
     expect(report.contents[0]).toMatchObject({ key: 'instagram/reel-1', views: 2 });
     expect(report.terms[0]?.key).toBe('instagram/cumple');
     expect(report.funnelByCampaign[0]?.key).toBe('instagram/social/verano');
+  });
+});
+
+describe('looksAutomated', () => {
+  const person = {
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',
+    acceptLanguage: 'es-AR,es;q=0.9',
+    secChUa: undefined,
+    automated: false,
+  };
+  it('una persona con navegador común cuenta', () => {
+    expect(looksAutomated(person)).toBe(false);
+  });
+  it('separa robots declarados, navegadores automatizados, headless y pedidos sin idioma', () => {
+    expect(looksAutomated({ ...person, userAgent: 'Googlebot/2.1' })).toBe(true);
+    expect(looksAutomated({ ...person, automated: true })).toBe(true);
+    expect(looksAutomated({ ...person, secChUa: '"HeadlessChrome";v="131"' })).toBe(true);
+    expect(looksAutomated({ ...person, acceptLanguage: undefined })).toBe(true);
+    expect(looksAutomated({ ...person, acceptLanguage: '  ' })).toBe(true);
   });
 });
