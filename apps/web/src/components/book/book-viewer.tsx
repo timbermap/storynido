@@ -197,7 +197,11 @@ export function BookViewer({
         ? t('dedication')
         : page.kind === 'end'
           ? t('end')
-          : t('page', { number: page.number ?? 0 });
+          : // Con el total del libro, el contador ya dice «Página 9 de 12»: sin «Página 8 · …»
+            // (la escena 8 es la página 9 del libro, y dos números distintos confundían).
+            bookPages
+            ? ''
+            : t('page', { number: page.number ?? 0 });
 
   return (
     <section
@@ -276,7 +280,7 @@ export function BookViewer({
               <button
                 type="button"
                 aria-current={position === index ? 'page' : undefined}
-                aria-label={label(page)}
+                aria-label={status(page, position) || label(page)}
                 onClick={() => {
                   go(position);
                 }}
@@ -292,7 +296,14 @@ export function BookViewer({
                   <img src={page.imageUrl} alt="" className="size-full object-cover" />
                 ) : (
                   <span aria-hidden="true">
-                    {page.kind === 'story' ? page.number : page.kind === 'end' ? '✦' : '♡'}
+                    {page.kind === 'story'
+                      ? // El mismo número que el contador: la página del libro, no la escena.
+                        bookPages
+                        ? Math.min(firstPage(position), bookPages)
+                        : page.number
+                      : page.kind === 'end'
+                        ? '✦'
+                        : '♡'}
                   </span>
                 )}
               </button>

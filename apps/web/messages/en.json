@@ -1113,6 +1113,8 @@
     },
     "preview": {
       "badge": "Story sample",
+      "eventBadge": "Your kit preview",
+      "eventLocked": "Illustrated once you confirm your kit",
       "shareLead": "Know another family who would love this? Tell them.",
       "shareText": "I am trying StoryNido: an illustrated story where the child is the hero, with their name and face. The preview is free:",
       "generatingTitle": "We are drawing {name}…",

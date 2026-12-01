@@ -1113,6 +1113,8 @@
     },
     "preview": {
       "badge": "Amostra da história",
+      "eventBadge": "Prévia do seu kit",
+      "eventLocked": "Ilustrada quando você confirmar seu kit",
       "shareLead": "Conhece outra família que ia gostar? Conte para elas.",
       "shareText": "Estou testando o StoryNido: um conto ilustrado em que a criança é a protagonista, com o nome e o rosto dela. A prévia é grátis:",
       "generatingTitle": "Estamos desenhando {name}…",

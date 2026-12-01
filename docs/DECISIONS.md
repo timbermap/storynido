@@ -3654,3 +3654,9 @@ En la ronda band del 27 nov, el juez comprador se quejó de que todo el texto sa
 - **Causa**: el middleware de next-intl manda en cada respuesta una cabecera `Link` con hreflang para los tres idiomas. En rutas con slug traducido (ocasiones, legales, blog) repite el mismo slug en los tres idiomas, y su `x-default` es la URL sin idioma (`/blog/…`, `/historias/…`), que redirige con 307. Google rastreaba esas URLs: las primeras dan 404 y las segundas, al ser redirección temporal, Google las tomaba como canónicas.
 - **Decisión**: `alternateLinks: false` en `i18n/routing.ts`. El hreflang correcto (con el slug de cada idioma y `x-default` a `/es`) ya va en el `<head>` de cada página pública (`localizedAlternates`, DECISIONS 357 para legales y blog). Las URLs viejas con slug cruzado de legales y blog ya redirigen (DECISIONS 357); las de ocasiones dan 404 y Google las olvida solas.
 - **Después de producción**: en Search Console, «Validar corrección» en «Duplicada: Google ha elegido…».
+
+## 363 — Muestra del kit: rótulos del kit, un solo número de página y sin hueco (1 dic)
+
+- **Problema** (mesa 360 sobre la muestra de Celebraciones, `/crear/dkg8m2yFx5nXFvou3m9W`): la muestra de un kit decía «Muestra de la historia» y «Se ilustra cuando confirmes tu libro», aunque lo que se compra es un kit. El visor mostraba dos números distintos para la misma página («Página 8 · Página 9 de 12») y las miniaturas iban de 3 a 10 mientras el contador decía «de 12». Entre «Cambiar mis elecciones» y la encuesta quedaba un hueco en blanco de ~110 px.
+- **Decisión**: en eventos, rótulo «Muestra de tu kit» y «Se ilustra cuando confirmes tu kit». Cuando el visor conoce el total del libro, la página se nombra solo con el número del libro («Página 9 de 12») y las miniaturas usan ese mismo número. El espacio que reserva la barra fija va al final de la página.
+- **Sin cambios de prompts ni de costo.**

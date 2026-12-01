@@ -407,14 +407,14 @@ export function PreviewPanel({
     <div className="container-page max-w-5xl py-10">
       <p className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-bold tracking-[0.08em] text-primary uppercase">
         <Sparkles className="size-3.5" aria-hidden="true" />
-        {t('badge')}
+        {isEvent ? t('eventBadge') : t('badge')}
       </p>
       <h1
         ref={headingRef}
         tabIndex={-1}
         className="mt-4 text-[clamp(2rem,4.5vw,3.2rem)] leading-[1.1] font-medium outline-none"
       >
-        {data?.title ?? t('badge')}
+        {data?.title ?? (isEvent ? t('eventBadge') : t('badge'))}
       </h1>
 
       {failure && !data && (
@@ -566,7 +566,7 @@ export function PreviewPanel({
                   ? t('coverAlt', { title: data.title })
                   : t('pageAlt', { number: page.number ?? 0 })
               }
-              lockedLabel={tViewer('locked')}
+              lockedLabel={isEvent ? t('eventLocked') : tViewer('locked')}
               typography={data.typography ?? null}
               bookPages={data.totalPages}
               actions={actions}
@@ -755,8 +755,6 @@ export function PreviewPanel({
       {data?.stage === 'complete' && isPro && (
         <p className="mt-6 rounded-xl bg-secondary p-4 text-sm">{t('proNotice')}</p>
       )}
-      {/* Lugar para la barra fija: no tapa el final de la página. */}
-      {ready && <div aria-hidden="true" className="h-28" />}
 
       {data?.stage === 'complete' && <PreviewFeedback bookId={book.id} />}
 
@@ -789,6 +787,9 @@ export function PreviewPanel({
           <SignInPanel />
         </section>
       )}
+      {/* Lugar para la barra fija, al final de todo: no tapa el final de la página ni deja un hueco
+          en el medio (antes quedaba entre «Cambiar mis elecciones» y la encuesta). */}
+      {ready && <div aria-hidden="true" className="h-28" />}
     </div>
   );
 }
