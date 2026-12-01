@@ -3,6 +3,7 @@
 import { PREVIEW_PAGE_TEXT_MAX, type Locale, type PublicPreview } from '@storynido/shared';
 import {
   AlertTriangle,
+  ArrowRight,
   BookOpen,
   CheckCircle2,
   Clock,
@@ -694,12 +695,21 @@ export function PreviewPanel({
             // (DECISIONS 365).
             <section
               aria-labelledby="party-invitation"
-              className="grid gap-6 md:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] md:items-start md:gap-10 [&>*]:min-w-0"
+              className="grid gap-6 md:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] md:gap-10 [&>*]:min-w-0"
             >
               <h2 id="party-invitation" className="sr-only">
                 {tParty('invitationTitle')}
               </h2>
-              {invitation}
+              {/* A la izquierda, la invitación llena todo el alto hasta la tarjeta de precio. */}
+              <InvitationPreview
+                book={book}
+                childName={childName}
+                imageUrl={
+                  data.invitationArtUrl ?? data.coverUrl ?? data.character?.imageUrl ?? null
+                }
+                brand={Boolean(data.invitationArtUrl)}
+                fill
+              />
               <div className="grid content-start gap-6 [&>*]:min-w-0">
                 {data.invitationArtUrl && !data.stale && (
                   <FreeInvitationShare
@@ -718,10 +728,12 @@ export function PreviewPanel({
                 {ready && eventPrices && (
                   <div
                     ref={priceBoxRef}
-                    className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                    // El cierre de la página (DECISIONS 370): tarjeta con borde durazno y el único
+                    // botón relleno, grande y con flecha.
+                    className="flex flex-col gap-4 rounded-2xl border-2 border-primary/40 bg-card p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="grid gap-0.5">
-                      <p className="font-sans text-lg font-bold tabular-nums">{eventPriceText}</p>
+                      <p className="font-sans text-xl font-bold tabular-nums">{eventPriceText}</p>
                       <p className="text-sm text-muted-foreground">{tParty('priceNote')}</p>
                     </div>
                     <Link
@@ -730,11 +742,15 @@ export function PreviewPanel({
                         params: { bookId: book.id },
                         query: { kit: '1' },
                       }}
-                      className={cn(buttonVariants({ size: 'lg' }), 'shrink-0')}
+                      className={cn(
+                        buttonVariants({ size: 'lg' }),
+                        'h-14 shrink-0 px-8 text-lg shadow-md',
+                      )}
                     >
                       {book.event?.offer === 'invitation'
                         ? t('continueInvitation')
                         : t('continueKit')}
+                      <ArrowRight aria-hidden="true" />
                     </Link>
                   </div>
                 )}

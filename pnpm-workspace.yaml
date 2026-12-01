@@ -17,6 +17,9 @@ overrides:
   '@grpc/grpc-js@<1.13.6': 1.13.7
   # Seguridad (1 dic 2026): GHSA-ghv9-86vm-4v8m, cross-spawn 7.0.x (DECISIONS 363).
   'cross-spawn@>=7.0.0 <7.1.0': 7.1.2
+  # Seguridad (1 dic 2026): GHSA-v674-7268-hvqh y afines, websocket-driver <0.8.1 vía firebase >
+  # faye-websocket (que acepta >=0.5.1). 0.8.1 es la primera versión corregida (DECISIONS 370).
+  'websocket-driver@<0.8.1': 0.8.1
 # Seguridad (17 Nov 2026, OK de Sebas): picomatch 4.0.8 todavía no existe en npm; ver DECISIONS 245.
 # Sacar este ignore cuando se publique la 4.0.8.
 auditConfig:

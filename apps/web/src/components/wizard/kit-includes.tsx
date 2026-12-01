@@ -83,7 +83,7 @@ export function KitPieceThumbs({
                 }
                 className="group grid cursor-zoom-in content-start gap-1.5 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
               >
-                <span className="relative block aspect-[4/3] overflow-hidden rounded-lg border bg-[#ffe7df] transition-shadow group-hover:shadow-md">
+                <span className="relative block aspect-[4/3] overflow-hidden rounded-md bg-[#f6efe8] transition-transform duration-200 group-hover:scale-[1.02]">
                   <PieceImage item={item} art={art} alt={t(`pieceAlt.${item}`)} />
                   {/* Con su dibujo, la etiqueta tapaba la maqueta (el celular, los stickers): solo en las fotos fijas. */}
                   {!fromArt && (
@@ -92,21 +92,24 @@ export function KitPieceThumbs({
                       className="right-1 bottom-1 px-1.5 text-[0.6rem]"
                     />
                   )}
-                  {opensStory ? (
-                    <span className="absolute inset-x-1 bottom-1 flex items-center justify-center gap-1 rounded-full bg-white/95 px-2 py-1 font-sans text-[0.7rem] font-bold text-foreground shadow-sm">
-                      <BookOpen className="size-3.5" aria-hidden="true" />
-                      {t('readStory')}
-                    </span>
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-white/90 text-foreground/70 opacity-80 shadow-sm transition-opacity group-hover:opacity-100"
-                    >
-                      <Maximize2 className="size-3.5" />
-                    </span>
-                  )}
+                  {/* Sin pastillas ni bordes: son las piezas, no botones (DECISIONS 370). La lupa
+                      aparece al pasar el mouse; en el celular queda chica y tenue. */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-white/80 text-foreground/60 opacity-70 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"
+                  >
+                    <Maximize2 className="size-3" />
+                  </span>
                 </span>
-                <span className="text-xs leading-snug">{t(`includes.${item}`)}</span>
+                <span className="text-xs leading-snug text-foreground/80">
+                  {t(`includes.${item}`)}
+                </span>
+                {opensStory && (
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-primary underline-offset-2 group-hover:underline">
+                    <BookOpen className="size-3.5" aria-hidden="true" />
+                    {t('readStory')}
+                  </span>
+                )}
               </button>
             </li>
           );
@@ -129,7 +132,7 @@ export function KitPieceThumbs({
           ) : art && open !== 'activities' && open !== 'keepsake' && open !== 'invitation' ? (
             <DecorationSheet art={art} piece={open} />
           ) : (
-            <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl border bg-[#ffe7df]">
+            <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#f6efe8]">
               <PieceImage item={open} art={art} alt={t(`pieceAlt.${open}`)} large />
             </span>
           )}
@@ -370,7 +373,7 @@ function ArtMockup({
     return (
       <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center">
         <span
-          className={`aspect-[9/16] h-[86%] overflow-hidden border-foreground shadow-md ${large ? 'rounded-3xl border-[10px]' : 'rounded-xl border-4'}`}
+          className={`aspect-[9/16] h-[86%] overflow-hidden border-foreground shadow-md ${large ? 'rounded-[1.75rem] border-[6px]' : 'rounded-lg border-[2.5px]'}`}
           style={image('50% 100%')}
         />
       </span>
@@ -378,11 +381,7 @@ function ArtMockup({
   }
   if (piece === 'thank_you') {
     return (
-      <span
-        role="img"
-        aria-label={alt}
-        className="absolute inset-0 grid place-items-center bg-[#f3ece4]"
-      >
+      <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center">
         <span className="aspect-[3/2] w-[82%] -rotate-3">
           <ThankYouCard art={art} />
         </span>
@@ -394,7 +393,7 @@ function ArtMockup({
       <span
         role="img"
         aria-label={alt}
-        className="absolute inset-0 grid content-center justify-items-center gap-1 bg-[#fff7ef]"
+        className="absolute inset-0 grid content-center justify-items-center gap-1"
       >
         {[-4, 2, -1].map((turn) => (
           <span
@@ -421,7 +420,7 @@ function ArtMockup({
       <span
         role="img"
         aria-label={alt}
-        className="absolute inset-0 flex items-center justify-center gap-[6%] bg-[#fff7ef]"
+        className="absolute inset-0 flex items-center justify-center gap-[6%]"
       >
         {[-8, 0, 8].map((turn) => (
           <span
@@ -434,11 +433,7 @@ function ArtMockup({
     );
   }
   return (
-    <span
-      role="img"
-      aria-label={alt}
-      className="absolute inset-0 grid place-items-center bg-[#efe6dc]"
-    >
+    <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center">
       <span
         className="relative aspect-[3/4] h-[86%] overflow-hidden rounded-md shadow-md"
         style={image('50% 0%')}
