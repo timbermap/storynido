@@ -232,3 +232,9 @@ select:not([multiple]):not([size]):disabled {
     animation-duration: 1ms;
   }
 }
+
+/* Mini cuento del kit en la vista grande (DECISIONS 367): la página se achica para que el visor
+   (página, controles y miniaturas) entre entero en la pantalla, sin tener que bajar. */
+.kit-story [class*='aspect-[3/4]'] {
+  max-width: min(28rem, calc((100dvh - 20rem) * 0.75));
+}

@@ -1551,7 +1551,10 @@
         "invitation": "Invitación para WhatsApp y PDF",
         "decoration": "Decoración: etiquetas, stickers y agradecimiento",
         "keepsake": "Un cuento de recuerdo digital por invitado, el mismo para todos",
-        "activities": "Actividades para imprimir"
+        "activities": "Actividades para imprimir",
+        "thank_you": "Tarjeta de agradecimiento",
+        "stickers": "Stickers: hoja de 12",
+        "favor_tags": "Etiquetas para la bolsita"
       },
       "dedication": "Dedicatoria del cuento de recuerdo (opcional)",
       "dedicationPlaceholder": "Ej.: Gracias por venir a mi fiesta. {name}",
@@ -1565,11 +1568,25 @@
         "invitation": "La invitación del cumpleaños con el personaje",
         "decoration": "Una hoja de stickers redondos con el personaje y su nombre",
         "keepsake": "El cuento de recuerdo abierto en un celular",
-        "activities": "Un laberinto para imprimir con el personaje"
+        "activities": "Un laberinto para imprimir con el personaje",
+        "thank_you": "La tarjeta de agradecimiento con el personaje",
+        "stickers": "Una hoja de stickers redondos con el personaje y su nombre",
+        "favor_tags": "Etiquetas para las bolsitas con el personaje"
       },
       "openPiece": "Ver en grande: {piece}",
       "close": "Cerrar",
-      "readStory": "Leer el mini cuento"
+      "readStory": "Leer el mini cuento",
+      "sheet": {
+        "alt": {
+          "decoration": "La decoración de {name}: tarjeta de agradecimiento, stickers y etiquetas",
+          "thank_you": "La tarjeta de agradecimiento de {name}",
+          "stickers": "La hoja de 12 stickers de {name}",
+          "favor_tags": "La hoja de 9 etiquetas de {name} para las bolsitas"
+        },
+        "thanks": "¡Gracias por venir!",
+        "signed": "Con cariño, {name}",
+        "tag": "Un regalito para ti"
+      }
     },
     "partyPreview": {
       "invitationTitle": "Tu invitación",

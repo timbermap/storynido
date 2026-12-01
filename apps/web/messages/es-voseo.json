@@ -334,7 +334,10 @@
     "kit": {
       "title": "¿Qué llevás?",
       "subtitle": "Primero ves tu muestra gratis. Pagás solo si te gusta.",
-      "dedicationHint": "Todos los invitados reciben el mismo cuento, aprobado por vos."
+      "dedicationHint": "Todos los invitados reciben el mismo cuento, aprobado por vos.",
+      "sheet": {
+        "tag": "Un regalito para vos"
+      }
     },
     "partyPreview": {
       "book": {

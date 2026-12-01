@@ -90,9 +90,7 @@ test('Celebraciones: de la temática de la landing a la muestra y el pago del ki
   await expect(page.locator('body')).toContainText('Me encantaría que vengas a mi cumple');
   // Qué trae el kit y que el visor es el mini cuento (no el libro de Familias).
   await expect(page.getByRole('heading', { name: 'Qué trae tu kit' })).toBeVisible();
-  await expect(page.locator('body')).toContainText(
-    'Decoración: etiquetas, stickers y agradecimiento',
-  );
+  await expect(page.locator('body')).toContainText('Etiquetas para la bolsita');
   // El mini cuento se abre en grande desde su miniatura y se cierra con la X (DECISIONS 367).
   await page.getByRole('button', { name: 'Leer el mini cuento' }).click();
   const story = page.getByRole('dialog');

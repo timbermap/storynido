@@ -1551,7 +1551,10 @@
         "invitation": "WhatsApp and PDF invitation",
         "decoration": "Decorations: tags, stickers and thank-you card",
         "keepsake": "A digital keepsake story for each guest, the same for everyone",
-        "activities": "Printable activities"
+        "activities": "Printable activities",
+        "thank_you": "Thank-you card",
+        "stickers": "Stickers: sheet of 12",
+        "favor_tags": "Party bag tags"
       },
       "dedication": "Keepsake story dedication (optional)",
       "dedicationPlaceholder": "E.g.: Thanks for coming to my party. {name}",
@@ -1565,11 +1568,25 @@
         "invitation": "The birthday invitation with the character",
         "decoration": "A sheet of round stickers with the character and name",
         "keepsake": "The keepsake story open on a phone",
-        "activities": "A printable maze with the character"
+        "activities": "A printable maze with the character",
+        "thank_you": "The thank-you card with the character",
+        "stickers": "A sheet of round stickers with the character and name",
+        "favor_tags": "Party bag tags with the character"
       },
       "openPiece": "View larger: {piece}",
       "close": "Close",
-      "readStory": "Read the mini story"
+      "readStory": "Read the mini story",
+      "sheet": {
+        "alt": {
+          "decoration": "{name}'s decoration: thank-you card, stickers and tags",
+          "thank_you": "{name}'s thank-you card",
+          "stickers": "{name}'s sheet of 12 stickers",
+          "favor_tags": "{name}'s sheet of 9 party bag tags"
+        },
+        "thanks": "Thanks for coming!",
+        "signed": "With love, {name}",
+        "tag": "A little gift for you"
+      }
     },
     "partyPreview": {
       "invitationTitle": "Your invitation",

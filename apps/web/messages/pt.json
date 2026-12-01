@@ -1551,7 +1551,10 @@
         "invitation": "Convite para WhatsApp e PDF",
         "decoration": "Decoração: etiquetas, adesivos e agradecimento",
         "keepsake": "Uma história de lembrança digital por convidado, a mesma para todos",
-        "activities": "Atividades para imprimir"
+        "activities": "Atividades para imprimir",
+        "thank_you": "Cartão de agradecimento",
+        "stickers": "Adesivos: folha com 12",
+        "favor_tags": "Etiquetas para a sacolinha"
       },
       "dedication": "Dedicatória da história de lembrança (opcional)",
       "dedicationPlaceholder": "Ex.: Obrigado por vir à minha festa. {name}",
@@ -1565,11 +1568,25 @@
         "invitation": "O convite de aniversário com o personagem",
         "decoration": "Uma folha de adesivos redondos com o personagem e o nome",
         "keepsake": "A história de lembrança aberta num celular",
-        "activities": "Um labirinto para imprimir com o personagem"
+        "activities": "Um labirinto para imprimir com o personagem",
+        "thank_you": "O cartão de agradecimento com o personagem",
+        "stickers": "Uma folha de adesivos redondos com o personagem e o nome",
+        "favor_tags": "Etiquetas para as sacolinhas com o personagem"
       },
       "openPiece": "Ver em tamanho grande: {piece}",
       "close": "Fechar",
-      "readStory": "Ler a mini história"
+      "readStory": "Ler a mini história",
+      "sheet": {
+        "alt": {
+          "decoration": "A decoração de {name}: cartão de agradecimento, adesivos e etiquetas",
+          "thank_you": "O cartão de agradecimento de {name}",
+          "stickers": "A folha de 12 adesivos de {name}",
+          "favor_tags": "A folha de 9 etiquetas de {name} para as sacolinhas"
+        },
+        "thanks": "Obrigado por vir!",
+        "signed": "Com carinho, {name}",
+        "tag": "Um presentinho para você"
+      }
     },
     "partyPreview": {
       "invitationTitle": "O seu convite",
