@@ -55,10 +55,13 @@ export function KitPieceThumbs({
                 className="object-cover"
               />
             )}
-            <IllustrativeCaption
-              label={t('imageCaption')}
-              className="right-1 bottom-1 px-1.5 text-[0.6rem]"
-            />
+            {/* Con su dibujo, la etiqueta tapaba la maqueta (el celular, los stickers): solo en las fotos fijas. */}
+            {!(art && item !== 'activities') && (
+              <IllustrativeCaption
+                label={t('imageCaption')}
+                className="right-1 bottom-1 px-1.5 text-[0.6rem]"
+              />
+            )}
           </span>
           <span className="text-xs leading-snug">{t(`includes.${item}`)}</span>
         </li>

@@ -64,7 +64,7 @@ export function InvitationPreview({
           <img
             src={imageUrl}
             alt=""
-            className="block aspect-square w-full bg-card object-cover object-[50%_30%] sm:aspect-[4/5] sm:object-top"
+            className="block aspect-square w-full bg-card object-cover object-[50%_30%] sm:aspect-[5/6] sm:object-[50%_20%]"
           />
           <p className="absolute inset-x-0 top-0 bg-gradient-to-b from-[#fffaf5]/90 via-[#fffaf5]/60 to-transparent px-4 pt-4 pb-10 text-center font-display text-2xl leading-tight font-semibold sm:text-3xl">
             {heading}
