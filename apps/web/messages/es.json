@@ -1263,7 +1263,17 @@
           "reusePro": "el personaje queda guardado en su proyecto para los próximos cuentos."
         }
       },
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "bookLine": "Cuento ilustrado de {pages} páginas, con {name} de protagonista",
+      "receive": {
+        "title": "Qué recibes",
+        "phone": "Ebook en PDF: se lee en el celular",
+        "phoneAlt": "La tapa del cuento en un celular",
+        "tablet": "También en la tablet o la compu, o impreso en casa",
+        "tabletAlt": "Una página del cuento en una tablet",
+        "printed": "Libro impreso, con el PDF incluido",
+        "printedAlt": "Un libro impreso de StoryNido"
+      }
     },
     "character": {
       "modeLegend": "¿Cómo creamos al protagonista?",

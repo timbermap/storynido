@@ -142,7 +142,7 @@ function PieceImage({
 }
 
 /** Vista grande de una pieza, con la X arriba a la derecha; también cierra con Esc o tocando afuera. */
-function PieceDialog({
+export function PieceDialog({
   title,
   closeLabel,
   wide,

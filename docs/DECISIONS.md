@@ -3690,3 +3690,8 @@ actividades se abren en una vista grande (Esc o tocar afuera también cierran). 
 dice «Leer el mini cuento» y abre el visor completo, con la edición de textos y lo que cambia al pagar.
 En la muestra del kit el visor ya no ocupa la página debajo: arriba queda la invitación, lo que trae el
 kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de IA.
+
+## 368 — Muestras de Familias y Profesionales con el diseño del kit (1 dic)
+
+- **Pedido** (Sebas): rediseñar también las otras muestras, como la del kit.
+- **Decisión**: debajo del título, una línea con qué es («Cuento ilustrado de 16 páginas, con Joaquín de protagonista»). En escritorio, el libro a la izquierda (sigue siendo lo principal, no se esconde) y al lado una columna fija con «Qué recibís» y la tarjeta de precio con «Quiero este libro» / «Aprobar y pagar». «Qué recibís» se arma con el dibujo de este libro: la tapa en un celular y una página en una tablet (más la foto del impreso solo si el país lo vende); cada pieza se abre en grande con X. Mientras la tarjeta de precio está a la vista, la barra fija se esconde en todas las líneas. En el celular, la columna queda debajo del libro. Sin costo de IA.

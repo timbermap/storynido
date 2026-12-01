@@ -1,0 +1,144 @@
+'use client';
+
+import { Maximize2 } from 'lucide-react';
+import Image from 'next/image';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+
+import { FORMAT_IMAGES, IllustrativeCaption } from '@/components/formats/format-showcase';
+
+import { PieceDialog } from './kit-includes';
+
+type Piece = 'phone' | 'tablet' | 'printed';
+
+/**
+ * «Qué recibes» en la muestra de Familias y Profesionales, como en el kit (DECISIONS 368): el ebook
+ * armado con el dibujo de este libro (la tapa en un celular, una página en una tablet) y, solo si el
+ * país vende impresos, la foto del libro impreso. Cada pieza se abre en grande. Solo CSS sobre las
+ * imágenes de la muestra: costo cero.
+ */
+export function BookReceives({
+  coverUrl,
+  pageUrl,
+  title,
+  printed,
+}: {
+  coverUrl: string | null;
+  pageUrl: string | null;
+  title: string;
+  printed: boolean;
+}) {
+  const t = useTranslations('Wizard.preview.receive');
+  const tKit = useTranslations('Wizard.kit');
+  const [open, setOpen] = useState<Piece | null>(null);
+  const pieces: Piece[] = [
+    ...(coverUrl ? (['phone'] as const) : []),
+    ...((pageUrl ?? coverUrl) ? (['tablet'] as const) : []),
+    ...(printed ? (['printed'] as const) : []),
+  ];
+  if (pieces.length === 0) return null;
+  const art = { cover: coverUrl, page: pageUrl ?? coverUrl, title };
+  return (
+    <section aria-labelledby="book-receives" className="grid gap-2">
+      <h2 id="book-receives" className="text-sm font-bold">
+        {t('title')}
+      </h2>
+      <ul className="grid grid-cols-2 gap-2">
+        {pieces.map((piece) => (
+          <li key={piece} className="grid content-start">
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(piece);
+              }}
+              aria-label={tKit('openPiece', { piece: t(piece) })}
+              className="group grid cursor-zoom-in content-start gap-1.5 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              <span className="relative block aspect-[4/3] overflow-hidden rounded-lg border bg-[#efe6dc] transition-shadow group-hover:shadow-md">
+                <PieceArt piece={piece} art={art} alt={t(`${piece}Alt`)} />
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-white/90 text-foreground/70 opacity-80 shadow-sm transition-opacity group-hover:opacity-100"
+                >
+                  <Maximize2 className="size-3.5" />
+                </span>
+              </span>
+              <span className="text-xs leading-snug">{t(piece)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {open && (
+        <PieceDialog
+          title={t(open)}
+          closeLabel={tKit('close')}
+          wide={false}
+          onClose={() => {
+            setOpen(null);
+          }}
+        >
+          <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl border bg-[#efe6dc]">
+            <PieceArt piece={open} art={art} alt={t(`${open}Alt`)} large />
+          </span>
+        </PieceDialog>
+      )}
+    </section>
+  );
+}
+
+function PieceArt({
+  piece,
+  art,
+  alt,
+  large = false,
+}: {
+  piece: Piece;
+  art: { cover: string | null; page: string | null; title: string };
+  alt: string;
+  large?: boolean;
+}) {
+  const t = useTranslations('Wizard.kit');
+  if (piece === 'printed') {
+    return (
+      <>
+        <Image
+          src={FORMAT_IMAGES.printed}
+          alt={alt}
+          fill
+          sizes={large ? '(min-width: 768px) 720px, 95vw' : '160px'}
+          loading="lazy"
+          unoptimized
+          className="object-cover"
+        />
+        <IllustrativeCaption
+          label={t('imageCaption')}
+          className={large ? undefined : 'right-1 bottom-1 px-1.5 text-[0.6rem]'}
+        />
+      </>
+    );
+  }
+  const url = piece === 'phone' ? art.cover : art.page;
+  const background = {
+    backgroundImage: url ? `url("${url}")` : undefined,
+    backgroundSize: 'cover',
+    backgroundPosition: piece === 'phone' ? '50% 0%' : '50% 50%',
+  };
+  if (piece === 'phone') {
+    return (
+      <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center">
+        <span
+          className={`aspect-[9/16] h-[86%] overflow-hidden border-foreground bg-card shadow-md ${large ? 'rounded-3xl border-[10px]' : 'rounded-xl border-4'}`}
+          style={background}
+        />
+      </span>
+    );
+  }
+  return (
+    <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center">
+      <span
+        className={`aspect-[4/3] w-[82%] overflow-hidden border-foreground bg-card shadow-md ${large ? 'rounded-3xl border-[12px]' : 'rounded-lg border-[5px]'}`}
+        style={background}
+      />
+    </span>
+  );
+}

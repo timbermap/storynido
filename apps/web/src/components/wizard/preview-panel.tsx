@@ -30,6 +30,7 @@ import { formatPrice } from '@/lib/format';
 import { bookPrices } from '@/lib/offer';
 
 import { CharacterReview } from './character-review';
+import { BookReceives } from './book-receives';
 import { KitIncludes, type KitArt } from './kit-includes';
 import { BirthdayBookOffer, FreeInvitationShare, InvitationPreview } from './party-preview';
 import { cn } from '@/lib/utils';
@@ -200,7 +201,7 @@ export function PreviewPanel({
       trackConversion(`preview:${book.id}`, { name: 'preview_created', line: book.channel });
   }, [previewDone, book.id, book.channel]);
 
-  // Eventos: mientras la tarjeta de precio está a la vista, la barra fija se esconde (no dos
+  // Mientras la tarjeta de precio está a la vista, la barra fija se esconde (no dos
   // botones iguales en pantalla).
   const priceBoxRef = useRef<HTMLDivElement>(null);
   const [priceBoxVisible, setPriceBoxVisible] = useState(false);
@@ -214,7 +215,7 @@ export function PreviewPanel({
     return () => {
       observer.disconnect();
     };
-  }, [data?.stage, data?.stale, eventPrices]);
+  }, [data?.stage, data?.stale, eventPrices, prices]);
 
   if (book.status === 'preview_queued') {
     // Sin cupo de IA por ahora: la muestra espera en la fila, arranca sola y se avisa por correo.
@@ -568,6 +569,11 @@ export function PreviewPanel({
         // El título del cuento pasa a ser una pieza más del kit (DECISIONS 365).
         <p className="mt-2 text-muted-foreground">{tParty('storyLine', { title: data.title })}</p>
       )}
+      {!isEvent && data?.stage === 'complete' && (
+        <p className="mt-2 text-muted-foreground">
+          {t('bookLine', { pages: data.totalPages, name: childName })}
+        </p>
+      )}
 
       {failure && !data && (
         <div role="alert" className="mt-8 rounded-xl border border-destructive/30 bg-card p-6">
@@ -731,7 +737,53 @@ export function PreviewPanel({
               </div>
             </section>
           )}
-          {!isEvent && storyBlock}
+          {!isEvent && (
+            // Como el kit (DECISIONS 368): el libro a la izquierda y, al lado, qué se recibe y el
+            // precio con su botón, sin bajar hasta la barra fija.
+            <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-10 [&>*]:min-w-0">
+              {storyBlock}
+              <div className="grid content-start gap-6 lg:sticky lg:top-24 [&>*]:min-w-0">
+                <BookReceives
+                  coverUrl={data.coverUrl ?? null}
+                  pageUrl={data.pages.find((page) => page.imageUrl)?.imageUrl ?? null}
+                  title={data.title}
+                  printed={bookPrice?.printed != null}
+                />
+                {ready && bookPrice && (
+                  <div ref={priceBoxRef} className="grid gap-3 rounded-xl border bg-card p-4">
+                    <div className="grid gap-0.5">
+                      <p className="font-sans text-lg font-bold tabular-nums">
+                        {[
+                          bookPrice.digital != null &&
+                            tBook('priceDigital', { price: money(bookPrice.digital) }),
+                          bookPrice.printed != null &&
+                            tBook(
+                              bookPrice.printedFormats.length > 1
+                                ? 'pricePrintedFrom'
+                                : 'pricePrinted',
+                              { price: money(bookPrice.printed) },
+                            ),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                      <p className="text-sm text-muted-foreground">{tParty('priceNote')}</p>
+                      <p className="text-xs text-muted-foreground">{tBook('priceUsd')}</p>
+                      {professional && isPro && (
+                        <p className="text-sm text-muted-foreground">{t('proVolume')}</p>
+                      )}
+                    </div>
+                    <Link
+                      href={{ pathname: '/checkout/[bookId]', params: { bookId: book.id } }}
+                      className={cn(buttonVariants({ size: 'lg' }), 'w-full')}
+                    >
+                      {isPro ? t('approveAndPay') : t('continue')}
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
         </div>
       )}
 
@@ -760,7 +812,7 @@ export function PreviewPanel({
                 ready
                   ? // «Quiero este libro» siempre a la vista: barra fija abajo, con el precio al lado
                     // (en el creador no está la barra de navegación del móvil).
-                    (isEvent && priceBoxVisible ? 'invisible ' : '') +
+                    (priceBoxVisible ? 'invisible ' : '') +
                     'fixed inset-x-0 bottom-0 z-30 flex flex-row-reverse items-center justify-between gap-3 border-t bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md sm:px-[max(1.5rem,calc((100vw-64rem)/2))] [&_p]:mt-0 [&_p]:text-left [&>a]:h-12 [&>a]:shrink-0 [&>a]:px-6 [&>a]:text-base sm:[&>a]:h-14 sm:[&>a]:px-10 sm:[&>a]:text-lg'
                   : 'sm:ml-auto sm:text-right'
               }

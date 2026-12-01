@@ -308,7 +308,10 @@
           "free": "la muestra es gratis. Pagás solo si querés el libro."
         }
       },
-      "shareLead": "¿Conocés a otra familia a la que le gustaría? Contales."
+      "shareLead": "¿Conocés a otra familia a la que le gustaría? Contales.",
+      "receive": {
+        "title": "Qué recibís"
+      }
     },
     "character": {
       "avatarText": "Elegís sus rasgos: piel, pelo, ojos y anteojos.",
