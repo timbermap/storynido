@@ -1622,7 +1622,9 @@
         "when": "When",
         "time": "Time",
         "where": "Where",
-        "brand": "Free invitation · make yours at storynido.com"
+        "brand": "Free invitation · make yours at storynido.com",
+        "shareShort": "WhatsApp",
+        "downloadShort": "Download"
       }
     },
     "focus": {
