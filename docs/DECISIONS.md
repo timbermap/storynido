@@ -3676,3 +3676,8 @@ En la ronda band del 27 nov, el juez comprador se quejó de que todo el texto sa
   - En escritorio, invitación a la izquierda y a la derecha: WhatsApp y Descargar, «Qué trae tu kit» y una tarjeta con el precio, qué pasa al pagar («Listo en minutos después de pagar · sin marca de agua · editás los textos antes de pagar») y el botón. Mientras esa tarjeta está a la vista, la barra fija se esconde.
   - Miniaturas de páginas sin dibujar con el mismo fondo suave de la página bloqueada.
 - **Pendiente**: visor con dos páginas lado a lado en escritorio (cambio del visor compartido con Familias).
+
+## 366 — En la muestra del kit, un solo botón relleno (1 dic)
+
+- **Problema** (Sebas): «Mandar por WhatsApp» era un botón relleno coral, igual que «Quiero este kit», y competía con la compra.
+- **Decisión**: WhatsApp pasa a botón chico con contorno y el ícono en verde; «Descargar imagen», chico y sin borde. El único botón relleno de la pantalla es «Quiero este kit».

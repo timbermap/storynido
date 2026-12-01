@@ -224,13 +224,22 @@ export function FreeInvitationShare({
     <div className="grid gap-2">
       <p className="text-sm text-muted-foreground">{t('free.lead')}</p>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" onClick={() => void run('share')} disabled={busy}>
-          <MessageCircle aria-hidden="true" />
+        {/* Acciones secundarias: el único botón relleno de la muestra es «Quiero este kit»
+            (DECISIONS 366). WhatsApp con contorno y su ícono en verde; descargar, sin borde. */}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => void run('share')}
+          disabled={busy}
+        >
+          <MessageCircle aria-hidden="true" className="text-[#1a9e4b]" />
           {t('free.share')}
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
+          size="sm"
           onClick={() => void run('download')}
           disabled={busy}
         >
