@@ -1556,7 +1556,10 @@
         "decoration": "A sheet of round stickers with the character and name",
         "keepsake": "The keepsake story open on a phone",
         "activities": "A printable maze with the character"
-      }
+      },
+      "openPiece": "View larger: {piece}",
+      "close": "Close",
+      "readStory": "Read the mini story"
     },
     "partyPreview": {
       "invitationTitle": "Your invitation",

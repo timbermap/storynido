@@ -1556,7 +1556,10 @@
         "decoration": "Uma folha de adesivos redondos com o personagem e o nome",
         "keepsake": "A história de lembrança aberta num celular",
         "activities": "Um labirinto para imprimir com o personagem"
-      }
+      },
+      "openPiece": "Ver em tamanho grande: {piece}",
+      "close": "Fechar",
+      "readStory": "Ler a mini história"
     },
     "partyPreview": {
       "invitationTitle": "O seu convite",

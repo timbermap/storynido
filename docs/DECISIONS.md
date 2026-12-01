@@ -3681,3 +3681,12 @@ En la ronda band del 27 nov, el juez comprador se quejó de que todo el texto sa
 
 - **Problema** (Sebas): «Mandar por WhatsApp» era un botón relleno coral, igual que «Quiero este kit», y competía con la compra.
 - **Decisión**: WhatsApp pasa a botón chico con contorno y el ícono en verde; «Descargar imagen», chico y sin borde. El único botón relleno de la pantalla es «Quiero este kit».
+
+## 367 — «Qué trae tu kit»: cada pieza se abre en grande (1 dic)
+
+Sebas: tocar lo que recibís debería abrirlo en grande, con una X arriba a la derecha, y el libro
+también, sacándolo de abajo. Cada miniatura es ahora un botón: la invitación, la decoración y las
+actividades se abren en una vista grande (Esc o tocar afuera también cierran). El cuento de recuerdo
+dice «Leer el mini cuento» y abre el visor completo, con la edición de textos y lo que cambia al pagar.
+En la muestra del kit el visor ya no ocupa la página debajo: arriba queda la invitación, lo que trae el
+kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de IA.

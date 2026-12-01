@@ -1556,7 +1556,10 @@
         "decoration": "Una hoja de stickers redondos con el personaje y su nombre",
         "keepsake": "El cuento de recuerdo abierto en un celular",
         "activities": "Un laberinto para imprimir con el personaje"
-      }
+      },
+      "openPiece": "Ver en grande: {piece}",
+      "close": "Cerrar",
+      "readStory": "Leer el mini cuento"
     },
     "partyPreview": {
       "invitationTitle": "Tu invitación",
