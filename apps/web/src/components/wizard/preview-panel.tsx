@@ -709,15 +709,17 @@ export function PreviewPanel({
                 }
                 brand={Boolean(data.invitationArtUrl)}
                 fill
+                actions={
+                  data.invitationArtUrl && !data.stale ? (
+                    <FreeInvitationShare
+                      book={book}
+                      childName={childName}
+                      artUrl={data.invitationArtUrl}
+                    />
+                  ) : null
+                }
               />
               <div className="grid content-start gap-6 [&>*]:min-w-0">
-                {data.invitationArtUrl && !data.stale && (
-                  <FreeInvitationShare
-                    book={book}
-                    childName={childName}
-                    artUrl={data.invitationArtUrl}
-                  />
-                )}
                 {/* Qué trae el kit, antes del mini cuento: así se entiende que es una de las piezas. */}
                 <KitIncludes
                   offer={book.event?.offer ?? 'full_kit'}

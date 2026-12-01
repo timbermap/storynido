@@ -1622,7 +1622,9 @@
         "when": "Cuándo",
         "time": "Hora",
         "where": "Dónde",
-        "brand": "Invitación gratis · crea la tuya en storynido.com"
+        "brand": "Invitación gratis · crea la tuya en storynido.com",
+        "shareShort": "WhatsApp",
+        "downloadShort": "Descargar"
       }
     },
     "focus": {

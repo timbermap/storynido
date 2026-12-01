@@ -2,7 +2,7 @@
 
 import { Download, MessageCircle } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import {
   BIRTHDAY_BOOK_CHOICES,
@@ -35,6 +35,7 @@ export function InvitationPreview({
   imageUrl,
   brand = false,
   fill = false,
+  actions,
 }: {
   book: WizardData['book'];
   childName: string;
@@ -43,6 +44,8 @@ export function InvitationPreview({
   brand?: boolean;
   /** En escritorio, el dibujo crece hasta llenar el alto de la columna (DECISIONS 370). */
   fill?: boolean;
+  /** Acciones de la invitación (mandarla gratis por WhatsApp, descargarla), bajo su texto. */
+  actions?: ReactNode;
 }) {
   const t = useTranslations('Wizard.partyPreview');
   const locale = useLocale() as Locale;
@@ -93,6 +96,7 @@ export function InvitationPreview({
         {event?.place && <p className="text-sm">{event.place}</p>}
         <p className="mt-1 text-sm font-semibold">{copy.waiting}</p>
       </figcaption>
+      {actions && <div className="px-4 pb-4">{actions}</div>}
       {brand && (
         // La misma franja que lleva la invitación gratis: lo que se ve es lo que llega.
         <p className="bg-foreground px-3 py-1.5 text-center font-sans text-xs font-semibold text-background">
@@ -233,22 +237,22 @@ export function FreeInvitationShare({
   }
 
   return (
-    // El texto a la izquierda y las dos acciones a la derecha, chicas: no compiten con
-    // «Quiero este kit» (DECISIONS 366 y 370).
-    <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-6">
-      <p className="text-sm text-muted-foreground">{t('free.lead')}</p>
-      <div className="flex flex-wrap gap-2 lg:justify-end">
-        {/* Acciones secundarias: el único botón relleno de la muestra es «Quiero este kit»
-            (DECISIONS 366). WhatsApp con contorno y su ícono en verde; descargar, sin borde. */}
+    // Dentro de la tarjeta de la invitación, debajo de su texto: las acciones son de esa pieza y no
+    // compiten con «Quiero este kit» (DECISIONS 366 y 371). Sin texto largo: la franja ya lo dice.
+    <div className="grid gap-1">
+      <div className="flex justify-center gap-2">
+        {/* Acciones secundarias: el único botón relleno de la muestra es «Quiero este kit». */}
         <Button
           type="button"
           variant="outline"
           size="sm"
           onClick={() => void run('share')}
           disabled={busy}
+          aria-label={t('free.share')}
+          className="bg-card"
         >
           <MessageCircle aria-hidden="true" className="text-[#1a9e4b]" />
-          {t('free.share')}
+          {t('free.shareShort')}
         </Button>
         <Button
           type="button"
@@ -256,13 +260,14 @@ export function FreeInvitationShare({
           size="sm"
           onClick={() => void run('download')}
           disabled={busy}
+          aria-label={t('free.download')}
         >
           <Download aria-hidden="true" />
-          {t('free.download')}
+          {t('free.downloadShort')}
         </Button>
       </div>
       {failed && (
-        <p role="alert" className="text-sm text-destructive lg:col-span-2">
+        <p role="alert" className="text-center text-sm text-destructive">
           {t('free.error')}
         </p>
       )}
