@@ -1560,6 +1560,9 @@
     },
     "partyPreview": {
       "invitationTitle": "Tu invitación",
+      "heading": "{type, select, birthday {El kit del cumple de {name}} baptism {El kit del bautismo de {name}} communion {El kit de la comunión de {name}} graduation {El kit del egreso de {name}} other {El kit de {name}}}",
+      "storyLine": "Mini cuento: «{title}»",
+      "priceNote": "Listo en minutos después de pagar · sin marca de agua · editas los textos antes de pagar",
       "keepsakeTitle": "Mini cuento de recuerdo · {pages} páginas",
       "turning": "¡{name} cumple {age}!",
       "priceKit": "Kit digital completo: {price}",
@@ -1582,7 +1585,7 @@
       "differencesEdit": "Puedes editar los textos y volver a cambiar la temática o la foto.",
       "keepsakeText": "El mismo cuento para cada invitado.",
       "free": {
-        "lead": "Mándala ya por WhatsApp, gratis: lleva una franja de StoryNido abajo. Al pagar, sale sin la franja.",
+        "lead": "Mándala gratis por WhatsApp: va con la franja de StoryNido abajo. Con el kit sale sin franja, en PDF para imprimir y con todo lo que trae.",
         "share": "Mandar por WhatsApp",
         "download": "Descargar imagen",
         "error": "No pudimos armar la imagen. Prueba de nuevo en un momento.",

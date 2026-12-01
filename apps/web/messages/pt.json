@@ -1560,6 +1560,9 @@
     },
     "partyPreview": {
       "invitationTitle": "O seu convite",
+      "heading": "{type, select, birthday {O kit do aniversário de {name}} baptism {O kit do batizado de {name}} communion {O kit da comunhão de {name}} graduation {O kit da formatura de {name}} other {O kit de {name}}}",
+      "storyLine": "Minicuento: “{title}”",
+      "priceNote": "Pronto minutos depois de pagar · sem marca d’água · você edita os textos antes de pagar",
       "keepsakeTitle": "Mini história de lembrança · {pages} páginas",
       "turning": "{name} faz {age}!",
       "priceKit": "Kit digital completo: {price}",
@@ -1582,7 +1585,7 @@
       "differencesEdit": "Você pode editar os textos e mudar de novo o tema ou a foto.",
       "keepsakeText": "A mesma história para cada convidado.",
       "free": {
-        "lead": "Envie já pelo WhatsApp, grátis: ele leva uma faixa da StoryNido embaixo. Depois de pagar, sai sem a faixa.",
+        "lead": "Envie grátis pelo WhatsApp: vai com uma faixa da StoryNido embaixo. Com o kit sai sem a faixa, em PDF para imprimir e com tudo o que ele traz.",
         "share": "Enviar pelo WhatsApp",
         "download": "Baixar imagem",
         "error": "Não conseguimos montar a imagem. Tente de novo em instantes.",

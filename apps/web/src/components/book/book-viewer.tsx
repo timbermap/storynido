@@ -286,6 +286,11 @@ export function BookViewer({
                 }}
                 className={cn(
                   'grid h-16 w-12 place-items-center overflow-hidden rounded-md border-2 bg-card text-[0.65rem] font-bold text-muted-foreground transition',
+                  // Página todavía sin dibujar: el mismo fondo suave de la página bloqueada, no un
+                  // cuadrado blanco que parece roto (DECISIONS 365).
+                  page.kind === 'story' &&
+                    !page.imageUrl &&
+                    'bg-gradient-to-br from-[#ece6fb] to-[#fde4dc] text-foreground/50',
                   position === index
                     ? 'border-primary'
                     : 'border-transparent hover:border-primary/40',

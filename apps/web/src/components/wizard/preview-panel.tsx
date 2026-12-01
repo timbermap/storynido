@@ -200,6 +200,22 @@ export function PreviewPanel({
       trackConversion(`preview:${book.id}`, { name: 'preview_created', line: book.channel });
   }, [previewDone, book.id, book.channel]);
 
+  // Eventos: mientras la tarjeta de precio está a la vista, la barra fija se esconde (no dos
+  // botones iguales en pantalla).
+  const priceBoxRef = useRef<HTMLDivElement>(null);
+  const [priceBoxVisible, setPriceBoxVisible] = useState(false);
+  useEffect(() => {
+    const box = priceBoxRef.current;
+    if (!box || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setPriceBoxVisible(entry?.isIntersecting ?? false);
+    });
+    observer.observe(box);
+    return () => {
+      observer.disconnect();
+    };
+  }, [data?.stage, data?.stale, eventPrices]);
+
   if (book.status === 'preview_queued') {
     // Sin cupo de IA por ahora: la muestra espera en la fila, arranca sola y se avisa por correo.
     // Nunca se le muestra un "límite" al cliente.
@@ -345,6 +361,28 @@ export function PreviewPanel({
   // Muestra lista para pedir: el botón va en la barra fija de abajo.
   const ready = data?.stage === 'complete' && !data.stale;
 
+  /** Precio del kit (o de la invitación sola), en la tarjeta de precio y en la barra fija. */
+  const eventPriceText =
+    isEvent && eventPrices
+      ? book.event?.offer === 'invitation'
+        ? tParty('priceInvitation', {
+            price: formatPrice(
+              eventPrices.invitationMinor,
+              eventPrices.currency,
+              locale,
+              eventPrices.country,
+            ),
+          })
+        : tParty('priceKit', {
+            price: formatPrice(
+              eventPrices.fullKitMinor,
+              eventPrices.currency,
+              locale,
+              eventPrices.country,
+            ),
+          })
+      : null;
+
   // Solo si ya usó alguno: queda exactamente 1 → «el último»; ninguno → «ya los usaste».
   const adjustmentNotice =
     regenerationsLeft === 0
@@ -421,8 +459,14 @@ export function PreviewPanel({
         tabIndex={-1}
         className="mt-4 text-[clamp(2rem,4.5vw,3.2rem)] leading-[1.1] font-medium outline-none"
       >
-        {data?.title ?? (isEvent ? t('eventBadge') : t('badge'))}
+        {isEvent && data?.stage === 'complete'
+          ? tParty('heading', { type: book.event?.type ?? 'other', name: childName })
+          : (data?.title ?? (isEvent ? t('eventBadge') : t('badge')))}
       </h1>
+      {isEvent && data?.stage === 'complete' && (
+        // El título del cuento pasa a ser una pieza más del kit (DECISIONS 365).
+        <p className="mt-2 text-muted-foreground">{tParty('storyLine', { title: data.title })}</p>
+      )}
 
       {failure && !data && (
         <div role="alert" className="mt-8 rounded-xl border border-destructive/30 bg-card p-6">
@@ -527,33 +571,65 @@ export function PreviewPanel({
             )
           )}
           {isEvent && (
-            // Primero lo que se manda a los invitados: es lo que decide la compra.
-            <section aria-labelledby="party-invitation" className="grid gap-3">
-              <h2 id="party-invitation" className="text-xl font-medium">
+            // Primero lo que se manda a los invitados: es lo que decide la compra. En escritorio, la
+            // invitación a la izquierda y todo lo que se hace con ella a la derecha, sin bajar
+            // (DECISIONS 365).
+            <section
+              aria-labelledby="party-invitation"
+              className="grid gap-6 md:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] md:items-start md:gap-10 [&>*]:min-w-0"
+            >
+              <h2 id="party-invitation" className="sr-only">
                 {tParty('invitationTitle')}
               </h2>
-              <div className="max-w-sm">
-                <InvitationPreview
-                  book={book}
-                  childName={childName}
-                  imageUrl={data.coverUrl ?? data.character?.imageUrl ?? null}
-                />
+              <InvitationPreview
+                book={book}
+                childName={childName}
+                // La portada limpia, la misma de la invitación gratis: sin marcas en diagonal.
+                imageUrl={
+                  data.invitationArtUrl ?? data.coverUrl ?? data.character?.imageUrl ?? null
+                }
+                brand={Boolean(data.invitationArtUrl)}
+              />
+              <div className="grid content-start gap-6 [&>*]:min-w-0">
+                {data.invitationArtUrl && !data.stale && (
+                  <FreeInvitationShare
+                    book={book}
+                    childName={childName}
+                    artUrl={data.invitationArtUrl}
+                  />
+                )}
+                {/* Qué trae el kit, antes del mini cuento: así se entiende que es una de las piezas. */}
+                <KitIncludes offer={book.event?.offer ?? 'full_kit'} art={kitArt(data)} />
+                {ready && eventPrices && (
+                  <div
+                    ref={priceBoxRef}
+                    className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="grid gap-0.5">
+                      <p className="font-sans text-lg font-bold tabular-nums">{eventPriceText}</p>
+                      <p className="text-sm text-muted-foreground">{tParty('priceNote')}</p>
+                    </div>
+                    <Link
+                      href={{
+                        pathname: '/checkout/[bookId]',
+                        params: { bookId: book.id },
+                        query: { kit: '1' },
+                      }}
+                      className={cn(buttonVariants({ size: 'lg' }), 'shrink-0')}
+                    >
+                      {book.event?.offer === 'invitation'
+                        ? t('continueInvitation')
+                        : t('continueKit')}
+                    </Link>
+                  </div>
+                )}
               </div>
-              {data.invitationArtUrl && !data.stale && (
-                <FreeInvitationShare
-                  book={book}
-                  childName={childName}
-                  artUrl={data.invitationArtUrl}
-                />
-              )}
             </section>
           )}
           <div className="grid gap-4 [&>*]:min-w-0">
             {isEvent && (
               <>
-                {/* Qué trae el kit, antes del mini cuento: así se entiende que es una de las piezas. */}
-                <KitIncludes offer={book.event?.offer ?? 'full_kit'} art={kitArt(data)} />
-                <div className="grid gap-0.5">
+                <div className="mt-4 grid gap-0.5">
                   <h2 className="text-xl font-medium">
                     {tParty('keepsakeTitle', { pages: data.totalPages })}
                   </h2>
@@ -676,6 +752,7 @@ export function PreviewPanel({
                 ready
                   ? // «Quiero este libro» siempre a la vista: barra fija abajo, con el precio al lado
                     // (en el creador no está la barra de navegación del móvil).
+                    (isEvent && priceBoxVisible ? 'invisible ' : '') +
                     'fixed inset-x-0 bottom-0 z-30 flex flex-row-reverse items-center justify-between gap-3 border-t bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md sm:px-[max(1.5rem,calc((100vw-64rem)/2))] [&_p]:mt-0 [&_p]:text-left [&>a]:h-12 [&>a]:shrink-0 [&>a]:px-6 [&>a]:text-base sm:[&>a]:h-14 sm:[&>a]:px-10 sm:[&>a]:text-lg'
                   : 'sm:ml-auto sm:text-right'
               }

@@ -32,10 +32,13 @@ export function InvitationPreview({
   book,
   childName,
   imageUrl,
+  brand = false,
 }: {
   book: WizardData['book'];
   childName: string;
   imageUrl: string | null;
+  /** Muestra la franja de StoryNido de la invitación gratis. */
+  brand?: boolean;
 }) {
   const t = useTranslations('Wizard.partyPreview');
   const locale = useLocale() as Locale;
@@ -46,32 +49,44 @@ export function InvitationPreview({
         new Date(`${event.date}T00:00:00Z`),
       )
     : null;
+  const heading =
+    event?.type === 'birthday' && event.turningAge
+      ? t('turning', { name: childName, age: event.turningAge })
+      : childName;
+  const time = formatEventTime(book.language, event?.startTime, event?.endTime);
   return (
     <figure className="m-0 overflow-hidden rounded-2xl border bg-peach shadow-[var(--shadow-card)]">
-      {imageUrl && (
-        // eslint-disable-next-line @next/next/no-img-element -- imagen firmada de la muestra
-        <img
-          src={imageUrl}
-          alt=""
-          className="block aspect-[4/5] w-full bg-card object-cover object-top"
-        />
-      )}
-      <figcaption className="grid gap-1 p-5 text-center">
-        <p className="font-display text-2xl leading-tight font-semibold">
-          {event?.type === 'birthday' && event.turningAge
-            ? t('turning', { name: childName, age: event.turningAge })
-            : childName}
-        </p>
+      {imageUrl ? (
+        // El título va en el cielo libre de arriba (el lugar del título en la tapa), como en la
+        // invitación que se manda: antes quedaba una franja vacía y el título abajo (DECISIONS 365).
+        <div className="relative">
+          {/* eslint-disable-next-line @next/next/no-img-element -- imagen firmada de la muestra */}
+          <img
+            src={imageUrl}
+            alt=""
+            className="block aspect-square w-full bg-card object-cover object-[50%_30%] sm:aspect-[4/5] sm:object-top"
+          />
+          <p className="absolute inset-x-0 top-0 bg-gradient-to-b from-[#fffaf5]/90 via-[#fffaf5]/60 to-transparent px-4 pt-4 pb-10 text-center font-display text-2xl leading-tight font-semibold sm:text-3xl">
+            {heading}
+          </p>
+        </div>
+      ) : null}
+      <figcaption className="grid gap-0.5 px-5 pt-3 pb-4 text-center">
+        {!imageUrl && (
+          <p className="font-display text-2xl leading-tight font-semibold">{heading}</p>
+        )}
         <p className="font-semibold">{copy.invite}</p>
         {date && <p className="text-sm">{date}</p>}
-        {formatEventTime(book.language, event?.startTime, event?.endTime) && (
-          <p className="text-sm">
-            {formatEventTime(book.language, event?.startTime, event?.endTime)}
-          </p>
-        )}
+        {time && <p className="text-sm">{time}</p>}
         {event?.place && <p className="text-sm">{event.place}</p>}
         <p className="mt-1 text-sm font-semibold">{copy.waiting}</p>
       </figcaption>
+      {brand && (
+        // La misma franja que lleva la invitación gratis: lo que se ve es lo que llega.
+        <p className="bg-foreground px-3 py-1.5 text-center font-sans text-xs font-semibold text-background">
+          {t('free.brand')}
+        </p>
+      )}
     </figure>
   );
 }

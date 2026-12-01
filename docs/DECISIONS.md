@@ -3666,3 +3666,13 @@ En la ronda band del 27 nov, el juez comprador se quejó de que todo el texto sa
 
 - **Problema**: en la muestra de un kit, las miniaturas de «Qué trae tu kit» eran fotos fijas de otro kit (un nene, Tomás). La mesa (Marketing, Ventas, Usuario Eventos) lo marcó: la madre ve a otro chico justo donde se convence de que el kit es de su hija.
 - **Decisión**: en la muestra, la invitación (en un celular), la decoración (tres stickers con su cara) y el cuento de recuerdo (la tapa con el título) se arman en la página con el dibujo de ese kit: la portada limpia de la invitación gratis o, si falta, la de la muestra. Solo CSS sobre la imagen que ya existe: costo de IA cero. Las actividades siguen con su foto fija (no muestran al protagonista). En el paso de elegir el kit, antes de la muestra, siguen las fotos fijas porque todavía no hay dibujo. Se mantiene «Imagen ilustrativa».
+
+## 365 — Muestra del kit con el orden de la maqueta (1 dic)
+
+- **Problema** (mesa 360 del 1 dic, Diseño/UX y Usuario Eventos): en escritorio la invitación quedaba sola a la izquierda con dos tercios vacíos; había que bajar casi una pantalla para llegar a «Mandar por WhatsApp»; la invitación tenía un tercio de cielo vacío y marcas de agua en diagonal sobre la cara; el título era el del cuento y no el del kit; las miniaturas de páginas sin dibujar eran cuadrados blancos.
+- **Decisión** (Sebas aprobó la maqueta, `auditorias/kit-valentina-2026-12-01/maqueta-*.jpg`):
+  - Encabezado «El kit del cumple de {nombre}» (según la ocasión) y debajo «Mini cuento: «título»».
+  - Invitación con la portada limpia (la misma de la invitación gratis, sin marcas en diagonal), el título sobre el cielo libre, cuadrada en el celular y 4:5 en escritorio, y la franja de StoryNido abajo, igual que la que se manda gratis.
+  - En escritorio, invitación a la izquierda y a la derecha: WhatsApp y Descargar, «Qué trae tu kit» y una tarjeta con el precio, qué pasa al pagar («Listo en minutos después de pagar · sin marca de agua · editás los textos antes de pagar») y el botón. Mientras esa tarjeta está a la vista, la barra fija se esconde.
+  - Miniaturas de páginas sin dibujar con el mismo fondo suave de la página bloqueada.
+- **Pendiente**: visor con dos páginas lado a lado en escritorio (cambio del visor compartido con Familias).

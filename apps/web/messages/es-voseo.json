@@ -339,8 +339,9 @@
         "shareText": "Estamos preparando la fiesta de {name}. Si querés regalarle un cuento donde sea protagonista, podés crearlo aquí:"
       },
       "differencesEdit": "Podés editar los textos y volver a cambiar la temática o la foto.",
+      "priceNote": "Listo en minutos después de pagar · sin marca de agua · editás los textos antes de pagar",
       "free": {
-        "lead": "Mandala ya por WhatsApp, gratis: lleva una franja de StoryNido abajo. Al pagar, sale sin la franja.",
+        "lead": "Mandala gratis por WhatsApp: va con la franja de StoryNido abajo. Con el kit sale sin franja, en PDF para imprimir y con todo lo que trae.",
         "error": "No pudimos armar la imagen. Probá de nuevo en un momento.",
         "brand": "Invitación gratis · hacé la tuya en storynido.com"
       }
