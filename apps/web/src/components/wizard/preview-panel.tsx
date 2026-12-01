@@ -45,9 +45,9 @@ type PreviewData = NonNullable<PublicPreview['preview']>;
 
 /** El dibujo para las miniaturas del kit: la portada limpia (la de la invitación gratis) o la de la
  * muestra si falta. */
-function kitArt(preview: PreviewData): KitArt | null {
+function kitArt(preview: PreviewData, name: string): KitArt | null {
   const url = preview.invitationArtUrl ?? preview.coverUrl;
-  return url ? { url, title: preview.title } : null;
+  return url ? { url, title: preview.title, name } : null;
 }
 
 /** Páginas del visor: portada, dedicatoria, el cuento completo y el cierre. */
@@ -550,6 +550,17 @@ export function PreviewPanel({
       </div>
     ) : null;
 
+  // La invitación de la muestra: a la izquierda y, en grande, desde «Qué trae tu kit».
+  const invitation = data ? (
+    <InvitationPreview
+      book={book}
+      childName={childName}
+      // La portada limpia, la misma de la invitación gratis: sin marcas en diagonal.
+      imageUrl={data.invitationArtUrl ?? data.coverUrl ?? data.character?.imageUrl ?? null}
+      brand={Boolean(data.invitationArtUrl)}
+    />
+  ) : null;
+
   return (
     <div className="container-page max-w-5xl py-10">
       <p className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-bold tracking-[0.08em] text-primary uppercase">
@@ -688,15 +699,7 @@ export function PreviewPanel({
               <h2 id="party-invitation" className="sr-only">
                 {tParty('invitationTitle')}
               </h2>
-              <InvitationPreview
-                book={book}
-                childName={childName}
-                // La portada limpia, la misma de la invitación gratis: sin marcas en diagonal.
-                imageUrl={
-                  data.invitationArtUrl ?? data.coverUrl ?? data.character?.imageUrl ?? null
-                }
-                brand={Boolean(data.invitationArtUrl)}
-              />
+              {invitation}
               <div className="grid content-start gap-6 [&>*]:min-w-0">
                 {data.invitationArtUrl && !data.stale && (
                   <FreeInvitationShare
@@ -708,8 +711,9 @@ export function PreviewPanel({
                 {/* Qué trae el kit, antes del mini cuento: así se entiende que es una de las piezas. */}
                 <KitIncludes
                   offer={book.event?.offer ?? 'full_kit'}
-                  art={kitArt(data)}
+                  art={kitArt(data, childName)}
                   story={storyBlock}
+                  invitation={invitation}
                 />
                 {ready && eventPrices && (
                   <div

@@ -3695,3 +3695,8 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 
 - **Pedido** (Sebas): rediseñar también las otras muestras, como la del kit.
 - **Decisión**: debajo del título, una línea con qué es («Cuento ilustrado de 16 páginas, con Joaquín de protagonista»). En escritorio, el libro a la izquierda (sigue siendo lo principal, no se esconde) y al lado una columna fija con «Qué recibís» y la tarjeta de precio con «Quiero este libro» / «Aprobar y pagar». «Qué recibís» se arma con el dibujo de este libro: la tapa en un celular y una página en una tablet (más la foto del impreso solo si el país lo vende); cada pieza se abre en grande con X. Mientras la tarjeta de precio está a la vista, la barra fija se esconde en todas las líneas. En el celular, la columna queda debajo del libro. Sin costo de IA.
+
+## 369 — Vistas grandes del kit con lo que de verdad se recibe (1 dic)
+
+- **Problema** (Sebas, con capturas): en grande, la invitación era solo el dibujo (sin título, fecha ni lugar); la decoración, tres caritas sueltas («medio básico»); el mini cuento no entraba en la pantalla; y «Decoración» juntaba tres piezas que al pagar se tildan por separado.
+- **Decisión**: la invitación en grande es la invitación real (la misma de la izquierda, con su texto). «Qué trae tu kit» muestra las seis piezas del pago con sus nombres: invitación, mini cuento, actividades, tarjeta de agradecimiento, stickers (hoja de 12 con su nombre) y etiquetas para la bolsita (hoja de 9, con el agujero marcado), cada una armada con el dibujo y el nombre del protagonista. El visor del mini cuento se achica según el alto de la pantalla para entrar entero. En el creador («¿Qué llevás?», sin dibujo todavía) siguen las cuatro piezas resumidas. Sin costo de IA.

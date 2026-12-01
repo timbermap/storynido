@@ -13,7 +13,18 @@ import { IllustrativeCaption } from '@/components/formats/format-showcase';
 /** Lo que trae el kit completo, en un solo lugar: «¿Qué llevas?» y la muestra dicen lo mismo. */
 export const KIT_INCLUDES = ['invitation', 'decoration', 'keepsake', 'activities'] as const;
 
-type KitPiece = (typeof KIT_INCLUDES)[number];
+/** En la muestra, con el dibujo del kit, las piezas son las mismas seis que se tildan al pagar
+ * (DECISIONS 369): «Decoración» juntaba tres y no coincidía con el pago. */
+export const KIT_SAMPLE_PIECES = [
+  'invitation',
+  'keepsake',
+  'activities',
+  'thank_you',
+  'stickers',
+  'favor_tags',
+] as const;
+
+type KitPiece = (typeof KIT_INCLUDES)[number] | (typeof KIT_SAMPLE_PIECES)[number];
 
 /** Una imagen por pieza, hecha con lo que entregó un kit real de staging (DECISIONS 248). El cuento
  * de recuerdo se muestra en un celular: el kit es 100 % digital, sin libritos impresos. */
@@ -22,12 +33,17 @@ const IMAGES: Record<KitPiece, string> = {
   decoration: '/images/formatos/kit-decoracion.webp',
   keepsake: '/images/formatos/kit-cuento.webp',
   activities: '/images/formatos/kit-actividades.webp',
+  thank_you: '/images/formatos/kit-decoracion.webp',
+  stickers: '/images/formatos/kit-decoracion.webp',
+  favor_tags: '/images/formatos/kit-decoracion.webp',
 };
 
 /** El dibujo de este kit, para armar las miniaturas con su protagonista (sin generar nada nuevo). */
 export interface KitArt {
   url: string;
   title: string;
+  /** Nombre del protagonista: firma el agradecimiento y las etiquetas. */
+  name: string;
 }
 
 /** Miniaturas de las piezas, cada una con su nombre debajo. Con `art`, la invitación, la decoración y
@@ -37,16 +53,21 @@ export function KitPieceThumbs({
   items,
   art,
   story,
+  invitation,
 }: {
   items: readonly KitPiece[];
   art?: KitArt | null;
   story?: ReactNode;
+  /** La invitación tal como se manda (dibujo, título, fecha y lugar): en grande se ve completa. */
+  invitation?: ReactNode;
 }) {
   const t = useTranslations('Wizard.kit');
   const [open, setOpen] = useState<KitPiece | null>(null);
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <ul
+        className={`grid gap-2 ${items.length > 4 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}
+      >
         {items.map((item) => {
           const fromArt = Boolean(art) && item !== 'activities';
           const opensStory = item === 'keepsake' && Boolean(story);
@@ -101,7 +122,12 @@ export function KitPieceThumbs({
           }}
         >
           {open === 'keepsake' && story ? (
-            story
+            // El visor se achica para entrar entero en la pantalla (globals.css, .kit-story).
+            <div className="kit-story">{story}</div>
+          ) : open === 'invitation' && invitation ? (
+            <div className="mx-auto w-full max-w-sm">{invitation}</div>
+          ) : art && open !== 'activities' && open !== 'keepsake' && open !== 'invitation' ? (
+            <DecorationSheet art={art} piece={open} />
           ) : (
             <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl border bg-[#ffe7df]">
               <PieceImage item={open} art={art} alt={t(`pieceAlt.${open}`)} large />
@@ -110,6 +136,121 @@ export function KitPieceThumbs({
         </PieceDialog>
       )}
     </>
+  );
+}
+
+/** Una pieza de decoración en grande, como sale para imprimir, con el dibujo y el nombre del
+ * protagonista (la «decoración» del creador muestra las tres juntas). Solo CSS sobre el dibujo. */
+function DecorationSheet({
+  art,
+  piece,
+}: {
+  art: KitArt;
+  piece: 'decoration' | 'thank_you' | 'stickers' | 'favor_tags';
+}) {
+  const t = useTranslations('Wizard.kit.sheet');
+  return (
+    <div
+      role="img"
+      aria-label={t(`alt.${piece}`, { name: art.name })}
+      className="grid gap-4 rounded-xl bg-[#f3ece4] p-3 sm:p-6"
+    >
+      {(piece === 'decoration' || piece === 'thank_you') && <ThankYouCard art={art} large />}
+      {(piece === 'decoration' || piece === 'stickers') && (
+        <StickerSheet art={art} count={piece === 'stickers' ? 12 : 6} />
+      )}
+      {(piece === 'decoration' || piece === 'favor_tags') && (
+        <TagSheet art={art} count={piece === 'favor_tags' ? 9 : 3} />
+      )}
+    </div>
+  );
+}
+
+const faceOf = (art: KitArt) => ({
+  backgroundImage: `url("${art.url}")`,
+  backgroundSize: '300% auto',
+  backgroundPosition: '55% 52%',
+});
+
+/** Tarjeta de agradecimiento apaisada: el dibujo a la izquierda y el gracias firmado. */
+function ThankYouCard({ art, large = false }: { art: KitArt; large?: boolean }) {
+  const t = useTranslations('Wizard.kit.sheet');
+  return (
+    <div
+      className={`grid grid-cols-[2fr_3fr] overflow-hidden bg-white shadow-md ${large ? 'mx-auto w-full max-w-xl rounded-lg' : 'h-full w-full rounded-sm'}`}
+    >
+      <span
+        className={large ? 'min-h-40 sm:min-h-56' : ''}
+        style={{
+          backgroundImage: `url("${art.url}")`,
+          backgroundSize: 'cover',
+          backgroundPosition: '50% 70%',
+        }}
+      />
+      <span
+        className={`grid content-center text-center ${large ? 'gap-2 p-4 sm:p-6' : 'gap-0.5 p-1'}`}
+      >
+        <span
+          className={`font-cover leading-tight font-bold text-foreground ${large ? 'text-2xl sm:text-3xl' : 'text-[0.55rem]'}`}
+        >
+          {t('thanks')}
+        </span>
+        <span
+          className={`font-serif text-muted-foreground ${large ? 'text-base' : 'text-[0.45rem]'}`}
+        >
+          {t('signed', { name: art.name })}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/** Hoja de stickers redondos con su cara y su nombre. */
+function StickerSheet({ art, count }: { art: KitArt; count: number }) {
+  return (
+    <div className="mx-auto grid w-full max-w-xl grid-cols-3 gap-3 rounded-lg bg-white p-4 shadow-md sm:grid-cols-4 sm:p-5">
+      {Array.from({ length: count }, (_, index) => (
+        <span key={index} className="grid justify-items-center gap-1">
+          <span
+            className="aspect-square w-full max-w-24 rounded-full border-4 border-[#fde4dc] shadow-sm"
+            style={{ ...faceOf(art), transform: `rotate(${((index * 5) % 13) - 6}deg)` }}
+          />
+          <span className="font-cover text-xs font-bold text-foreground sm:text-sm">
+            {art.name}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Hoja de etiquetas para la bolsita de regalo, con el agujero marcado. */
+function TagSheet({ art, count }: { art: KitArt; count: number }) {
+  const t = useTranslations('Wizard.kit.sheet');
+  return (
+    <div className="mx-auto grid w-full max-w-xl gap-2 rounded-lg bg-white p-4 shadow-md sm:grid-cols-3">
+      {Array.from({ length: count }, (_, index) => (
+        <span
+          key={index}
+          className="relative flex items-center gap-2 rounded-md border border-dashed border-[#e7c9bf] bg-[#fff7f2] py-2 pr-2 pl-7"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute top-1/2 left-2 size-2.5 -translate-y-1/2 rounded-full border border-[#d9b3a6] bg-white"
+          />
+          <span
+            className="size-9 shrink-0 rounded-full border-2 border-white shadow-sm"
+            style={faceOf(art)}
+          />
+          <span className="grid min-w-0 leading-tight">
+            <span className="font-cover text-sm font-bold text-foreground">{t('tag')}</span>
+            <span className="truncate text-xs text-muted-foreground">
+              {t('signed', { name: art.name })}
+            </span>
+          </span>
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -235,7 +376,46 @@ function ArtMockup({
       </span>
     );
   }
-  if (piece === 'decoration') {
+  if (piece === 'thank_you') {
+    return (
+      <span
+        role="img"
+        aria-label={alt}
+        className="absolute inset-0 grid place-items-center bg-[#f3ece4]"
+      >
+        <span className="aspect-[3/2] w-[82%] -rotate-3">
+          <ThankYouCard art={art} />
+        </span>
+      </span>
+    );
+  }
+  if (piece === 'favor_tags') {
+    return (
+      <span
+        role="img"
+        aria-label={alt}
+        className="absolute inset-0 grid content-center justify-items-center gap-1 bg-[#fff7ef]"
+      >
+        {[-4, 2, -1].map((turn) => (
+          <span
+            key={turn}
+            className="relative flex h-[24%] w-[70%] items-center gap-1 rounded-sm border border-dashed border-[#e7c9bf] bg-white pl-[12%] shadow-sm"
+            style={{ transform: `rotate(${turn}deg)` }}
+          >
+            <span
+              aria-hidden="true"
+              className="absolute top-1/2 left-[4%] size-1.5 -translate-y-1/2 rounded-full border border-[#d9b3a6]"
+            />
+            <span className="aspect-square h-[80%] rounded-full" style={faceOf(art)} />
+            <span className="truncate font-cover text-[0.5rem] font-bold text-foreground">
+              {art.name}
+            </span>
+          </span>
+        ))}
+      </span>
+    );
+  }
+  if (piece === 'decoration' || piece === 'stickers') {
     // La cara del protagonista suele quedar al centro, un poco abajo de la mitad (el título va arriba).
     return (
       <span
@@ -278,19 +458,22 @@ export function KitIncludes({
   offer,
   art,
   story,
+  invitation,
 }: {
   offer: KitOffer;
   art?: KitArt | null;
   story?: ReactNode;
+  invitation?: ReactNode;
 }) {
   const t = useTranslations('Wizard.kit');
-  const items = offer === 'invitation' ? (['invitation'] as const) : KIT_INCLUDES;
+  const items =
+    offer === 'invitation' ? (['invitation'] as const) : art ? KIT_SAMPLE_PIECES : KIT_INCLUDES;
   return (
     <section aria-labelledby="kit-includes" className="grid gap-2">
       <h2 id="kit-includes" className="text-sm font-bold">
         {offer === 'invitation' ? t('includesInvitationTitle') : t('includesTitle')}
       </h2>
-      <KitPieceThumbs items={items} art={art} story={story} />
+      <KitPieceThumbs items={items} art={art} story={story} invitation={invitation} />
     </section>
   );
 }
