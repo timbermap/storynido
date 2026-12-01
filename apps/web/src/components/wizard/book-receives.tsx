@@ -54,13 +54,13 @@ export function BookReceives({
               aria-label={tKit('openPiece', { piece: t(piece) })}
               className="group grid cursor-zoom-in content-start gap-1.5 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
             >
-              <span className="relative block aspect-[4/3] overflow-hidden rounded-lg border bg-[#efe6dc] transition-shadow group-hover:shadow-md">
+              <span className="relative block aspect-[4/3] overflow-hidden rounded-md bg-[#f6efe8] transition-transform duration-200 group-hover:scale-[1.02]">
                 <PieceArt piece={piece} art={art} alt={t(`${piece}Alt`)} />
                 <span
                   aria-hidden="true"
-                  className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-white/90 text-foreground/70 opacity-80 shadow-sm transition-opacity group-hover:opacity-100"
+                  className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-white/80 text-foreground/60 opacity-70 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"
                 >
-                  <Maximize2 className="size-3.5" />
+                  <Maximize2 className="size-3" />
                 </span>
               </span>
               <span className="text-xs leading-snug">{t(piece)}</span>
@@ -77,7 +77,7 @@ export function BookReceives({
             setOpen(null);
           }}
         >
-          <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl border bg-[#efe6dc]">
+          <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#f6efe8]">
             <PieceArt piece={open} art={art} alt={t(`${open}Alt`)} large />
           </span>
         </PieceDialog>
@@ -127,7 +127,7 @@ function PieceArt({
     return (
       <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center">
         <span
-          className={`aspect-[9/16] h-[86%] overflow-hidden border-foreground bg-card shadow-md ${large ? 'rounded-3xl border-[10px]' : 'rounded-xl border-4'}`}
+          className={`aspect-[9/16] h-[86%] overflow-hidden border-foreground bg-card shadow-md ${large ? 'rounded-[1.75rem] border-[6px]' : 'rounded-lg border-[2.5px]'}`}
           style={background}
         />
       </span>
@@ -136,7 +136,7 @@ function PieceArt({
   return (
     <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center">
       <span
-        className={`aspect-[4/3] w-[82%] overflow-hidden border-foreground bg-card shadow-md ${large ? 'rounded-3xl border-[12px]' : 'rounded-lg border-[5px]'}`}
+        className={`aspect-[4/3] w-[82%] overflow-hidden border-foreground bg-card shadow-md ${large ? 'rounded-2xl border-[8px]' : 'rounded-md border-[3px]'}`}
         style={background}
       />
     </span>

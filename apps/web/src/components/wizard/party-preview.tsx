@@ -19,6 +19,7 @@ import { getPathname } from '@/i18n/navigation';
 import { getFirebaseDb } from '@/lib/firebase/client';
 import { updateBook } from '@/lib/firebase/drafts';
 import { formatPrice } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 import { drawFreeInvitation, FREE_INVITATION_SIZE } from './free-invitation';
 import { OptionCard } from './option-card';
@@ -33,12 +34,15 @@ export function InvitationPreview({
   childName,
   imageUrl,
   brand = false,
+  fill = false,
 }: {
   book: WizardData['book'];
   childName: string;
   imageUrl: string | null;
   /** Muestra la franja de StoryNido de la invitación gratis. */
   brand?: boolean;
+  /** En escritorio, el dibujo crece hasta llenar el alto de la columna (DECISIONS 370). */
+  fill?: boolean;
 }) {
   const t = useTranslations('Wizard.partyPreview');
   const locale = useLocale() as Locale;
@@ -55,16 +59,24 @@ export function InvitationPreview({
       : childName;
   const time = formatEventTime(book.language, event?.startTime, event?.endTime);
   return (
-    <figure className="m-0 overflow-hidden rounded-2xl border bg-peach shadow-[var(--shadow-card)]">
+    <figure
+      className={cn(
+        'm-0 overflow-hidden rounded-2xl border bg-peach shadow-[var(--shadow-card)]',
+        fill && 'md:flex md:h-full md:flex-col',
+      )}
+    >
       {imageUrl ? (
         // El título va en el cielo libre de arriba (el lugar del título en la tapa), como en la
         // invitación que se manda: antes quedaba una franja vacía y el título abajo (DECISIONS 365).
-        <div className="relative">
+        <div className={cn('relative', fill && 'md:min-h-[22rem] md:flex-1')}>
           {/* eslint-disable-next-line @next/next/no-img-element -- imagen firmada de la muestra */}
           <img
             src={imageUrl}
             alt=""
-            className="block aspect-square w-full bg-card object-cover object-[50%_30%] sm:aspect-[5/6] sm:object-[50%_20%]"
+            className={cn(
+              'block aspect-square w-full bg-card object-cover object-[50%_30%] sm:aspect-[5/6] sm:object-[50%_20%]',
+              fill && 'md:absolute md:inset-0 md:aspect-auto md:h-full',
+            )}
           />
           <p className="absolute inset-x-0 top-0 bg-gradient-to-b from-[#fffaf5]/90 via-[#fffaf5]/60 to-transparent px-4 pt-4 pb-10 text-center font-display text-2xl leading-tight font-semibold sm:text-3xl">
             {heading}
@@ -221,9 +233,11 @@ export function FreeInvitationShare({
   }
 
   return (
-    <div className="grid gap-2">
+    // El texto a la izquierda y las dos acciones a la derecha, chicas: no compiten con
+    // «Quiero este kit» (DECISIONS 366 y 370).
+    <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-6">
       <p className="text-sm text-muted-foreground">{t('free.lead')}</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 lg:justify-end">
         {/* Acciones secundarias: el único botón relleno de la muestra es «Quiero este kit»
             (DECISIONS 366). WhatsApp con contorno y su ícono en verde; descargar, sin borde. */}
         <Button
@@ -248,7 +262,7 @@ export function FreeInvitationShare({
         </Button>
       </div>
       {failed && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive lg:col-span-2">
           {t('free.error')}
         </p>
       )}
