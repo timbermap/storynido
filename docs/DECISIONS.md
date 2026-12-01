@@ -3711,3 +3711,8 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 
 - **Pedido** (Sebas): no le gustaba la primera fila de la columna derecha (texto largo apretado + WhatsApp + Descargar); propuso ponerlo en las tarjetas.
 - **Decisión**: los dos botones van dentro de la tarjeta de la invitación, debajo de su texto y arriba de la franja «Invitación gratis · hacé la tuya en storynido.com», con etiquetas cortas («WhatsApp», «Descargar»; el nombre completo queda para lectores de pantalla). Se saca el texto largo: la franja ya dice que es gratis y la tarjeta de precio dice «sin marca de agua». La columna derecha arranca con «Qué trae tu kit». Sin costo de IA.
+
+## 372 — Visor: la página de texto enfrentada nunca más larga que el dibujo (1 dic)
+
+- **Problema** (Sebas, muestra de Joaquín, 9-12 años): con mucho texto, la página de texto del libro abierto se estiraba hacia abajo y quedaba mucho más larga que la ilustración de enfrente. El visor usaba la letra de la edad a 0,25 cqw y la página no tenía forma fija; el PDF, en cambio, achica la letra hasta que entra (`data-max-mm`, mínimo de la edad).
+- **Decisión**: en el visor la página de texto tiene la misma forma 3:4 que la ilustración y la letra se achica sola hasta entrar (hasta 55 % de la letra de la edad), como el PDF. El detalle del dibujo arriba baja de 70 % a 60 % del ancho para dejar más lugar al texto. Solo el visor web; el PDF no cambia. Sin costo de IA.

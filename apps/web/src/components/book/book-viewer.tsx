@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import {
   bandArtRatio,
@@ -486,11 +486,20 @@ function PageSpread({
   if (!layout || layout.kind === 'facing') {
     return (
       <div className="grid gap-3 md:grid-cols-2">
-        <div className={cn(paper, '[container-type:inline-size] gap-5 md:order-1')}>
+        {/* La página de texto tiene la misma forma que la ilustración de enfrente (3:4) y la letra
+            se achica hasta entrar, como en el PDF (data-max-mm): nunca más larga que el dibujo
+            (DECISIONS 372). */}
+        <div
+          className={cn(
+            paper,
+            '[container-type:inline-size] aspect-[3/4] min-h-0 gap-[4%] overflow-hidden md:order-1',
+            layout && 'justify-start py-[7%] sm:py-[7%]',
+          )}
+        >
           {layout && (
             <div
               aria-hidden="true"
-              className="relative mx-auto aspect-[3/2] w-[70%] shrink-0 overflow-hidden [mask-image:radial-gradient(ellipse_at_center,#000_55%,transparent_72%)] [&_img]:object-[50%_40%]"
+              className="relative mx-auto aspect-[3/2] w-[60%] shrink-0 overflow-hidden [mask-image:radial-gradient(ellipse_at_center,#000_55%,transparent_72%)] [&_img]:object-[50%_40%]"
             >
               {illustration}
             </div>
@@ -498,11 +507,13 @@ function PageSpread({
           {layout && (
             <div aria-hidden="true" className="mx-auto h-0.5 w-12 shrink-0 rounded bg-[#d8c9b8]" />
           )}
-          {layout ? (
-            text
-          ) : (
-            <p className={cn(storyTextClass(typography), 'whitespace-pre-line')}>{page.text}</p>
-          )}
+          <FitText>
+            {layout ? (
+              text
+            ) : (
+              <p className={cn(storyTextClass(typography), 'whitespace-pre-line')}>{page.text}</p>
+            )}
+          </FitText>
         </div>
         <div className="relative aspect-[3/4] overflow-hidden rounded-xl md:order-2">
           {illustration}
@@ -648,6 +659,41 @@ function PageSpread({
           <Badge>{badge}</Badge>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Achica la letra de su párrafo hasta que entra en el alto que le queda (como `data-max-mm` del
+ * PDF): el texto largo nunca estira la página. Llega hasta el 55 % de la letra de la edad.
+ */
+function FitText({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = box.current;
+    const paragraph = element?.querySelector('p');
+    if (!element || !paragraph) return;
+    const base = paragraph.style.fontSize || getComputedStyle(paragraph).fontSize;
+    const fit = () => {
+      let scale = 1;
+      paragraph.style.fontSize = base;
+      while (paragraph.scrollHeight > element.clientHeight + 1 && scale > 0.55) {
+        scale -= 0.05;
+        paragraph.style.fontSize = `calc(${base} * ${scale.toFixed(2)})`;
+      }
+    };
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      paragraph.style.fontSize = base;
+    };
+  }, [children]);
+  return (
+    <div ref={box} className="flex min-h-0 w-full flex-1 flex-col justify-center overflow-hidden">
+      {children}
     </div>
   );
 }
