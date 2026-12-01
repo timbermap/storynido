@@ -280,7 +280,12 @@ export function BookViewer({
               <button
                 type="button"
                 aria-current={position === index ? 'page' : undefined}
-                aria-label={status(page, position) || label(page)}
+                aria-label={
+                  // Mismo número que se ve en la miniatura: la página del libro, no la escena.
+                  page.kind === 'story' && bookPages
+                    ? t('page', { number: Math.min(firstPage(position), bookPages) })
+                    : label(page)
+                }
                 onClick={() => {
                   go(position);
                 }}

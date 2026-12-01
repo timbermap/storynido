@@ -111,7 +111,11 @@ test('Celebraciones: de la temática de la landing a la muestra y el pago del ki
   await shot(page, '4-vista-previa', isMobile);
 
   // Al pago llega todo lo elegido; el lugar ya está cargado y el kit, marcado.
-  await page.getByRole('link', { name: 'Quiero este kit' }).click();
+  // El botón está en la tarjeta de precio, junto a la invitación (DECISIONS 365), y en la barra fija.
+  await page
+    .getByRole('region', { name: 'Tu invitación' })
+    .getByRole('link', { name: 'Quiero este kit' })
+    .click();
   await expect(page.locator('#kit-place')).toHaveValue('Parque Lezama', { timeout: 30_000 });
   await expect(page.locator('#kit-time')).toHaveValue('de 16:30 a 19:30 h');
   await expect(page.locator('label', { hasText: 'Stickers' }).locator('input')).toBeChecked();

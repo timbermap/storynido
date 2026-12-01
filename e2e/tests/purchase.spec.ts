@@ -102,7 +102,8 @@ test('familia en México: foto, muestra, cuenta, impreso con cupón, entrega, re
   // --- Etapa 2: portada y páginas; editar y regenerar ---
   await page.getByRole('button', { name: 'Sí, es así' }).click();
   await expect(body(page)).toContainText('Personaje aprobado', { timeout: 120_000 });
-  await page.locator('nav[aria-label="Páginas del libro"] button[aria-label="Página 1"]').click();
+  // La primera escena es la página 2 del libro (la 1 es la dedicatoria), DECISIONS 363.
+  await page.locator('nav[aria-label="Páginas del libro"] button[aria-label="Página 2"]').click();
   await page.getByRole('button', { name: 'Editar texto' }).click();
   await page.locator('#page-text-editor').fill('Martina miró las estrellas y sonrió.');
   await page.getByRole('button', { name: 'Guardar texto' }).click();
