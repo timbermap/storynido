@@ -197,7 +197,11 @@ export function BookViewer({
         ? t('dedication')
         : page.kind === 'end'
           ? t('end')
-          : t('page', { number: page.number ?? 0 });
+          : // Con el total del libro, el contador ya dice «Página 9 de 12»: sin «Página 8 · …»
+            // (la escena 8 es la página 9 del libro, y dos números distintos confundían).
+            bookPages
+            ? ''
+            : t('page', { number: page.number ?? 0 });
 
   return (
     <section
@@ -276,12 +280,22 @@ export function BookViewer({
               <button
                 type="button"
                 aria-current={position === index ? 'page' : undefined}
-                aria-label={label(page)}
+                aria-label={
+                  // Mismo número que se ve en la miniatura: la página del libro, no la escena.
+                  page.kind === 'story' && bookPages
+                    ? t('page', { number: Math.min(firstPage(position), bookPages) })
+                    : label(page)
+                }
                 onClick={() => {
                   go(position);
                 }}
                 className={cn(
                   'grid h-16 w-12 place-items-center overflow-hidden rounded-md border-2 bg-card text-[0.65rem] font-bold text-muted-foreground transition',
+                  // Página todavía sin dibujar: el mismo fondo suave de la página bloqueada, no un
+                  // cuadrado blanco que parece roto (DECISIONS 365).
+                  page.kind === 'story' &&
+                    !page.imageUrl &&
+                    'bg-gradient-to-br from-[#ece6fb] to-[#fde4dc] text-foreground/50',
                   position === index
                     ? 'border-primary'
                     : 'border-transparent hover:border-primary/40',
@@ -292,7 +306,14 @@ export function BookViewer({
                   <img src={page.imageUrl} alt="" className="size-full object-cover" />
                 ) : (
                   <span aria-hidden="true">
-                    {page.kind === 'story' ? page.number : page.kind === 'end' ? '✦' : '♡'}
+                    {page.kind === 'story'
+                      ? // El mismo número que el contador: la página del libro, no la escena.
+                        bookPages
+                        ? Math.min(firstPage(position), bookPages)
+                        : page.number
+                      : page.kind === 'end'
+                        ? '✦'
+                        : '♡'}
                   </span>
                 )}
               </button>

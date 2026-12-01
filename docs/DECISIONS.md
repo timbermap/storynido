@@ -3654,3 +3654,25 @@ En la ronda band del 27 nov, el juez comprador se quejó de que todo el texto sa
 - **Causa**: el middleware de next-intl manda en cada respuesta una cabecera `Link` con hreflang para los tres idiomas. En rutas con slug traducido (ocasiones, legales, blog) repite el mismo slug en los tres idiomas, y su `x-default` es la URL sin idioma (`/blog/…`, `/historias/…`), que redirige con 307. Google rastreaba esas URLs: las primeras dan 404 y las segundas, al ser redirección temporal, Google las tomaba como canónicas.
 - **Decisión**: `alternateLinks: false` en `i18n/routing.ts`. El hreflang correcto (con el slug de cada idioma y `x-default` a `/es`) ya va en el `<head>` de cada página pública (`localizedAlternates`, DECISIONS 357 para legales y blog). Las URLs viejas con slug cruzado de legales y blog ya redirigen (DECISIONS 357); las de ocasiones dan 404 y Google las olvida solas.
 - **Después de producción**: en Search Console, «Validar corrección» en «Duplicada: Google ha elegido…».
+
+## 363 — Muestra del kit: rótulos del kit, un solo número de página y sin hueco (1 dic)
+
+- **Problema** (mesa 360 sobre la muestra de Celebraciones, `/crear/dkg8m2yFx5nXFvou3m9W`): la muestra de un kit decía «Muestra de la historia» y «Se ilustra cuando confirmes tu libro», aunque lo que se compra es un kit. El visor mostraba dos números distintos para la misma página («Página 8 · Página 9 de 12») y las miniaturas iban de 3 a 10 mientras el contador decía «de 12». Entre «Cambiar mis elecciones» y la encuesta quedaba un hueco en blanco de ~110 px.
+- **Decisión**: en eventos, rótulo «Muestra de tu kit» y «Se ilustra cuando confirmes tu kit». Cuando el visor conoce el total del libro, la página se nombra solo con el número del libro («Página 9 de 12») y las miniaturas usan ese mismo número. El espacio que reserva la barra fija va al final de la página.
+- **Sin cambios de prompts ni de costo.**
+- **CI**: la auditoría (`pnpm audit --audit-level=high`) empezó a fallar el 1 dic por GHSA-ghv9-86vm-4v8m (crítica, `cross-spawn` 7.0.x, transitiva de `firebase-admin`). Override `cross-spawn@>=7.0.0 <7.1.0 → 7.1.2` en `pnpm-workspace.yaml` (misma major, sin cambios de API).
+
+## 364 — «Qué trae tu kit» con el dibujo del kit (1 dic)
+
+- **Problema**: en la muestra de un kit, las miniaturas de «Qué trae tu kit» eran fotos fijas de otro kit (un nene, Tomás). La mesa (Marketing, Ventas, Usuario Eventos) lo marcó: la madre ve a otro chico justo donde se convence de que el kit es de su hija.
+- **Decisión**: en la muestra, la invitación (en un celular), la decoración (tres stickers con su cara) y el cuento de recuerdo (la tapa con el título) se arman en la página con el dibujo de ese kit: la portada limpia de la invitación gratis o, si falta, la de la muestra. Solo CSS sobre la imagen que ya existe: costo de IA cero. Las actividades siguen con su foto fija (no muestran al protagonista). En el paso de elegir el kit, antes de la muestra, siguen las fotos fijas porque todavía no hay dibujo. Se mantiene «Imagen ilustrativa».
+
+## 365 — Muestra del kit con el orden de la maqueta (1 dic)
+
+- **Problema** (mesa 360 del 1 dic, Diseño/UX y Usuario Eventos): en escritorio la invitación quedaba sola a la izquierda con dos tercios vacíos; había que bajar casi una pantalla para llegar a «Mandar por WhatsApp»; la invitación tenía un tercio de cielo vacío y marcas de agua en diagonal sobre la cara; el título era el del cuento y no el del kit; las miniaturas de páginas sin dibujar eran cuadrados blancos.
+- **Decisión** (Sebas aprobó la maqueta, `auditorias/kit-valentina-2026-12-01/maqueta-*.jpg`):
+  - Encabezado «El kit del cumple de {nombre}» (según la ocasión) y debajo «Mini cuento: «título»».
+  - Invitación con la portada limpia (la misma de la invitación gratis, sin marcas en diagonal), el título sobre el cielo libre, cuadrada en el celular y 4:5 en escritorio, y la franja de StoryNido abajo, igual que la que se manda gratis.
+  - En escritorio, invitación a la izquierda y a la derecha: WhatsApp y Descargar, «Qué trae tu kit» y una tarjeta con el precio, qué pasa al pagar («Listo en minutos después de pagar · sin marca de agua · editás los textos antes de pagar») y el botón. Mientras esa tarjeta está a la vista, la barra fija se esconde.
+  - Miniaturas de páginas sin dibujar con el mismo fondo suave de la página bloqueada.
+- **Pendiente**: visor con dos páginas lado a lado en escritorio (cambio del visor compartido con Familias).

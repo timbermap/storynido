@@ -1113,6 +1113,8 @@
     },
     "preview": {
       "badge": "Story sample",
+      "eventBadge": "Your kit preview",
+      "eventLocked": "Illustrated once you confirm your kit",
       "shareLead": "Know another family who would love this? Tell them.",
       "shareText": "I am trying StoryNido: an illustrated story where the child is the hero, with their name and face. The preview is free:",
       "generatingTitle": "We are drawing {name}…",
@@ -1558,6 +1560,9 @@
     },
     "partyPreview": {
       "invitationTitle": "Your invitation",
+      "heading": "{type, select, birthday {{name}’s birthday kit} baptism {{name}’s baptism kit} communion {{name}’s communion kit} graduation {{name}’s graduation kit} other {{name}’s kit}}",
+      "storyLine": "Keepsake story: “{title}”",
+      "priceNote": "Ready minutes after you pay · no watermark · edit the texts before paying",
       "keepsakeTitle": "Mini keepsake story · {pages} pages",
       "turning": "{name} is turning {age}!",
       "priceKit": "Full digital kit: {price}",
@@ -1580,7 +1585,7 @@
       "differencesEdit": "You can edit the text and change the theme or the photo again.",
       "keepsakeText": "The same story for every guest.",
       "free": {
-        "lead": "Send it on WhatsApp now, for free: it has a StoryNido band at the bottom. Once you pay, it comes without the band.",
+        "lead": "Send it free on WhatsApp: it has a StoryNido band at the bottom. With the kit it comes without the band, as a printable PDF and with everything included.",
         "share": "Send on WhatsApp",
         "download": "Download image",
         "error": "We couldn't create the image. Please try again in a moment.",
