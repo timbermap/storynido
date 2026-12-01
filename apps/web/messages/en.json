@@ -1263,7 +1263,17 @@
           "reusePro": "the character is saved in their project for the next stories."
         }
       },
-      "retry": "Try again"
+      "retry": "Try again",
+      "bookLine": "An illustrated {pages}-page story starring {name}",
+      "receive": {
+        "title": "What you get",
+        "phone": "PDF ebook: read it on a phone",
+        "phoneAlt": "The story cover on a phone",
+        "tablet": "Also on a tablet or computer, or printed at home",
+        "tabletAlt": "A story page on a tablet",
+        "printed": "Printed book, PDF included",
+        "printedAlt": "A printed StoryNido book"
+      }
     },
     "character": {
       "modeLegend": "How should we create the main character?",
@@ -1556,7 +1566,10 @@
         "decoration": "A sheet of round stickers with the character and name",
         "keepsake": "The keepsake story open on a phone",
         "activities": "A printable maze with the character"
-      }
+      },
+      "openPiece": "View larger: {piece}",
+      "close": "Close",
+      "readStory": "Read the mini story"
     },
     "partyPreview": {
       "invitationTitle": "Your invitation",

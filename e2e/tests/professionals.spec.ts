@@ -97,7 +97,7 @@ test('Profesionales: del alias a la vista previa con texto editable y precio', a
   await expect(page.locator('body')).toContainText('Más lectura');
   await page.getByRole('button', { name: 'Crear la vista previa gratis' }).click();
   await page.getByRole('button', { name: /Sí, es así/ }).click({ timeout: 120_000 });
-  await expect(page.getByRole('link', { name: 'Aprobar y pagar' })).toBeVisible({
+  await expect(page.getByRole('link', { name: 'Aprobar y pagar' }).first()).toBeVisible({
     timeout: 120_000,
   });
   await expect(page.locator('body')).toContainText('no es clínico');
@@ -106,6 +106,6 @@ test('Profesionales: del alias a la vista previa con texto editable y precio', a
   await expect(page.locator('body')).not.toContainText('¿Le regalas');
   await expectAccessible(page);
   await shot(page, '4-vista-previa', isMobile);
-  await page.getByRole('link', { name: 'Aprobar y pagar' }).click();
+  await page.getByRole('link', { name: 'Aprobar y pagar' }).first().click();
   await expect(page).toHaveURL(/\/es\/pagar\//, { timeout: 30_000 });
 });

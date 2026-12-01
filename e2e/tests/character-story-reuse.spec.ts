@@ -81,7 +81,7 @@ test('personaje con dibujo aprobado: el cuento usa ese dibujo, sin fotos ni rasg
   // La muestra lista: sin la pastilla del «último ajuste», el libro arriba y «Quiero este libro»
   // siempre a la vista en la barra de abajo.
   await expect(page.getByText('Este es el último ajuste incluido.')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Quiero este libro' })).toBeInViewport();
+  await expect(page.getByRole('link', { name: 'Quiero este libro' }).last()).toBeInViewport();
   await expect(
     page.getByText('Puedes editar los textos de cada página antes de pedirlo.'),
   ).toBeVisible();

@@ -1263,7 +1263,17 @@
           "reusePro": "o personagem fica salvo no projeto dele para as próximas histórias."
         }
       },
-      "retry": "Tentar de novo"
+      "retry": "Tentar de novo",
+      "bookLine": "História ilustrada de {pages} páginas, com {name} como protagonista",
+      "receive": {
+        "title": "O que você recebe",
+        "phone": "Ebook em PDF: lê no celular",
+        "phoneAlt": "A capa da história em um celular",
+        "tablet": "Também no tablet ou no computador, ou impresso em casa",
+        "tabletAlt": "Uma página da história em um tablet",
+        "printed": "Livro impresso, com o PDF incluído",
+        "printedAlt": "Um livro impresso da StoryNido"
+      }
     },
     "character": {
       "modeLegend": "Como criamos o protagonista?",
@@ -1556,7 +1566,10 @@
         "decoration": "Uma folha de adesivos redondos com o personagem e o nome",
         "keepsake": "A história de lembrança aberta num celular",
         "activities": "Um labirinto para imprimir com o personagem"
-      }
+      },
+      "openPiece": "Ver em tamanho grande: {piece}",
+      "close": "Fechar",
+      "readStory": "Ler a mini história"
     },
     "partyPreview": {
       "invitationTitle": "O seu convite",

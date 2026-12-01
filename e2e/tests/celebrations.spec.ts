@@ -93,8 +93,14 @@ test('Celebraciones: de la temática de la landing a la muestra y el pago del ki
   await expect(page.locator('body')).toContainText(
     'Decoración: etiquetas, stickers y agradecimiento',
   );
-  await expect(page.locator('body')).toContainText('Mini cuento de recuerdo ·');
-  await expect(page.locator('body')).toContainText('El mismo cuento para cada invitado.');
+  // El mini cuento se abre en grande desde su miniatura y se cierra con la X (DECISIONS 367).
+  await page.getByRole('button', { name: 'Leer el mini cuento' }).click();
+  const story = page.getByRole('dialog');
+  await expect(story).toContainText('Mini cuento de recuerdo ·');
+  await expect(story).toContainText('El mismo cuento para cada invitado.');
+  await shot(page, '4b-mini-cuento', isMobile);
+  await story.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: '¿Y un libro solo para Tomi?' })).toBeVisible();
   await expect(page.locator('body')).toContainText('El cuento largo de Familias');
   await expect(page.locator('body')).toContainText('de 16:30 a 19:30 h');

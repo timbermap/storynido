@@ -30,6 +30,7 @@ import { formatPrice } from '@/lib/format';
 import { bookPrices } from '@/lib/offer';
 
 import { CharacterReview } from './character-review';
+import { BookReceives } from './book-receives';
 import { KitIncludes, type KitArt } from './kit-includes';
 import { BirthdayBookOffer, FreeInvitationShare, InvitationPreview } from './party-preview';
 import { cn } from '@/lib/utils';
@@ -200,7 +201,7 @@ export function PreviewPanel({
       trackConversion(`preview:${book.id}`, { name: 'preview_created', line: book.channel });
   }, [previewDone, book.id, book.channel]);
 
-  // Eventos: mientras la tarjeta de precio está a la vista, la barra fija se esconde (no dos
+  // Mientras la tarjeta de precio está a la vista, la barra fija se esconde (no dos
   // botones iguales en pantalla).
   const priceBoxRef = useRef<HTMLDivElement>(null);
   const [priceBoxVisible, setPriceBoxVisible] = useState(false);
@@ -214,7 +215,7 @@ export function PreviewPanel({
     return () => {
       observer.disconnect();
     };
-  }, [data?.stage, data?.stale, eventPrices]);
+  }, [data?.stage, data?.stale, eventPrices, prices]);
 
   if (book.status === 'preview_queued') {
     // Sin cupo de IA por ahora: la muestra espera en la fila, arranca sola y se avisa por correo.
@@ -448,6 +449,107 @@ export function PreviewPanel({
     );
   };
 
+  // El cuento de la muestra (visor, edición de textos y qué cambia al pagar). En un kit se abre desde
+  // «Qué trae tu kit», en grande y con X para cerrar, en vez de ocupar la página debajo (DECISIONS 367).
+  const storyBlock =
+    data?.stage === 'complete' ? (
+      <div className="grid gap-4 [&>*]:min-w-0">
+        {isEvent && (
+          <>
+            <div className="mt-4 grid gap-0.5">
+              <h2 className="text-xl font-medium">
+                {tParty('keepsakeTitle', { pages: data.totalPages })}
+              </h2>
+              <p className="text-sm text-muted-foreground">{tParty('keepsakeText')}</p>
+            </div>
+          </>
+        )}
+        <BookViewer
+          title={data.title}
+          coverName={childName}
+          pages={viewerPages(
+            data,
+            book.contentType === 'coloring' ? tViewer('coloringSeal') : undefined,
+          )}
+          imageAlt={(page) =>
+            page.kind === 'cover'
+              ? t('coverAlt', { title: data.title })
+              : t('pageAlt', { number: page.number ?? 0 })
+          }
+          lockedLabel={isEvent ? t('eventLocked') : tViewer('locked')}
+          typography={data.typography ?? null}
+          bookPages={data.totalPages}
+          actions={actions}
+          onPageChange={() => {
+            setEditing(null);
+          }}
+        />
+        {editing && (
+          <div className="grid gap-3 rounded-xl border bg-card p-4">
+            <label htmlFor="page-text-editor" className="font-bold">
+              {t('textLabel', { number: editing.index + 1 })}
+            </label>
+            <textarea
+              id="page-text-editor"
+              value={editing.text}
+              maxLength={PREVIEW_PAGE_TEXT_MAX}
+              rows={6}
+              onChange={(event) => {
+                setEditing({ ...editing, text: event.target.value });
+              }}
+              className="w-full rounded-lg border bg-card p-3 text-lg leading-relaxed"
+            />
+            <div className="flex gap-2">
+              <Button
+                disabled={saving || editing.text.trim().length === 0}
+                onClick={() => void saveText()}
+              >
+                {saving && <Loader2 className="animate-spin" aria-hidden="true" />}
+                {t('saveText')}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setEditing(null);
+                }}
+              >
+                {t('cancel')}
+              </Button>
+            </div>
+          </div>
+        )}
+        {/* Qué cambia en el libro final: compacto, debajo del libro (lo principal es el libro). */}
+        <ul
+          aria-label={t('differencesTitle')}
+          className="grid gap-2 font-sans text-sm leading-snug text-foreground/80 sm:grid-cols-3 sm:gap-4"
+        >
+          {[
+            {
+              icon: BookOpen,
+              text: t(isEvent ? 'eventDifferencesPages' : 'differencesPages', {
+                total: data.totalPages,
+                shown: data.pages.filter((page) => page.imageUrl).length,
+              }),
+            },
+            { icon: Droplets, text: t('differencesWatermark') },
+            {
+              icon: PencilLine,
+              text: isEvent
+                ? t('differencesEdit')
+                : isPro
+                  ? t('proDifferencesEdit')
+                  : t('differencesEdit'),
+            },
+          ].map(({ icon: Icon, text }) => (
+            <li key={text} className="flex items-start gap-2">
+              <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span>{text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null;
+
   return (
     <div className="container-page max-w-5xl py-10">
       <p className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-bold tracking-[0.08em] text-primary uppercase">
@@ -466,6 +568,11 @@ export function PreviewPanel({
       {isEvent && data?.stage === 'complete' && (
         // El título del cuento pasa a ser una pieza más del kit (DECISIONS 365).
         <p className="mt-2 text-muted-foreground">{tParty('storyLine', { title: data.title })}</p>
+      )}
+      {!isEvent && data?.stage === 'complete' && (
+        <p className="mt-2 text-muted-foreground">
+          {t('bookLine', { pages: data.totalPages, name: childName })}
+        </p>
       )}
 
       {failure && !data && (
@@ -599,7 +706,11 @@ export function PreviewPanel({
                   />
                 )}
                 {/* Qué trae el kit, antes del mini cuento: así se entiende que es una de las piezas. */}
-                <KitIncludes offer={book.event?.offer ?? 'full_kit'} art={kitArt(data)} />
+                <KitIncludes
+                  offer={book.event?.offer ?? 'full_kit'}
+                  art={kitArt(data)}
+                  story={storyBlock}
+                />
                 {ready && eventPrices && (
                   <div
                     ref={priceBoxRef}
@@ -626,104 +737,53 @@ export function PreviewPanel({
               </div>
             </section>
           )}
-          <div className="grid gap-4 [&>*]:min-w-0">
-            {isEvent && (
-              <>
-                <div className="mt-4 grid gap-0.5">
-                  <h2 className="text-xl font-medium">
-                    {tParty('keepsakeTitle', { pages: data.totalPages })}
-                  </h2>
-                  <p className="text-sm text-muted-foreground">{tParty('keepsakeText')}</p>
-                </div>
-              </>
-            )}
-            <BookViewer
-              title={data.title}
-              coverName={childName}
-              pages={viewerPages(
-                data,
-                book.contentType === 'coloring' ? tViewer('coloringSeal') : undefined,
-              )}
-              imageAlt={(page) =>
-                page.kind === 'cover'
-                  ? t('coverAlt', { title: data.title })
-                  : t('pageAlt', { number: page.number ?? 0 })
-              }
-              lockedLabel={isEvent ? t('eventLocked') : tViewer('locked')}
-              typography={data.typography ?? null}
-              bookPages={data.totalPages}
-              actions={actions}
-              onPageChange={() => {
-                setEditing(null);
-              }}
-            />
-            {editing && (
-              <div className="grid gap-3 rounded-xl border bg-card p-4">
-                <label htmlFor="page-text-editor" className="font-bold">
-                  {t('textLabel', { number: editing.index + 1 })}
-                </label>
-                <textarea
-                  id="page-text-editor"
-                  value={editing.text}
-                  maxLength={PREVIEW_PAGE_TEXT_MAX}
-                  rows={6}
-                  onChange={(event) => {
-                    setEditing({ ...editing, text: event.target.value });
-                  }}
-                  className="w-full rounded-lg border bg-card p-3 text-lg leading-relaxed"
+          {!isEvent && (
+            // Como el kit (DECISIONS 368): el libro a la izquierda y, al lado, qué se recibe y el
+            // precio con su botón, sin bajar hasta la barra fija.
+            <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-10 [&>*]:min-w-0">
+              {storyBlock}
+              <div className="grid content-start gap-6 lg:sticky lg:top-24 [&>*]:min-w-0">
+                <BookReceives
+                  coverUrl={data.coverUrl ?? null}
+                  pageUrl={data.pages.find((page) => page.imageUrl)?.imageUrl ?? null}
+                  title={data.title}
+                  printed={bookPrice?.printed != null}
                 />
-                <div className="flex gap-2">
-                  <Button
-                    disabled={saving || editing.text.trim().length === 0}
-                    onClick={() => void saveText()}
-                  >
-                    {saving && <Loader2 className="animate-spin" aria-hidden="true" />}
-                    {t('saveText')}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setEditing(null);
-                    }}
-                  >
-                    {t('cancel')}
-                  </Button>
-                </div>
+                {ready && bookPrice && (
+                  <div ref={priceBoxRef} className="grid gap-3 rounded-xl border bg-card p-4">
+                    <div className="grid gap-0.5">
+                      <p className="font-sans text-lg font-bold tabular-nums">
+                        {[
+                          bookPrice.digital != null &&
+                            tBook('priceDigital', { price: money(bookPrice.digital) }),
+                          bookPrice.printed != null &&
+                            tBook(
+                              bookPrice.printedFormats.length > 1
+                                ? 'pricePrintedFrom'
+                                : 'pricePrinted',
+                              { price: money(bookPrice.printed) },
+                            ),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                      <p className="text-sm text-muted-foreground">{tParty('priceNote')}</p>
+                      <p className="text-xs text-muted-foreground">{tBook('priceUsd')}</p>
+                      {professional && isPro && (
+                        <p className="text-sm text-muted-foreground">{t('proVolume')}</p>
+                      )}
+                    </div>
+                    <Link
+                      href={{ pathname: '/checkout/[bookId]', params: { bookId: book.id } }}
+                      className={cn(buttonVariants({ size: 'lg' }), 'w-full')}
+                    >
+                      {isPro ? t('approveAndPay') : t('continue')}
+                    </Link>
+                  </div>
+                )}
               </div>
-            )}
-            {/* Qué cambia en el libro final: compacto, debajo del libro (lo principal es el libro). */}
-            <ul
-              aria-label={t('differencesTitle')}
-              className="grid gap-2 font-sans text-sm leading-snug text-foreground/80 sm:grid-cols-3 sm:gap-4"
-            >
-              {[
-                {
-                  icon: BookOpen,
-                  text: t(isEvent ? 'eventDifferencesPages' : 'differencesPages', {
-                    total: data.totalPages,
-                    shown: data.pages.filter((page) => page.imageUrl).length,
-                  }),
-                },
-                { icon: Droplets, text: t('differencesWatermark') },
-                {
-                  icon: PencilLine,
-                  text: isEvent
-                    ? t('differencesEdit')
-                    : isPro
-                      ? t('proDifferencesEdit')
-                      : t('differencesEdit'),
-                },
-              ].map(({ icon: Icon, text }) => (
-                <li key={text} className="flex items-start gap-2">
-                  <Icon
-                    className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <span>{text}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+            </section>
+          )}
         </div>
       )}
 
@@ -752,7 +812,7 @@ export function PreviewPanel({
                 ready
                   ? // «Quiero este libro» siempre a la vista: barra fija abajo, con el precio al lado
                     // (en el creador no está la barra de navegación del móvil).
-                    (isEvent && priceBoxVisible ? 'invisible ' : '') +
+                    (priceBoxVisible ? 'invisible ' : '') +
                     'fixed inset-x-0 bottom-0 z-30 flex flex-row-reverse items-center justify-between gap-3 border-t bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md sm:px-[max(1.5rem,calc((100vw-64rem)/2))] [&_p]:mt-0 [&_p]:text-left [&>a]:h-12 [&>a]:shrink-0 [&>a]:px-6 [&>a]:text-base sm:[&>a]:h-14 sm:[&>a]:px-10 sm:[&>a]:text-lg'
                   : 'sm:ml-auto sm:text-right'
               }
