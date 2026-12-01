@@ -3661,3 +3661,8 @@ En la ronda band del 27 nov, el juez comprador se quejó de que todo el texto sa
 - **Decisión**: en eventos, rótulo «Muestra de tu kit» y «Se ilustra cuando confirmes tu kit». Cuando el visor conoce el total del libro, la página se nombra solo con el número del libro («Página 9 de 12») y las miniaturas usan ese mismo número. El espacio que reserva la barra fija va al final de la página.
 - **Sin cambios de prompts ni de costo.**
 - **CI**: la auditoría (`pnpm audit --audit-level=high`) empezó a fallar el 1 dic por GHSA-ghv9-86vm-4v8m (crítica, `cross-spawn` 7.0.x, transitiva de `firebase-admin`). Override `cross-spawn@>=7.0.0 <7.1.0 → 7.1.2` en `pnpm-workspace.yaml` (misma major, sin cambios de API).
+
+## 364 — «Qué trae tu kit» con el dibujo del kit (1 dic)
+
+- **Problema**: en la muestra de un kit, las miniaturas de «Qué trae tu kit» eran fotos fijas de otro kit (un nene, Tomás). La mesa (Marketing, Ventas, Usuario Eventos) lo marcó: la madre ve a otro chico justo donde se convence de que el kit es de su hija.
+- **Decisión**: en la muestra, la invitación (en un celular), la decoración (tres stickers con su cara) y el cuento de recuerdo (la tapa con el título) se arman en la página con el dibujo de ese kit: la portada limpia de la invitación gratis o, si falta, la de la muestra. Solo CSS sobre la imagen que ya existe: costo de IA cero. Las actividades siguen con su foto fija (no muestran al protagonista). En el paso de elegir el kit, antes de la muestra, siguen las fotos fijas porque todavía no hay dibujo. Se mantiene «Imagen ilustrativa».

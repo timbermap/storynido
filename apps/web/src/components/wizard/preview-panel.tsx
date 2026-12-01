@@ -30,7 +30,7 @@ import { formatPrice } from '@/lib/format';
 import { bookPrices } from '@/lib/offer';
 
 import { CharacterReview } from './character-review';
-import { KitIncludes } from './kit-includes';
+import { KitIncludes, type KitArt } from './kit-includes';
 import { BirthdayBookOffer, FreeInvitationShare, InvitationPreview } from './party-preview';
 import { cn } from '@/lib/utils';
 
@@ -41,6 +41,13 @@ import type { WizardData } from './types';
 
 type Target = 'cover' | number;
 type PreviewData = NonNullable<PublicPreview['preview']>;
+
+/** El dibujo para las miniaturas del kit: la portada limpia (la de la invitación gratis) o la de la
+ * muestra si falta. */
+function kitArt(preview: PreviewData): KitArt | null {
+  const url = preview.invitationArtUrl ?? preview.coverUrl;
+  return url ? { url, title: preview.title } : null;
+}
 
 /** Páginas del visor: portada, dedicatoria, el cuento completo y el cierre. */
 function viewerPages(preview: PreviewData, seal?: string): ViewerPage[] {
@@ -545,7 +552,7 @@ export function PreviewPanel({
             {isEvent && (
               <>
                 {/* Qué trae el kit, antes del mini cuento: así se entiende que es una de las piezas. */}
-                <KitIncludes offer={book.event?.offer ?? 'full_kit'} />
+                <KitIncludes offer={book.event?.offer ?? 'full_kit'} art={kitArt(data)} />
                 <div className="grid gap-0.5">
                   <h2 className="text-xl font-medium">
                     {tParty('keepsakeTitle', { pages: data.totalPages })}
