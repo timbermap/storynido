@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
+import Image from 'next/image';
 import { useEffect } from 'react';
 
 import { useAuth } from '@/components/auth/auth-provider';
@@ -32,13 +33,26 @@ export function LoginView() {
     }
   }, [loading, signedIn, router, next]);
 
+  // Marca v4 (DECISIONS 374): en escritorio, el libro de muestra abierto acompaña el formulario.
   return (
-    <section className="container-page flex min-h-[70vh] max-w-sm flex-col justify-center gap-8 py-12">
-      <header className="space-y-2 text-center">
-        <h1 className="text-3xl font-medium">{t('title', { brand: brand.name })}</h1>
-        <p className="text-muted-foreground">{t('subtitle')}</p>
-      </header>
-      <SignInPanel />
+    <section className="container-page grid min-h-[70vh] items-center gap-10 py-10 lg:grid-cols-2 lg:gap-16 lg:py-14">
+      <figure className="relative hidden aspect-[4/5] overflow-hidden rounded-xl lg:block">
+        <Image
+          src="/brand/hero-libro.webp"
+          alt=""
+          fill
+          unoptimized
+          sizes="560px"
+          className="object-cover object-[30%_50%]"
+        />
+      </figure>
+      <div className="mx-auto flex w-full max-w-sm flex-col gap-8 lg:mx-0">
+        <header className="space-y-3 text-center lg:text-left">
+          <h1 className="text-[2.6rem] leading-[1.05]">{t('title', { brand: brand.name })}</h1>
+          <p className="text-lg text-muted-foreground">{t('subtitle')}</p>
+        </header>
+        <SignInPanel />
+      </div>
     </section>
   );
 }

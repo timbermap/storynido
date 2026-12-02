@@ -92,7 +92,7 @@ export default function FinishSignInPage() {
             onChange={(event) => {
               setEmail(event.target.value);
             }}
-            className="h-11 rounded-full border bg-card px-4 text-base"
+            className="h-11 rounded-[0.625rem] border bg-card px-4 text-base"
           />
           <Button type="submit" size="lg">
             {t('enter')}

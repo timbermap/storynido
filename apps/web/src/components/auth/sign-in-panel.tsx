@@ -152,7 +152,7 @@ export function SignInPanel() {
             setEmail(event.target.value);
           }}
           placeholder={t('emailPlaceholder')}
-          className="h-11 rounded-full border bg-card px-4 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="h-11 rounded-[0.625rem] border bg-card px-4 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         />
         <Button type="submit" size="lg" disabled={busy}>
           {t('sendLink')}
@@ -252,7 +252,7 @@ function TotpStep({ resolver }: { resolver: MultiFactorResolver }) {
         onChange={(event) => {
           setCode(event.target.value.replace(/\D/g, ''));
         }}
-        className="h-11 rounded-full border bg-card px-4 text-center text-lg tracking-[0.4em] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="h-11 rounded-[0.625rem] border bg-card px-4 text-center text-lg tracking-[0.4em] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       />
       <Button type="submit" size="lg" disabled={busy || code.length !== 6}>
         {t('mfaVerify')}

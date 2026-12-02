@@ -29,7 +29,7 @@ export function ShipToSelect({ country }: { country: CountryCode }) {
             router.refresh();
           });
         }}
-        className="h-10 max-w-[16rem] rounded-full border bg-card px-3 font-normal"
+        className="h-10 max-w-[16rem] rounded-[0.625rem] border bg-card px-3 font-normal"
       >
         <CountryOptions locale={locale} current={country} />
       </select>

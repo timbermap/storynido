@@ -1,21 +1,21 @@
-import { Amatic_SC, Andika, Caveat, Fraunces, Lora, Quicksand } from 'next/font/google';
+import { Amatic_SC, Andika, Caveat, Figtree, Fraunces, Quicksand } from 'next/font/google';
 
 /**
- * Tipografías de la marca v3 (docs/BRAND.md): Quicksand para títulos, botones y navegación;
- * Lora para los textos de contenido; Caveat para detalles y frases emotivas. Se sirven desde el
- * propio sitio.
- * Sin lista de pesos: se baja la versión variable de cada una (4 archivos en lugar de 9).
+ * Tipografías de la marca v4 «editorial cálido» (docs/BRAND.md, DECISIONS 374): Fraunces para
+ * títulos y logo (fontStorySerif, más abajo), Figtree para la interfaz y los textos, Caveat solo para
+ * rótulos cortos. Quicksand queda únicamente para las piezas del producto (texto del cuento de 0 a
+ * 6 años, kit de Celebraciones), que tienen que verse igual que el PDF. Se sirven desde el sitio.
  */
-export const fontUi = Quicksand({
-  subsets: ['latin'],
+export const fontUi = Figtree({
+  subsets: ['latin', 'latin-ext'],
   variable: '--font-ui',
   display: 'swap',
 });
 
-export const fontContent = Lora({
+/** Quicksand: solo dentro del producto (cuento de 0 a 6 y piezas del kit), igual que el PDF. */
+export const fontRounded = Quicksand({
   subsets: ['latin'],
-  style: ['normal', 'italic'],
-  variable: '--font-content',
+  variable: '--font-rounded-face',
   display: 'swap',
 });
 
@@ -38,7 +38,8 @@ export const fontCover = Amatic_SC({
 
 /**
  * Letra del cuento por edad en la vista previa, la misma que el PDF: Andika de 7 a 8 años y
- * Fraunces de 9 en adelante (de 0 a 6 es Quicksand, la de la interfaz).
+ * Fraunces de 9 en adelante (de 0 a 6 es Quicksand). Fraunces es además la letra de los títulos
+ * del sitio y del logo (marca v4).
  */
 export const fontStoryReader = Andika({
   weight: '400',
@@ -49,6 +50,7 @@ export const fontStoryReader = Andika({
 
 export const fontStorySerif = Fraunces({
   subsets: ['latin', 'latin-ext'],
+  axes: ['opsz', 'SOFT'],
   variable: '--font-story-serif',
   display: 'swap',
 });

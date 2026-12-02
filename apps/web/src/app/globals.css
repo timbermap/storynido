@@ -3,14 +3,15 @@
 @plugin '@tailwindcss/typography';
 
 /*
- * StoryNido · marca v3 (2026-10-29, docs/BRAND.md): crema, durazno, salvia, lavanda y azul profundo.
- * Botones durazno con texto azul profundo; los pasteles son fondos, nunca texto.
- * Contrastes verificados (WCAG 2.2 AA): azul/crema 12.2:1 · azul/durazno 7.6:1 ·
- * coral tinta/crema 5.1:1 · gris/crema 5.5:1 · azul/lavanda 9.8:1 · azul/salvia 6.8:1.
+ * StoryNido · marca v4 «editorial cálido» (2026-12-02, DECISIONS 374, docs/BRAND.md): papel crema,
+ * tinta azul profundo y un solo acento terracota. El color lo ponen las ilustraciones de los libros;
+ * los fondos de sección son papel, no pasteles.
+ * Contrastes verificados (WCAG 2.2 AA): blanco/terracota 5,2:1 (hover 6,0:1) · azul/papel 11,6:1 ·
+ * coral tinta/papel 5,8:1 · gris/papel 5,9:1.
  */
 :root {
-  --radius: 1.1rem;
-  --background: #fff8f1;
+  --radius: 0.75rem;
+  --background: #f8f3ea;
   --foreground: #26324a;
   --card: #ffffff;
   --card-foreground: #26324a;
@@ -21,9 +22,9 @@
   --secondary-foreground: #26324a;
   --accent: #e6ddf6;
   --accent-foreground: #26324a;
-  --muted: #fbf1e8;
-  --muted-foreground: #555c6e;
-  --border: #efe3d8;
+  --muted: #f1eadf;
+  --muted-foreground: #4f5568;
+  --border: #e6dccb;
   --ring: #26324a;
   --peach: #ffe3db;
   --mint: #dcefeb;
@@ -33,17 +34,19 @@
   --success: #245d4f;
   --destructive: #b3261e;
   --star: #f3be65;
-  /* Acción principal (botones): durazno con texto azul profundo. */
-  --action: #ffb6a7;
-  --action-hover: #ff9f8a;
-  --action-foreground: #26324a;
+  /* Acción principal (botones): terracota sólido con texto blanco. */
+  --action: #b84a31;
+  --action-hover: #a9432c;
+  --action-foreground: #ffffff;
   --sage: #8ac8bc;
   --lavender: #e6ddf6;
   --navy: #26324a;
-  /* Fondos de sección con un rol cada uno (DECISIONS 190): proceso, celebración, profesionales. */
-  --mint-soft: #e3f2ee;
-  --coral-soft: #ffe6df;
-  --lavender-soft: #eee8fa;
+  /* Noche: el momento fuerte de cada página (cierre con estrellas). */
+  --night: #1b2147;
+  /* Fondos de sección (DECISIONS 190, 374): papel un tono más hondo, sin pasteles. */
+  --mint-soft: #f1eadf;
+  --coral-soft: #f1eadf;
+  --lavender-soft: #f1eadf;
   color-scheme: light;
 }
 
@@ -69,6 +72,7 @@
   --color-sage: var(--sage);
   --color-lavender: var(--lavender);
   --color-navy: var(--navy);
+  --color-night: var(--night);
   --color-mint-soft: var(--mint-soft);
   --color-coral-soft: var(--coral-soft);
   --color-lavender-soft: var(--lavender-soft);
@@ -83,18 +87,20 @@
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
-  --radius-xl: 1.6rem;
-  --radius-2xl: 2rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
   --shadow-card: 0 1px 2px rgb(38 50 74 / 0.04), 0 12px 32px -12px rgb(38 50 74 / 0.12);
   --shadow-book: 18px 25px 32px rgb(38 50 74 / 0.22);
-  --font-sans: var(--font-ui), ui-rounded, system-ui, sans-serif;
-  --font-display: var(--font-ui), ui-rounded, system-ui, sans-serif;
-  --font-serif: var(--font-content), ui-serif, Georgia, serif;
+  --font-sans: var(--font-ui), system-ui, sans-serif;
+  /* Títulos y logo: Fraunces (marca v4). */
+  --font-display: var(--font-story-serif), ui-serif, Georgia, serif;
+  /* Textos de contenido: la misma Figtree de la interfaz (antes Lora). */
+  --font-serif: var(--font-ui), system-ui, sans-serif;
+  /* Solo dentro del producto (cuento de 0 a 6, piezas del kit): Quicksand, igual que el PDF. */
+  --font-rounded: var(--font-rounded-face), ui-rounded, system-ui, sans-serif;
   /* Títulos sobre las portadas: Amatic SC (letra a mano), la misma del libro impreso. */
   --font-cover: var(--font-cover-face), 'Comic Sans MS', cursive;
   --font-script: var(--font-script-face), 'Comic Sans MS', cursive;
-  /* Quicksand se ve liviana en "medium": un punto más de peso. */
-  --font-weight-medium: 600;
 }
 
 @layer base {
@@ -106,7 +112,7 @@
     /* El encabezado es fijo: lo enfocado o desplazado nunca queda tapado (WCAG 2.2, 2.4.11). */
     scroll-padding-top: 6.5rem;
   }
-  /* Texto de contenido en Lora; títulos, navegación, botones y formularios en Quicksand. */
+  /* Texto, navegación, botones y formularios en Figtree; títulos en Fraunces (marca v4). */
   body {
     @apply bg-background font-serif text-foreground antialiased;
   }
@@ -149,8 +155,10 @@
   h2,
   h3 {
     @apply text-balance;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    font-variation-settings: 'SOFT' 50;
   }
   ::selection {
     background: var(--accent);

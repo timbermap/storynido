@@ -32,7 +32,7 @@ export async function PartyKitRender({ story }: { story: PublicStory }) {
             {letters.map((letter, index) => (
               <span
                 key={`${letter}-${String(index)}`}
-                className="grid aspect-[3/4] w-[9cqw] place-items-start justify-center pt-[1.4cqw] font-display text-[5cqw] font-bold text-[#26324a]"
+                className="grid aspect-[3/4] w-[9cqw] place-items-start justify-center pt-[1.4cqw] font-rounded text-[5cqw] font-bold text-[#26324a]"
                 style={{
                   background: FLAGS[index % FLAGS.length],
                   clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
@@ -48,7 +48,7 @@ export async function PartyKitRender({ story }: { story: PublicStory }) {
           aria-hidden="true"
           className="[container-type:inline-size] absolute top-[34%] left-[2%] w-[36%] -rotate-[7deg] overflow-hidden rounded-xl bg-[#ffe4dc] shadow-[var(--shadow-card)]"
         >
-          <div className="px-[6cqw] pt-[7cqw] pb-[3cqw] text-center font-display text-[#26324a]">
+          <div className="px-[6cqw] pt-[7cqw] pb-[3cqw] text-center font-rounded text-[#26324a]">
             <p className="text-[5cqw] font-bold tracking-[0.12em] uppercase">{t('invited')}</p>
             <p className="text-[14cqw] leading-tight font-bold uppercase">{name}</p>
           </div>

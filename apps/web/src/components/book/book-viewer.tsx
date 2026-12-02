@@ -42,7 +42,7 @@ export interface ViewerPage {
 }
 
 const STORY_FONT_CLASS: Record<StoryTypography['font'], string> = {
-  quicksand: 'font-display font-bold',
+  quicksand: 'font-rounded font-bold',
   andika: 'font-[family-name:var(--font-story-reader)]',
   fraunces: 'font-[family-name:var(--font-story-serif)] font-medium',
 };
@@ -52,7 +52,7 @@ const STORY_FONT_CLASS: Record<StoryTypography['font'], string> = {
  * Sin tipografía (muestras anteriores), la de siempre.
  */
 export function storyTextClass(typography: StoryTypography | null | undefined): string {
-  if (!typography) return 'font-display text-lg leading-relaxed sm:text-xl';
+  if (!typography) return 'font-rounded text-lg leading-relaxed sm:text-xl';
   const size =
     typography.maxPt >= 30
       ? 'text-3xl leading-snug sm:text-4xl'
@@ -430,7 +430,7 @@ function PageSpread({
           <CoverTitle {...splitCoverTitle(title, coverName ?? '')} />
         </h3>
         {page.seal && (
-          <span className="absolute right-[5%] bottom-[5%] rotate-[-6deg] rounded-full border-2 border-white bg-primary px-[4cqw] py-[1.6cqw] font-display text-[4.2cqw] font-bold text-primary-foreground shadow-md">
+          <span className="absolute right-[5%] bottom-[5%] rotate-[-6deg] rounded-full border-2 border-white bg-primary px-[4cqw] py-[1.6cqw] font-rounded text-[4.2cqw] font-bold text-primary-foreground shadow-md">
             {page.seal}
           </span>
         )}
@@ -442,7 +442,7 @@ function PageSpread({
   if (page.kind === 'dedication' || page.kind === 'end') {
     return (
       <div className={cn(paper, 'mx-auto aspect-[3/4] w-full max-w-sm items-center text-center')}>
-        <p className="font-display text-xl leading-relaxed text-muted-foreground italic sm:text-2xl">
+        <p className="font-rounded text-xl leading-relaxed text-muted-foreground italic sm:text-2xl">
           {page.kind === 'end' ? theEnd : (page.text ?? noDedication)}
         </p>
       </div>
@@ -475,7 +475,7 @@ function PageSpread({
       {page.text}
     </p>
   ) : (
-    <p className="font-display text-[clamp(0.8rem,3.9cqw,1.15rem)] leading-relaxed whitespace-pre-line">
+    <p className="font-rounded text-[clamp(0.8rem,3.9cqw,1.15rem)] leading-relaxed whitespace-pre-line">
       {page.text}
     </p>
   );

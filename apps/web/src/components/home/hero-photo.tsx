@@ -180,3 +180,90 @@ export function HeroScene({
     </figure>
   );
 }
+
+/**
+ * Hero de la home, marca v4 (DECISIONS 374): las tapas de tres cuentos de muestra en abanico, como
+ * protagonistas, y la foto de quien se ve en la tapa del medio. Todo es del elenco de muestra
+ * (nunca un libro de cliente): el rótulo «Imagen ilustrativa» lo aclara.
+ */
+export function HeroCovers({
+  bookAlt,
+  photoAlt,
+  photoLabel,
+  characterLabel,
+  caption,
+}: {
+  bookAlt: string;
+  photoAlt: string;
+  photoLabel: string;
+  characterLabel: string;
+  caption?: string;
+}) {
+  const cover =
+    'absolute overflow-hidden rounded-[3px_10px_10px_3px] shadow-[0_1px_0_rgb(0_0_0/0.06),0_30px_60px_-22px_rgb(29_39_64/0.45),inset_6px_0_0_rgb(0_0_0/0.08)]';
+  return (
+    <figure className="relative mx-auto aspect-[10/9] w-full max-w-[36rem] lg:max-w-none">
+      <div className={`${cover} top-[14%] left-0 z-[2] w-[44%] -rotate-[7deg]`}>
+        <ImageSlot
+          src="/samples/valle-de-los-dinosaurios.webp"
+          alt=""
+          width={1200}
+          height={1600}
+          priority
+          sizes="(min-width: 1024px) 240px, 40vw"
+          tone="bg-[#bfe3d3]"
+        />
+      </div>
+      <div className={`${cover} top-[24%] right-0 z-[1] w-[40%] rotate-[8deg]`}>
+        <ImageSlot
+          src="/samples/reino-encantado.webp"
+          alt=""
+          width={1200}
+          height={1600}
+          priority
+          sizes="(min-width: 1024px) 220px, 36vw"
+          tone="bg-[#d9d3ef]"
+        />
+      </div>
+      <div className={`${cover} top-0 left-[25%] z-[3] w-[54%] rotate-[2deg]`}>
+        <ImageSlot
+          src="/samples/aventura-espacial.webp"
+          alt={bookAlt}
+          width={1200}
+          height={1600}
+          priority
+          sizes="(min-width: 1024px) 300px, 50vw"
+          tone="bg-[#26324a]"
+        />
+      </div>
+      <div className="absolute bottom-0 left-[4%] z-[4] w-[27%] -rotate-[4deg] bg-white p-[2.4%] pb-[8%] shadow-[0_18px_40px_-16px_rgb(29_39_64/0.5)]">
+        <ImageSlot
+          src="/images/secciones/foto-real.webp"
+          alt={photoAlt}
+          width={900}
+          height={900}
+          priority
+          sizes="(min-width: 1024px) 150px, 26vw"
+          tone="bg-[#f4a493]"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-[2.5%] text-center font-display text-[clamp(0.8rem,1.4vw,1rem)] text-muted-foreground italic"
+        >
+          {photoLabel}
+        </span>
+      </div>
+      <span
+        aria-hidden="true"
+        className="absolute bottom-[13%] left-[33%] z-[5] font-display text-[clamp(0.9rem,1.6vw,1.15rem)] font-medium text-primary italic"
+      >
+        → {characterLabel}
+      </span>
+      {caption && (
+        <figcaption className="absolute right-[2%] bottom-[2%] z-[5] rounded-full bg-white/85 px-2.5 py-0.5 text-[0.72rem] font-semibold text-foreground">
+          {caption}
+        </figcaption>
+      )}
+    </figure>
+  );
+}

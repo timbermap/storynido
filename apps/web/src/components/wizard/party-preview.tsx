@@ -81,14 +81,14 @@ export function InvitationPreview({
               fill && 'md:absolute md:inset-0 md:aspect-auto md:h-full',
             )}
           />
-          <p className="absolute inset-x-0 top-0 bg-gradient-to-b from-[#fffaf5]/90 via-[#fffaf5]/60 to-transparent px-4 pt-4 pb-10 text-center font-display text-2xl leading-tight font-semibold sm:text-3xl">
+          <p className="absolute inset-x-0 top-0 bg-gradient-to-b from-[#fffaf5]/90 via-[#fffaf5]/60 to-transparent px-4 pt-4 pb-10 text-center font-rounded text-2xl leading-tight font-semibold sm:text-3xl">
             {heading}
           </p>
         </div>
       ) : null}
       <figcaption className="grid gap-0.5 px-5 pt-3 pb-4 text-center">
         {!imageUrl && (
-          <p className="font-display text-2xl leading-tight font-semibold">{heading}</p>
+          <p className="font-rounded text-2xl leading-tight font-semibold">{heading}</p>
         )}
         <p className="font-semibold">{copy.invite}</p>
         {date && <p className="text-sm">{date}</p>}
@@ -185,8 +185,8 @@ export function FreeInvitationShare({
         brand: t('free.brand'),
       },
       {
-        display: cssFont('--font-display', 'system-ui, sans-serif'),
-        body: cssFont('--font-sans', 'system-ui, sans-serif'),
+        display: cssFont('--font-rounded-face', 'system-ui, sans-serif'),
+        body: cssFont('--font-rounded-face', 'system-ui, sans-serif'),
       },
     );
     const blob = await new Promise<Blob | null>((resolve) => {

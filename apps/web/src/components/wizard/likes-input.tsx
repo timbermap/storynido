@@ -68,7 +68,7 @@ export function LikesInput({
           {likes.map((item) => (
             <li
               key={item}
-              className="inline-flex items-center gap-1 rounded-full border bg-card py-1 pr-1 pl-3 text-sm font-bold text-foreground"
+              className="inline-flex items-center gap-1 rounded-[0.625rem] border bg-card py-1 pr-1 pl-3 text-sm font-bold text-foreground"
             >
               {item}
               <button

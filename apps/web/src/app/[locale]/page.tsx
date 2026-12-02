@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@storynido/shared';
 
 import { ChristmasDeadline } from '@/components/stories/christmas-deadline';
-import { HeroScene } from '@/components/home/hero-photo';
+import { HeroCovers } from '@/components/home/hero-photo';
 import { HeroFacts } from '@/components/home/hero-facts';
 import { FormatGallery } from '@/components/home/format-gallery';
 import { FaqList, faqHighlights, parseFaqGroups } from '@/components/home/faq-list';
@@ -98,20 +98,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section className="overflow-hidden">
         <div className="container-page grid items-center gap-5 pt-6 pb-10 text-center lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:pt-12 lg:pb-16 lg:text-left">
           <div className="contents lg:block">
-            <p className="order-1 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase lg:order-none">
+            <p className="order-1 text-xs font-semibold tracking-[0.16em] text-primary uppercase lg:order-none">
               {t('hero.homeKicker')}
             </p>
-            <h1 className="order-2 text-[clamp(2.25rem,4vw,3.9rem)] leading-[1.04] font-medium tracking-[-0.025em] lg:order-none lg:mt-5">
+            <h1 className="order-2 text-[clamp(2.5rem,5vw,4.6rem)] leading-[1.0] tracking-[-0.035em] [font-variation-settings:'SOFT'_50,'opsz'_144] lg:order-none lg:mt-5">
               {t.rich('hero.homeHeadline', {
                 br: () => <br />,
-                hl: (chunks) => <span className="text-primary">{chunks}</span>,
+                hl: (chunks) => <em className="text-primary">{chunks}</em>,
               })}
             </h1>
             <p className="order-5 mx-auto max-w-xl text-[clamp(1.1rem,1.6vw,1.3rem)] leading-relaxed text-muted-foreground lg:order-none lg:mx-0 lg:mt-6">
               {printAvailable ? t('hero.homeLead') : t('hero.homeLeadDigital')}
-            </p>
-            <p className="order-6 font-script text-[clamp(1.6rem,2.4vw,2.1rem)] leading-tight text-primary lg:order-none lg:mt-4">
-              {t('hero.script')}
             </p>
             <div className="order-4 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:order-none lg:mt-9 lg:justify-start lg:gap-5">
               <StartStoryLink
@@ -120,7 +117,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 continueLabel={t('hero.homeContinue')}
                 className={buttonVariants({
                   size: 'lg',
-                  className: 'h-14 w-full rounded-full px-8 text-lg sm:w-auto',
+                  className: 'h-14 w-full px-8 text-lg sm:w-auto',
                 })}
               >
                 {t('hero.homeCta')}
@@ -129,7 +126,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <Link
                 href="/families/stories"
                 data-track="home_explore"
-                className="border-b-2 border-foreground/25 px-1 pb-0.5 font-display text-lg font-semibold transition-colors hover:border-primary hover:text-primary"
+                className="border-b-2 border-foreground/20 px-1 pb-0.5 text-lg font-semibold transition-colors hover:border-primary hover:text-primary"
               >
                 {t('hero.exploreStories')}
               </Link>
@@ -142,15 +139,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
           {/* En el celular, más chica para que entren el título, la imagen y el botón. */}
-          <div className="order-3 mx-auto w-full max-w-[19rem] sm:max-w-[30rem] lg:order-none lg:max-w-none">
-            <HeroScene
+          <div className="order-3 mx-auto w-full max-w-[21rem] sm:max-w-[30rem] lg:order-none lg:max-w-none">
+            <HeroCovers
               bookAlt={t('hero.sceneBookAlt')}
               photoAlt={t('hero.scenePhotoAlt')}
-              characterAlt={t('hero.sceneCharacterAlt')}
               photoLabel={t('hero.scenePhotoLabel')}
               characterLabel={t('hero.sceneCharacterLabel')}
               caption={t('formats.caption')}
-            />
+            />{' '}
           </div>
         </div>
       </section>
