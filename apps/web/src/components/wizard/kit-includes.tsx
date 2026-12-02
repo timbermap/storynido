@@ -373,7 +373,7 @@ function ArtMockup({
     return (
       <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center">
         <span
-          className={`aspect-[9/16] h-[86%] overflow-hidden border-foreground shadow-md ${large ? 'rounded-[1.75rem] border-[6px]' : 'rounded-lg border-[2.5px]'}`}
+          className={`aspect-[9/16] h-[86%] overflow-hidden border-white shadow-[0_6px_18px_rgb(80_52_84/0.18)] ring-1 ring-black/5 ${large ? 'rounded-[1.75rem] border-[6px]' : 'rounded-lg border-[2.5px]'}`}
           style={image('50% 100%')}
         />
       </span>

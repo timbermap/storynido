@@ -1267,12 +1267,10 @@
       "bookLine": "An illustrated {pages}-page story starring {name}",
       "receive": {
         "title": "What you get",
-        "phone": "PDF ebook: read it on a phone",
-        "phoneAlt": "The story cover on a phone",
-        "tablet": "Also on a tablet or computer, or printed at home",
-        "tabletAlt": "A story page on a tablet",
         "printed": "Printed book, PDF included",
-        "printedAlt": "A printed StoryNido book"
+        "printedAlt": "A printed StoryNido book",
+        "ebook": "PDF ebook: read it on a phone, tablet or computer, or print it at home",
+        "ebookAlt": "The story cover on a phone and a page on a tablet"
       }
     },
     "character": {
