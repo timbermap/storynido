@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import type { BookFormat } from '@storynido/shared';
 
 import { FormatImage } from '@/components/formats/format-showcase';
+import { EbookSpreadArt, KitSheetsArt } from '@/components/landing/product-art';
 import { Link } from '@/i18n/navigation';
 
 /**
@@ -13,11 +14,15 @@ import { Link } from '@/i18n/navigation';
  * home: ningún niño real.
  */
 export const LANDING_FORMAT_IMAGES = {
-  ebook: '/images/formatos/landing-ebook.webp',
-  kit: '/images/formatos/landing-kit.webp',
   softcover: '/images/formatos/landing-tapa-blanda.webp',
   hardcover: '/images/formatos/landing-tapa-dura.webp',
   booklet: '/images/formatos/landing-grapado.webp',
+} as const;
+
+/** Lo digital, como composición de producto en vez de foto con manos (DECISIONS 376). */
+export const LANDING_FORMAT_ART = {
+  ebook: <EbookSpreadArt />,
+  kit: <KitSheetsArt />,
 } as const;
 
 const PRINTED = ['softcover', 'hardcover', 'booklet'] as const;
@@ -74,7 +79,7 @@ export async function FormatGallery({
                 className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border bg-card shadow-[var(--shadow-card)] transition hover:-translate-y-0.5"
               >
                 <FormatImage
-                  src={LANDING_FORMAT_IMAGES[key]}
+                  art={LANDING_FORMAT_ART[key]}
                   alt={t(`${key}.alt`)}
                   caption={caption}
                   sizes="(min-width: 768px) 560px, 92vw"

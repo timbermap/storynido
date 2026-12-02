@@ -4,7 +4,8 @@ import { getTranslations } from 'next-intl/server';
 import { DEFAULT_PRO_DISCOUNTS, type Locale } from '@storynido/shared';
 
 import { AuthLink } from '@/components/auth/auth-link';
-import { HeroPhoto } from '@/components/home/hero-photo';
+import { HeroArt } from '@/components/home/hero-photo';
+import { ProLibraryArt } from '@/components/landing/product-art';
 import { JsonLd } from '@/components/json-ld';
 import { RememberChannel } from '@/components/landing/remember-channel';
 import {
@@ -84,13 +85,9 @@ export default async function ProfessionalsPage({ params }: Props) {
         cta={heroCta}
         note={t('note')}
         media={
-          <HeroPhoto
-            src="/images/heroes/pro-mesa.webp"
-            alt={t('imageAlt')}
-            width={1600}
-            height={1200}
-            tone="bg-[#ece7fb]"
-          />
+          <HeroArt alt={t('imageAlt')}>
+            <ProLibraryArt />
+          </HeroArt>
         }
       />
       {/* «¿Cuál es tu trabajo?» como en las plantillas (DECISIONS 325); los objetivos, allá. */}

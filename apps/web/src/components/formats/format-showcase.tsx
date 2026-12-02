@@ -1,8 +1,10 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 
 import type { BookFormat } from '@storynido/shared';
 
+import { EbookSpreadArt } from '@/components/landing/product-art';
 import { cn } from '@/lib/utils';
 
 /**
@@ -10,7 +12,6 @@ import { cn } from '@/lib/utils';
  * personaje inventado: nunca un libro hecho con la foto de un niño real.
  */
 export const FORMAT_IMAGES = {
-  ebook: '/images/formatos/landing-ebook.webp',
   printed: '/images/formatos/landing-tapa-dura.webp',
   booklet: '/images/formatos/landing-grapado.webp',
 } as const;
@@ -36,37 +37,49 @@ export function IllustrativeCaption({ label, className }: { label: string; class
   );
 }
 
-/** Imagen 4:3 de la carpeta de formatos, con su rótulo «Imagen ilustrativa». */
+/**
+ * Imagen 4:3 de la carpeta de formatos, con su rótulo «Imagen ilustrativa». Con `art`, en vez de la
+ * foto va una composición de producto (product-art, DECISIONS 376), decorativa: `alt` la describe.
+ */
 export function FormatImage({
   src,
+  art,
   alt,
   caption,
   sizes,
   className,
 }: {
-  src: string;
+  src?: string;
+  art?: ReactNode;
   alt: string;
   caption: string;
   sizes: string;
   className?: string;
 }) {
   return (
-    <span className={cn('relative block aspect-[4/3] overflow-hidden bg-muted', className)}>
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        sizes={sizes}
-        loading="lazy"
-        unoptimized
-        className="object-cover"
-      />
+    <span
+      role={art ? 'img' : undefined}
+      aria-label={art ? alt : undefined}
+      className={cn('relative block aspect-[4/3] overflow-hidden bg-muted', className)}
+    >
+      {art ??
+        (src && (
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes={sizes}
+            loading="lazy"
+            unoptimized
+            className="object-cover"
+          />
+        ))}
       <IllustrativeCaption label={caption} />
     </span>
   );
 }
 
-type ShowcasePiece = keyof typeof FORMAT_IMAGES;
+type ShowcasePiece = 'ebook' | keyof typeof FORMAT_IMAGES;
 
 /**
  * Lo que entrega cada formato: el ebook es solo el PDF; un impreso trae el libro y también el PDF
@@ -130,7 +143,8 @@ export function FormatShowcase({
             )}
           >
             <FormatImage
-              src={FORMAT_IMAGES[piece]}
+              src={piece === 'ebook' ? undefined : FORMAT_IMAGES[piece]}
+              art={piece === 'ebook' ? <EbookSpreadArt /> : undefined}
               alt={t(`${piece}Alt`)}
               caption={t('caption')}
               sizes="(min-width: 640px) 360px, 92vw"

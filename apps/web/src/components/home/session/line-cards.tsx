@@ -1,7 +1,6 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
 import { buttonVariants } from '@/components/ui/button';
@@ -9,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 import type { HomeChannel } from '@/lib/home-state';
 import { cn } from '@/lib/utils';
 
-import { LINE_IMAGES, LineChip, cardClass, type LineCopy } from './parts';
+import { LINE_ART, LineChip, cardClass, type LineCopy } from './parts';
 
 /**
  * «Crear algo nuevo»: las tres líneas. Sin nada pendiente, las tres llevan el mismo botón
@@ -85,14 +84,7 @@ export function LineCards({
                     !compact && 'lg:aspect-[16/10]',
                   )}
                 >
-                  <Image
-                    src={LINE_IMAGES[line]}
-                    alt=""
-                    fill
-                    unoptimized
-                    sizes={compact ? '96px' : '(min-width: 1024px) 360px, 132px'}
-                    className="object-cover"
-                  />
+                  {LINE_ART[line]}
                 </span>
                 <span
                   className={cn(

@@ -285,13 +285,13 @@
         "text": "Un PDF que llega a tu correo y a tu biblioteca. Se lee en el celular, la tablet o la computadora, y se puede imprimir en casa.",
         "price": "Desde {price}",
         "cta": "Crear su cuento",
-        "alt": "Unas manos sostienen un celular con una página del cuento: un niño con anteojos vuela en un cohete de cartón."
+        "alt": "El cuento abierto en una tablet: la tapa y una página con texto, listo en PDF."
       },
       "kit": {
         "name": "Kit de Celebraciones",
         "text": "Invitación para mandar por WhatsApp, decoración para imprimir en casa y su cuento, con tu hijo como protagonista.",
         "cta": "Ver kits",
-        "alt": "Una mesa de cumpleaños con un celular que muestra la invitación digital y hojas impresas en casa con toppers y banderines del mismo niño."
+        "alt": "Las hojas del kit listas para imprimir: stickers, un banderín y un laberinto, con el mismo personaje."
       },
       "softcover": {
         "name": "Tapa blanda",
@@ -426,7 +426,7 @@
     "caption": "Imagen ilustrativa",
     "ebookName": "Ebook (PDF)",
     "ebookText": "Llega a tu correo y a tu biblioteca. Se lee en tablet, celular o computadora, y se puede imprimir en casa.",
-    "ebookAlt": "Tomás en la pantalla de un celular, en manos de alguien que lee bajo una manta",
+    "ebookAlt": "El cuento abierto en una tablet, en PDF",
     "printedName": "Libro impreso",
     "printedText": "Tapa blanda o tapa dura, de unos 21×28 cm, listo para regalar.",
     "printedAlt": "Un libro de tapa dura con Tomás en la portada, sobre una mesa junto a una cinta de regalo",
@@ -1754,7 +1754,7 @@
         "point2": "Invitación para WhatsApp y decoración para imprimir",
         "point3": "Eliges entre {count} temas de fiesta",
         "price": "{price} · kit digital completo, el cuento va incluido",
-        "photoAlt": "El kit de cumpleaños de Tomás sobre la mesa: la invitación en un celular, stickers, un banderín y un laberinto para colorear",
+        "photoAlt": "El kit de cumpleaños de Tomás: la invitación en un celular, un banderín, stickers y dos mini cuentos.",
         "imageCaption": "Imagen ilustrativa",
         "badge": "Foto de muestra del kit"
       },
@@ -1875,7 +1875,7 @@
       "cta": "Crear un proyecto",
       "ctaSignedIn": "Nuevo proyecto",
       "note": "Ves los ejemplos sin cuenta. La necesitas para crear y guardar tus proyectos por niño.",
-      "imageAlt": "Escritorio de consultorio visto desde arriba: manos de una profesional sostienen un libro abierto, junto a una tablet con la lista de pacientes, notas y lápices de colores.",
+      "imageAlt": "La biblioteca de una cuenta profesional: ocho cuentos, cada uno con su etiqueta.",
       "howTitle": "Cómo funciona",
       "steps": {
         "1": {

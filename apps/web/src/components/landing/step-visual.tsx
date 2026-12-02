@@ -1,11 +1,30 @@
 import Image from 'next/image';
 
+import {
+  EbookPhoneArt,
+  KitDownloadArt,
+  PartySampleArt,
+  ProAccountArt,
+  ProAliasArt,
+} from './product-art';
+
+/** Composiciones de producto (product-art) que puede mostrar un paso. */
+const ARTS = {
+  'ebook-phone': EbookPhoneArt,
+  'party-sample': PartySampleArt,
+  'kit-download': KitDownloadArt,
+  'pro-account': ProAccountArt,
+  'pro-alias': ProAliasArt,
+} as const;
+
 /** Qué muestra cada paso de los «Cómo funciona» (en lugar del ícono o el número solo). */
 export type StepVisualSpec =
   /** La foto de muestra se vuelve personaje (polaroid → dibujo). */
   | { kind: 'transform' }
   /** Abanico de 3 tapas del catálogo que se abre al pasar el mouse. */
   | { kind: 'covers'; covers: readonly [string, string, string] }
+  /** Una composición de producto armada con piezas del catálogo (DECISIONS 376). */
+  | { kind: 'art'; art: keyof typeof ARTS }
   /** Una foto o ilustración de muestra. */
   | { kind: 'image'; src: string; focus?: string };
 
@@ -62,6 +81,15 @@ export function StepVisual({ spec }: { spec: StepVisualSpec }) {
             </span>
           </span>
         ))}
+      </div>
+    );
+  }
+
+  if (spec.kind === 'art') {
+    const Art = ARTS[spec.art];
+    return (
+      <div className={FRAME}>
+        <Art />
       </div>
     );
   }

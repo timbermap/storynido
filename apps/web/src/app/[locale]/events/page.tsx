@@ -14,7 +14,8 @@ import {
 } from '@/components/landing/sections';
 import { EVENT_STEP_VISUALS } from '@/components/landing/step-visuals';
 import { PhotoPromise } from '@/components/landing/photo-promise';
-import { HeroPhoto } from '@/components/home/hero-photo';
+import { HeroArt } from '@/components/home/hero-photo';
+import { PartyHeroArt } from '@/components/landing/product-art';
 import { OccasionGrid } from '@/components/events/occasions';
 import { PartyValue } from '@/components/events/party-value';
 import { brand } from '@/lib/brand';
@@ -43,8 +44,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EventsPage({ params }: Props) {
   const locale = (await params).locale as Locale;
   const display = await getDisplayCountry(locale);
-  const [t, collections, stories, pricing, offer] = await Promise.all([
+  const [t, tHome, collections, stories, pricing, offer] = await Promise.all([
     getTranslations('Landing.events'),
+    getTranslations('Home.audience.events'),
     getCollections(locale, 'events').catch(() => []),
     getStories(locale, undefined, { channel: 'events' }).catch(() => []),
     getEventPricing(display.country),
@@ -120,14 +122,9 @@ export default async function EventsPage({ params }: Props) {
         priceLine={pricing ? t('hero.price', { price: money(partyMinor) }) : undefined}
         note={t('note')}
         media={
-          <HeroPhoto
-            src="/images/formatos/landing-kit.webp"
-            alt={t('hero.photoAlt')}
-            width={1000}
-            height={750}
-            tone="bg-[#ffe7df]"
-            caption={t('hero.imageCaption')}
-          />
+          <HeroArt alt={t('hero.photoAlt')} caption={t('hero.imageCaption')}>
+            <PartyHeroArt invite={tHome('artInvite')} />
+          </HeroArt>
         }
       />
       <PartyValue coverImage={heroStory?.coverImage} />

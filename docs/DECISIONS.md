@@ -3733,3 +3733,14 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 
 - **Problema** (Sebas): las tres acuarelas de personas (mamá con hija, cumpleaños, profesional) no le gustaban: poco limpias y no se entiende el producto. Reemplaza lo de DECISIONS 351 de mostrar a la persona que compra.
 - **Decisión**: cada tarjeta muestra el producto de la línea armado en código con piezas del catálogo de muestra sobre un fondo liso de su tono: Familias, la tapa y una página en la tablet; Celebraciones, la invitación en el celular, el banderín y el mini cuento; Profesionales, tres cuentos de una colección en abanico. Sin imágenes nuevas ni costo de IA; las acuarelas quedan en `public/images/audiencias/` por si vuelven.
+
+## 376 — Producto en vez de escenas en todo el sitio, sin repetir tapas (2 dic)
+
+- **Problema** (Sebas, tras aprobar 375): quedaban fotos de escenas (manos con el celular y una taza, el kit sobre una mesa con tijeras, el escritorio de una terapeuta) y la acuarela de Profesionales, y la misma foto se repetía en lugares parecidos (el ebook en el paso 3, «Así lo recibes» y Cómo funciona; el kit en el hero de Celebraciones, «Así lo recibes» y la home con sesión; `pro-mesa` en el hero y el paso 3 de Profesionales). Las tapas del hero se repetían en el paso 2 de la home.
+- **Decisión**: composiciones de producto en código (`components/landing/product-art.tsx`), con piezas del catálogo de muestra sobre fondo liso, sin palabras salvo alias y «PDF»:
+  - Paso 3 de Familias y checkout: el celular con el cuento + ficha PDF. «Así lo recibes» y la tapa del ebook en el visor de formatos: la tablet abierta (tapa + texto).
+  - Kit: hojas imprimibles (stickers, banderín, laberinto); el paso 3 de Celebraciones les suma el PDF. Paso 2: personaje + mini cuento con el visto. Hero: invitación en el celular, banderín, stickers y dos mini cuentos.
+  - Profesionales: hero = biblioteca de la cuenta (8 tapas pro con etiqueta); paso 1 = cuenta con carpetas; paso 3 = alias Leo/Mía/Sam con su nivel de lectura.
+  - Home con sesión: las mismas imágenes de «¿Para quién es?» (esa home nunca se ve junto a la de visitas).
+  - Ninguna tapa se repite en la misma página: paso 2 de la home pasa a dragones/isla/fútbol y la tarjeta Familias usa otra tapa que el hero.
+- Quedan como están: las fotos de impresos (ocultos con `print_enabled`), las miniaturas del kit en el creador (ya se arman con el dibujo del kit, DECISIONS 364) y el hero de Familias (página + foto, la transformación).
