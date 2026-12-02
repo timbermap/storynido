@@ -3721,3 +3721,4 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 
 - **Problema** (Sebas): el celular y la tablet en dos tarjetas parecían dos productos, pero es uno solo (el ebook en PDF); el impreso todavía no se vende.
 - **Decisión**: una sola tarjeta con la tablet (una página) y el celular (la tapa) juntos y un solo texto: «Ebook en PDF: se lee en el celular, la tablet o la compu, y se puede imprimir en casa». El libro impreso sigue apareciendo como segunda tarjeta solo donde se vende. Sin costo de IA.
+- **Marcos** (Sebas, mismo día): los marcos azul marino del celular y la tablet se veían muy marcados; pasan a marcos blancos con sombra suave y un filo apenas visible, en el kit y en Familias/Profesionales.

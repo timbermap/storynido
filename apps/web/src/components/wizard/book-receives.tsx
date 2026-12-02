@@ -127,11 +127,11 @@ function PieceArt({
   return (
     <span role="img" aria-label={alt} className="absolute inset-0">
       <span
-        className={`absolute top-[14%] left-[8%] aspect-[4/3] w-[66%] overflow-hidden border-foreground bg-card shadow-md ${large ? 'rounded-2xl border-[8px]' : 'rounded-md border-[3px]'}`}
+        className={`absolute top-[14%] left-[8%] aspect-[4/3] w-[66%] overflow-hidden border-white bg-card shadow-[0_6px_18px_rgb(80_52_84/0.16)] ring-1 ring-black/5 ${large ? 'rounded-2xl border-[8px]' : 'rounded-md border-[3px]'}`}
         style={image(art.page, '50% 50%')}
       />
       <span
-        className={`absolute right-[10%] bottom-[8%] aspect-[9/16] h-[72%] overflow-hidden border-foreground bg-card shadow-lg ${large ? 'rounded-[1.75rem] border-[6px]' : 'rounded-lg border-[2.5px]'}`}
+        className={`absolute right-[10%] bottom-[8%] aspect-[9/16] h-[72%] overflow-hidden border-white bg-card shadow-[0_8px_22px_rgb(80_52_84/0.22)] ring-1 ring-black/5 ${large ? 'rounded-[1.75rem] border-[6px]' : 'rounded-lg border-[2.5px]'}`}
         style={image(art.cover, '50% 0%')}
       />
     </span>
