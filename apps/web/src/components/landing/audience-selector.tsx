@@ -1,15 +1,14 @@
 import { ChevronRight } from 'lucide-react';
-import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 
+import { EventsArt, FamiliesArt, ProfessionalsArt } from '@/components/landing/audience-art';
 import { Link } from '@/i18n/navigation';
 
 /**
- * "¿Para quién es?": la puerta de entrada a la landing de cada público (Familias, Cumpleaños y
- * Profesionales). Marca v4: sin fondos pastel, una línea arriba y la acuarela grande. Cada tarjeta muestra a la persona que compra en su escena (acuarelas de muestra,
- * nunca libros de clientes; Profesionales sin contacto físico con el niño): arriba en escritorio
- * y miniatura a la izquierda en el celular. Son decorativas (alt vacío): el título ya dice a dónde
- * lleva.
+ * "¿Para quién es?": la puerta de entrada a la landing de cada público (Familias, Celebraciones y
+ * Profesionales). Marca v4 (DECISIONS 374-375): una línea arriba y, grande, el producto de cada
+ * línea armado con piezas del catálogo de muestra (nunca libros de clientes). Arriba en escritorio
+ * y miniatura a la izquierda en el celular.
  */
 export async function AudienceSelector() {
   const t = await getTranslations('Home.audience');
@@ -17,22 +16,19 @@ export async function AudienceSelector() {
     {
       key: 'families',
       href: '/families',
-      image: '/images/audiencias/familias.webp',
-      focus: 'object-[60%_40%]',
+      art: <FamiliesArt />,
       ring: 'border-[#2f6f66]/30 text-[#2f6f66]',
     },
     {
       key: 'events',
       href: '/events',
-      image: '/images/audiencias/celebraciones.webp',
-      focus: 'object-center',
+      art: <EventsArt invite={t('events.artInvite')} />,
       ring: 'border-[#a33f33]/30 text-[#a33f33]',
     },
     {
       key: 'professionals',
       href: '/professionals',
-      image: '/images/audiencias/profesionales.webp',
-      focus: 'object-[50%_45%]',
+      art: <ProfessionalsArt />,
       ring: 'border-[#5b4a99]/30 text-[#5b4a99]',
     },
   ] as const;
@@ -51,23 +47,18 @@ export async function AudienceSelector() {
             <p className="mt-3 text-lg text-muted-foreground">{t('subtitle')}</p>
           </div>
           <ul className="grid gap-4 md:grid-cols-3">
-            {audiences.map(({ key, href, image, focus, ring }) => (
+            {audiences.map(({ key, href, art, ring }) => (
               <li key={key}>
                 <Link
                   href={href}
                   data-track="persona_selected"
                   data-track-persona={key}
-                  className="group flex h-full items-center gap-4 border-t-2 border-foreground pt-4 transition md:flex-wrap md:items-start md:gap-y-4"
+                  className="group flex h-full items-center gap-4 border-t-2 border-foreground pt-4 transition md:flex-wrap md:content-start md:items-start md:gap-y-4"
                 >
                   <span className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-md md:aspect-[4/3.2] md:w-full md:basis-full">
-                    <Image
-                      src={image}
-                      alt=""
-                      fill
-                      unoptimized
-                      sizes="(min-width: 768px) 400px, 112px"
-                      className={`object-cover transition duration-500 group-hover:scale-[1.03] ${focus}`}
-                    />
+                    <span className="absolute inset-0 transition duration-500 group-hover:scale-[1.03]">
+                      {art}
+                    </span>
                   </span>
                   <span className="grid flex-1 gap-1">
                     <span className="font-display text-[1.6rem] leading-tight font-medium tracking-[-0.02em]">
