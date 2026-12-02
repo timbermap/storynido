@@ -135,17 +135,20 @@ export function CharacterReview({
           <>
             <ul className="flex flex-wrap gap-2 text-sm font-bold">
               {AVATAR_TRAITS.map((trait) => (
-                <li key={trait} className="rounded-full border bg-card px-3 py-1 text-foreground">
+                <li
+                  key={trait}
+                  className="rounded-[0.625rem] border bg-card px-3 py-1 text-foreground"
+                >
                   {tCharacter(`options.${trait}.${character.traits[trait]}`)}
                 </li>
               ))}
               {character.traits.glasses && (
-                <li className="rounded-full border bg-card px-3 py-1 text-foreground">
+                <li className="rounded-[0.625rem] border bg-card px-3 py-1 text-foreground">
                   {tCharacter('glasses')}
                 </li>
               )}
               {character.traits.distinctive && (
-                <li className="rounded-full border bg-card px-3 py-1 text-foreground">
+                <li className="rounded-[0.625rem] border bg-card px-3 py-1 text-foreground">
                   {character.traits.distinctive}
                 </li>
               )}

@@ -258,7 +258,7 @@ export function BookOptions({
                   {/* Con solo el ebook a la venta no hace falta decir «Ebook» dos veces: va solo el precio. */}
                   {printable && (
                     <span className="mt-auto flex flex-wrap gap-1.5 pt-2">
-                      <span className="rounded-full border bg-card px-2.5 py-1 text-xs leading-none font-bold whitespace-nowrap">
+                      <span className="rounded-[0.625rem] border bg-card px-2.5 py-1 text-xs leading-none font-bold whitespace-nowrap">
                         {t('chipEbook')}
                       </span>
                       <span className="rounded-full bg-accent px-2.5 py-1 text-xs leading-none font-bold whitespace-nowrap">

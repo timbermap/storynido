@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Clock, Gift } from 'lucide-react';
+import { ArrowRight, Check, Clock } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { Channel, EventType, PublicStory } from '@storynido/shared';
@@ -469,24 +469,22 @@ export function LandingFinalCta({
   text?: string;
   cta: ReactNode;
 }) {
-  // Banda terracota a todo el ancho con el botón en blanco: el mismo cierre que las redes.
+  // Cierre de noche (marca v4, DECISIONS 374): azul noche con estrellas y el botón terracota de
+  // siempre, el mismo fondo que las piezas de redes.
   return (
-    <section className="bg-primary text-white">
-      <div className="container-page relative overflow-hidden py-20 text-center">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-10 right-[8%] text-[13rem] leading-none text-white/10"
-        >
-          ✦
-        </span>
-        <Gift className="relative mx-auto size-10" aria-hidden="true" />
-        <h2 className="relative mt-4 text-[clamp(1.9rem,3.3vw,2.85rem)] leading-[1.1] font-medium text-white">
-          {title}
-        </h2>
-        {text && <p className="relative mx-auto mt-3 max-w-xl text-lg text-white/85">{text}</p>}
-        <div className="relative mt-8 flex justify-center [&_a]:bg-white [&_a]:text-primary [&_a:hover]:bg-white/90">
-          {cta}
-        </div>
+    <section className="relative overflow-hidden bg-night text-white">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(2px_2px_at_12%_24%,rgb(255_255_255/0.7)_50%,transparent_51%),radial-gradient(1.5px_1.5px_at_28%_72%,rgb(255_255_255/0.5)_50%,transparent_51%),radial-gradient(2px_2px_at_46%_14%,rgb(255_255_255/0.6)_50%,transparent_51%),radial-gradient(1.5px_1.5px_at_64%_80%,rgb(255_255_255/0.5)_50%,transparent_51%),radial-gradient(2px_2px_at_82%_30%,rgb(255_255_255/0.7)_50%,transparent_51%),radial-gradient(1.5px_1.5px_at_92%_66%,rgb(255_255_255/0.5)_50%,transparent_51%)]"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-[#ffe7a8]/90 shadow-[0_0_90px_rgb(255_231_168/0.3)] sm:-top-12 sm:right-[7%] sm:size-36"
+      />
+      <div className="container-page relative py-20 text-center lg:py-24">
+        <h2 className="text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08] text-white">{title}</h2>
+        {text && <p className="mx-auto mt-4 max-w-xl text-lg text-white/80">{text}</p>}
+        <div className="mt-9 flex justify-center">{cta}</div>
       </div>
     </section>
   );

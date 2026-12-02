@@ -123,12 +123,12 @@ export function WizardShell({
         // Lo que ya se eligió viaja a todos los pasos; «Cambiar» vuelve al paso si ya se pasó por él.
         <p className="mb-4 flex flex-wrap items-center gap-2 text-sm">
           {choice.story && (
-            <span className="rounded-full border bg-card px-3 py-1 font-semibold">
+            <span className="rounded-[0.625rem] border bg-card px-3 py-1 font-semibold">
               {t('choiceStory', { name: choice.story })}
             </span>
           )}
           {choice.lesson && (
-            <span className="rounded-full border bg-card px-3 py-1 font-semibold">
+            <span className="rounded-[0.625rem] border bg-card px-3 py-1 font-semibold">
               {t('choiceLesson', { name: choice.lesson })}
             </span>
           )}

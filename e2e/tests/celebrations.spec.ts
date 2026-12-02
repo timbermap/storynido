@@ -165,14 +165,16 @@ test('Celebraciones: solo la invitación llega así al pago', async ({ page, isM
   await heading(page, '¡Todo listo para la vista previa!');
   await page.getByRole('button', { name: 'Crear la vista previa gratis' }).click();
   await page.getByRole('button', { name: /Sí, es así/ }).click({ timeout: 120_000 });
-  await expect(page.getByRole('link', { name: 'Quiero la invitación' })).toBeVisible({
-    timeout: 120_000,
-  });
+  // El botón de la tarjeta de precio (la barra fija repite el mismo enlace, DECISIONS 365).
+  const wantInvitation = page
+    .getByRole('region', { name: 'Tu invitación' })
+    .getByRole('link', { name: 'Quiero la invitación' });
+  await expect(wantInvitation).toBeVisible({ timeout: 120_000 });
   await expect(page.locator('body')).toContainText('Invitación sin marca y mini cuento');
   // Solo la invitación: lo que trae es eso, sin stickers ni actividades.
   await expect(page.getByRole('heading', { name: 'Qué trae tu invitación' })).toBeVisible();
   await expect(page.locator('body')).not.toContainText('Actividades para imprimir');
-  await page.getByRole('link', { name: 'Quiero la invitación' }).click();
+  await wantInvitation.click();
   await expect(
     page.locator('label', { hasText: 'Invitación' }).first().locator('input'),
   ).toBeChecked({

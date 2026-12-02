@@ -66,7 +66,7 @@ export function CountrySwitch({
         value={chosen ? country : AUTO}
         disabled={pending}
         onChange={(event) => void change(event.target.value)}
-        className="h-8 max-w-[14rem] rounded-full border bg-card px-2.5 text-xs font-semibold text-foreground"
+        className="h-8 max-w-[14rem] rounded-[0.625rem] border bg-card px-2.5 text-xs font-semibold text-foreground"
       >
         <option value={AUTO}>{t('auto', { country: countryName(detected, locale) })}</option>
         <CountryOptions locale={locale} current={chosen ? country : undefined} />

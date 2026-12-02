@@ -1,6 +1,6 @@
 # StoryNido · Marca y sistema visual
 
-Resumen operativo de la **marca v3** ("cálida, luminosa y editorial"), aprobada el 2026-10-29 con el tablero de marca, y de cómo está implementada. Reemplaza a la v2 (lavanda editorial, 2026-10-26) y a su actualización 2.1.
+Resumen operativo de la **marca v4 «editorial cálido»** (2026-12-02, DECISIONS 374) y de cómo está implementada. Evoluciona la v3 ("cálida, luminosa y editorial", 2026-10-29): mismo posicionamiento, voz y crema/azul, con títulos en Fraunces, botón terracota y sin fondos pastel. La v3 reemplazó a la v2 (lavanda editorial, 2026-10-26).
 
 ## Posicionamiento
 
@@ -32,42 +32,48 @@ Cada cuento combina una **aventura** (escenario) con una **enseñanza** (el mens
 
 ## Paleta (tokens en `apps/web/src/app/globals.css`)
 
-| Token                                 | Hex                   | Uso                                           |
-| ------------------------------------- | --------------------- | --------------------------------------------- |
-| `--background`                        | `#FFF8F1`             | Crema de fondo                                |
-| `--card`                              | `#FFFFFF`             | Tarjetas, formularios, checkout               |
-| `--muted`                             | `#FBF1E8`             | Bloques suaves                                |
-| `--foreground` / `--navy`             | `#26324A`             | Texto, foco y pie                             |
-| `--muted-foreground`                  | `#555C6E`             | Texto secundario                              |
-| `--action` / `--action-hover`         | `#FFB6A7` / `#FF9F8A` | **Botón principal** (durazno), con texto navy |
-| `--primary`                           | `#A33F33`             | Coral tinta: enlaces y acentos de texto       |
-| `--sage`                              | `#8AC8BC`             | Salvia: confianza, Familias                   |
-| `--lavender` / `--secondary`          | `#E6DDF6`             | Lavanda: fondos, badges, Profesionales        |
-| `--peach` `--mint` `--sky` `--butter` | pasteles              | Solo fondos, **nunca** texto                  |
-| `--success`                           | `#245D4F`             | Íconos de confianza sobre menta               |
+El color lo ponen las ilustraciones de los libros; la interfaz es papel, tinta y un solo acento.
 
-Contrastes verificados (WCAG 2.2 AA): navy sobre durazno 7,6:1 (hover 6,5:1) · navy sobre crema 12,2:1 · coral sobre crema 6,0:1 · coral sobre lavanda 4,8:1 · blanco sobre coral 6,3:1 · secundario sobre crema 6,3:1 y sobre lavanda 5,1:1.
+| Token                                 | Hex                   | Uso                                                                     |
+| ------------------------------------- | --------------------- | ----------------------------------------------------------------------- |
+| `--background`                        | `#F8F3EA`             | Papel de fondo                                                          |
+| `--muted` / `--*-soft`                | `#F1EADF`             | Papel un tono más hondo: bloques y fondos de sección                    |
+| `--card`                              | `#FFFFFF`             | Tarjetas, formularios, checkout                                         |
+| `--foreground` / `--navy`             | `#26324A`             | Texto, foco y pie                                                       |
+| `--muted-foreground`                  | `#4F5568`             | Texto secundario                                                        |
+| `--action` / `--action-hover`         | `#B84A31` / `#A9432C` | **Botón principal** terracota, con texto blanco                         |
+| `--primary`                           | `#A33F33`             | Coral tinta: enlaces y acentos de texto                                 |
+| `--night`                             | `#1B2147`             | Cierre de cada landing (con estrellas) y redes                          |
+| `--sage`                              | `#8AC8BC`             | Salvia: corazón del logo, Familias                                      |
+| `--peach` `--mint` `--sky` `--butter` | pasteles              | Solo detalles chicos (chips, números), nunca fondos de sección ni texto |
+| `--success`                           | `#245D4F`             | Íconos de confianza                                                     |
 
-**Un tono por público** (`AUDIENCE_TONES` en `site-header.tsx`), solo de contexto; el botón de acción es el mismo en todo el sitio:
+Contrastes verificados (WCAG 2.2 AA): blanco sobre terracota 5,2:1 (hover 6,0:1) · azul sobre papel 11,6:1 · coral tinta sobre papel 5,8:1 · gris sobre papel 5,9:1 · blanco sobre noche 15:1.
 
-| Público                 | Punto     | Fondo     | Texto     |
-| ----------------------- | --------- | --------- | --------- |
-| Familias                | `#5FAE9F` | `#E4F3EF` | `#2F6F66` |
-| Celebraciones (Eventos) | `#FF8F7A` | `#FFE7DF` | `#A33F33` |
-| Profesionales           | `#8C79C9` | `#EEE8FA` | `#5B4A99` |
+**Un tono por público** (`AUDIENCE_TONES` en `site-header.tsx`), solo como punto de contexto en el menú y el pie; el botón de acción es el mismo en todo el sitio:
+
+| Público                 | Punto     | Texto     |
+| ----------------------- | --------- | --------- |
+| Familias                | `#5FAE9F` | `#2F6F66` |
+| Celebraciones (Eventos) | `#FF8F7A` | `#A33F33` |
+| Profesionales           | `#8C79C9` | `#5B4A99` |
 
 ## Tipografía (`apps/web/src/lib/fonts.ts`, con `next/font`)
 
-- **Quicksand** (600 y 700): interfaz, botones, menú y títulos.
-- **Lora**: texto de lectura y el texto de los libros en el visor.
-- **Caveat**: solo para frases manuscritas cortas (lema, rótulos de fotos). Nunca para párrafos.
+- **Fraunces** (eje SOFT 50, peso 500): títulos, logo y frases destacadas. Itálica terracota para la palabra clave del hero.
+- **Figtree**: interfaz, botones, menú, formularios y textos de lectura.
+- **Caveat**: solo rótulos manuscritos muy cortos. Nunca párrafos.
+- **Dentro del producto** (no es la marca del sitio): Quicksand (`--font-rounded`) para el texto del cuento de 0 a 6 años y las piezas del kit; Andika de 7 a 8; Fraunces de 9 en adelante; Amatic SC en las portadas. Tienen que verse igual que el PDF.
 
 ## Componentes
 
-- Botones tipo píldora, mínimo 44 px de alto, durazno con texto navy en Quicksand bold.
-- Tarjetas blancas con borde fino `#EFE3D8` y sombra suave.
-- Logo: palabra "StoryNido" en navy con dos corazones (durazno y salvia). Favicon: círculo navy con los corazones. **Pendiente: logo definitivo de diseñador y búsqueda de marca registrada.**
-- Hero: polaroid grande de la foto ("Su foto", en Caveat) sobre el libro ilustrado.
+- Botones de 44 px de alto como mínimo, terracota con texto blanco en Figtree semibold, esquinas de 10 px y sombra mínima (sin brillo de color).
+- Campos de formulario con las mismas esquinas de 10 px.
+- Tarjetas blancas con borde fino `#E6DCCB`; en las secciones editoriales («¿Para quién es?») sin tarjeta: una línea arriba, la imagen grande y el título en Fraunces.
+- Logo: "StoryNido" en Fraunces, azul profundo, con dos corazones (terracota y salvia). Favicon: círculo navy con los corazones. **Pendiente: logo definitivo de diseñador y búsqueda de marca registrada.**
+- Hero de la home: tapas de tres cuentos de muestra en abanico y la foto de quien se ve en la del medio («su foto → su personaje»), con el rótulo «Imagen ilustrativa».
+- Login: en escritorio, el libro de muestra abierto al lado del formulario.
+- Cierre de cada landing en azul noche con estrellas y una luna, con el botón terracota.
 - Pie navy, sin selector de país (la venta es global y el envío se calcula por país). El idioma se detecta por IP y se cambia en el pie o en "Mi cuenta".
 
 ## Dentro de los libros: dirección de arte
@@ -87,8 +93,7 @@ Flotación suave del libro del hero (CSS), transiciones de 150 a 250 ms. Siempre
 
 ## Pendiente
 
-- Aplicar la v3 al admin y a los emails.
-- Tipografía v3 en el PDF del libro.
+- Aplicar la v4 al admin y a los emails.
 - Libros de ejemplo por estilo para la muestra (aprobado, ~USD 3).
 - Portadas del catálogo regeneradas con la dirección de arte nueva, después de la prueba antes/después.
 - Fotos y video del libro impreso real.

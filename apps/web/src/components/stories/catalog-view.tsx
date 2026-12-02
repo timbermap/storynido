@@ -123,7 +123,7 @@ export async function CatalogView({ locale, query, base, channel }: CatalogProps
             defaultValue={search}
             maxLength={80}
             placeholder={t('searchPlaceholder')}
-            className="h-12 w-full rounded-full border bg-card pr-24 pl-12 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="h-12 w-full rounded-[0.625rem] border bg-card pr-24 pl-12 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           />
           <button
             type="submit"
