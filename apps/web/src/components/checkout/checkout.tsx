@@ -23,6 +23,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { trackConversion } from '@/lib/conversions';
 
 import { SignInPanel } from '@/components/auth/sign-in-panel';
+import { EbookPhoneArt } from '@/components/landing/product-art';
 import { FORMAT_IMAGES } from '@/components/formats/format-showcase';
 import { useAuth } from '@/components/auth/auth-provider';
 import { useConsent } from '@/components/consent/consent-provider';
@@ -422,19 +423,19 @@ export function Checkout({
                         <span className="flex items-center gap-3">
                           {option.format !== 'booklet' && (
                             <span className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-muted">
-                              <Image
-                                src={
-                                  option.format === 'digital'
-                                    ? FORMAT_IMAGES.ebook
-                                    : FORMAT_IMAGES.printed
-                                }
-                                alt=""
-                                fill
-                                sizes="48px"
-                                loading="lazy"
-                                unoptimized
-                                className="object-cover"
-                              />
+                              {option.format === 'digital' ? (
+                                <EbookPhoneArt />
+                              ) : (
+                                <Image
+                                  src={FORMAT_IMAGES.printed}
+                                  alt=""
+                                  fill
+                                  sizes="48px"
+                                  loading="lazy"
+                                  unoptimized
+                                  className="object-cover"
+                                />
+                              )}
                             </span>
                           )}
                           <span className="font-semibold">

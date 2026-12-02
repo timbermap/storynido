@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { BOOK_LENGTHS, type Locale } from '@storynido/shared';
 
 import { FormatImage } from '@/components/formats/format-showcase';
-import { LANDING_FORMAT_IMAGES } from '@/components/home/format-gallery';
+import { LANDING_FORMAT_ART, LANDING_FORMAT_IMAGES } from '@/components/home/format-gallery';
 import { StartFreeLink } from '@/components/how-it-works/start-free-link';
 import { ShowcaseCover } from '@/components/stories/showcase-book';
 import { LandingFinalCta, LandingSteps, ctaClass } from '@/components/landing/sections';
@@ -215,7 +215,7 @@ export default async function HowItWorksPage({ params }: Props) {
           <ul className="mt-10 grid gap-6 md:grid-cols-2">
             <li className="flex flex-col overflow-hidden rounded-[1.75rem] border bg-card shadow-[var(--shadow-card)]">
               <FormatImage
-                src={LANDING_FORMAT_IMAGES.ebook}
+                art={LANDING_FORMAT_ART.ebook}
                 alt={tFormats('ebook.alt')}
                 caption={tFormats('caption')}
                 sizes="(min-width: 768px) 560px, 92vw"
@@ -253,7 +253,7 @@ export default async function HowItWorksPage({ params }: Props) {
 
             <li className="flex flex-col overflow-hidden rounded-[1.75rem] border bg-card shadow-[var(--shadow-card)]">
               <FormatImage
-                src={LANDING_FORMAT_IMAGES.kit}
+                art={LANDING_FORMAT_ART.kit}
                 alt={tFormats('kit.alt')}
                 caption={tFormats('caption')}
                 sizes="(min-width: 768px) 560px, 92vw"

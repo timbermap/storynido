@@ -285,13 +285,13 @@
         "text": "Um PDF que chega no seu e-mail e na sua biblioteca. Dá para ler no celular, tablet ou computador, e imprimir em casa.",
         "price": "A partir de {price}",
         "cta": "Criar a história",
-        "alt": "Mãos segurando um celular com uma página da história: um menino de óculos voando num foguete de papelão."
+        "alt": "A história aberta num tablet: a capa e uma página com texto, pronta em PDF."
       },
       "kit": {
         "name": "Kit de Celebrações",
         "text": "Convite para enviar pelo WhatsApp, decoração para imprimir em casa e a história, com seu filho como protagonista.",
         "cta": "Ver kits",
-        "alt": "Uma mesa de aniversário com um celular mostrando o convite digital e folhas impressas em casa com toppers e bandeirinhas do mesmo menino."
+        "alt": "As folhas do kit prontas para imprimir: adesivos, uma bandeirinha e um labirinto, com o mesmo personagem."
       },
       "softcover": {
         "name": "Capa comum",
@@ -426,7 +426,7 @@
     "caption": "Imagem ilustrativa",
     "ebookName": "Ebook (PDF)",
     "ebookText": "Chega no seu e-mail e na sua biblioteca. Dá para ler no tablet, celular ou computador e imprimir em casa.",
-    "ebookAlt": "Tomás na tela de um celular, nas mãos de alguém que lê sob uma manta",
+    "ebookAlt": "A história aberta num tablet, em PDF",
     "printedName": "Livro impresso",
     "printedText": "Capa mole ou capa dura, com cerca de 21×28 cm, pronto para presentear.",
     "printedAlt": "Um livro de capa dura com Tomás na capa, sobre uma mesa ao lado de uma fita de presente",
@@ -1754,7 +1754,7 @@
         "point2": "Convite para WhatsApp e decoração para imprimir",
         "point3": "Você escolhe entre {count} temas de festa",
         "price": "{price} · kit digital completo, a história está incluída",
-        "photoAlt": "O kit de aniversário do Tomás sobre a mesa: o convite num celular, adesivos, uma bandeirinha e um labirinto para colorir",
+        "photoAlt": "O kit de aniversário do Tomás: o convite num celular, uma bandeirinha, adesivos e duas mini-histórias.",
         "imageCaption": "Imagem ilustrativa",
         "badge": "Foto de exemplo do kit"
       },
@@ -1875,7 +1875,7 @@
       "cta": "Criar um projeto",
       "ctaSignedIn": "Novo projeto",
       "note": "Você vê os exemplos sem conta. Precisa dela para criar e guardar seus projetos por criança.",
-      "imageAlt": "Mesa de consultório vista de cima: mãos de uma profissional seguram um livro aberto, ao lado de um tablet com a lista de pacientes, notas e lápis de cor.",
+      "imageAlt": "A biblioteca de uma conta profissional: oito histórias, cada uma com sua etiqueta.",
       "howTitle": "Como funciona",
       "steps": {
         "1": {

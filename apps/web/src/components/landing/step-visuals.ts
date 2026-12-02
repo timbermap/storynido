@@ -1,6 +1,9 @@
 import type { StepVisualSpec } from './step-visual';
 
-/** Imágenes de los pasos por línea (todas de muestra; ver StepVisual). */
+/**
+ * Imágenes de los pasos por línea (todas de muestra; ver StepVisual). Producto, no escenas, y sin
+ * repetir las tapas del hero ni de «¿Para quién es?» en la misma página (DECISIONS 376).
+ */
 
 /** Familias, home y Cómo funciona: foto → personaje, la aventura, el ebook en el celular. */
 export const FAMILY_STEP_VISUALS: StepVisualSpec[] = [
@@ -8,12 +11,12 @@ export const FAMILY_STEP_VISUALS: StepVisualSpec[] = [
   {
     kind: 'covers',
     covers: [
-      '/samples/aventura-espacial.webp',
-      '/samples/valle-de-los-dinosaurios.webp',
-      '/samples/reino-encantado.webp',
+      '/samples/la-academia-de-dragones.webp',
+      '/samples/el-tesoro-de-la-isla.webp',
+      '/samples/gol-de-campeon.webp',
     ],
   },
-  { kind: 'image', src: '/images/formatos/landing-ebook.webp' },
+  { kind: 'art', art: 'ebook-phone' },
 ];
 
 /** Celebraciones: la ocasión, la muestra (invitación) y el kit para imprimir. */
@@ -26,13 +29,13 @@ export const EVENT_STEP_VISUALS: StepVisualSpec[] = [
       '/samples/mi-graduacion.webp',
     ],
   },
-  { kind: 'image', src: '/images/formatos/kit-invitacion.webp' },
-  { kind: 'image', src: '/images/formatos/landing-kit.webp' },
+  { kind: 'art', art: 'party-sample' },
+  { kind: 'art', art: 'kit-download' },
 ];
 
 /** Profesionales: quien acompaña, las colecciones y un cuento por niño (lista de alias). */
 export const PROFESSIONAL_STEP_VISUALS: StepVisualSpec[] = [
-  { kind: 'image', src: '/images/audiencias/profesionales.webp', focus: 'object-[50%_45%]' },
+  { kind: 'art', art: 'pro-account' },
   {
     kind: 'covers',
     covers: [
@@ -41,5 +44,5 @@ export const PROFESSIONAL_STEP_VISUALS: StepVisualSpec[] = [
       '/samples/hermano-mayor-pro.webp',
     ],
   },
-  { kind: 'image', src: '/images/heroes/pro-mesa.webp', focus: 'object-[50%_60%]' },
+  { kind: 'art', art: 'pro-alias' },
 ];

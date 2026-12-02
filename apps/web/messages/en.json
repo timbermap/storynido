@@ -285,13 +285,13 @@
         "text": "A PDF that arrives in your inbox and your library. Read it on a phone, tablet or computer, or print it at home.",
         "price": "From {price}",
         "cta": "Create their story",
-        "alt": "Hands holding a phone showing a story page: a boy with glasses flying a cardboard rocket."
+        "alt": "The story open on a tablet: the cover and a page of text, ready as a PDF."
       },
       "kit": {
         "name": "Celebrations kit",
         "text": "An invitation to send on WhatsApp, decorations to print at home and their story, with your child as the hero.",
         "cta": "See kits",
-        "alt": "A birthday table with a phone showing the digital invitation and home-printed sheets with toppers and bunting of the same boy."
+        "alt": "The kit sheets ready to print: stickers, a bunting banner and a maze, with the same character."
       },
       "softcover": {
         "name": "Paperback",
@@ -426,7 +426,7 @@
     "caption": "Illustrative image",
     "ebookName": "Ebook (PDF)",
     "ebookText": "Sent to your email and your library. Read it on a tablet, phone or computer, or print it at home.",
-    "ebookAlt": "Tomás on a phone screen, held by someone reading under a blanket",
+    "ebookAlt": "The story open on a tablet, as a PDF",
     "printedName": "Printed book",
     "printedText": "Softcover or hardcover, about 21×28 cm, ready to give.",
     "printedAlt": "A hardcover book with Tomás on the cover, on a table next to a gift ribbon",
@@ -1754,7 +1754,7 @@
         "point2": "An invitation for WhatsApp and decorations to print",
         "point3": "Pick from {count} party themes",
         "price": "{price} · complete digital kit, the story is included",
-        "photoAlt": "Tomás's birthday kit on the table: the invitation on a phone, stickers, a bunting banner and a maze to color",
+        "photoAlt": "Tomás's birthday kit: the invitation on a phone, a bunting banner, stickers and two mini stories.",
         "imageCaption": "Illustrative image",
         "badge": "Sample photo of the kit"
       },
@@ -1875,7 +1875,7 @@
       "cta": "Create a project",
       "ctaSignedIn": "New project",
       "note": "You can see the examples without an account. You need one to create and save your projects for each child.",
-      "imageAlt": "Overhead view of a therapist's desk: a professional's hands hold an open book next to a tablet with a list of patients, sticky notes and colored pencils.",
+      "imageAlt": "A professional account library: eight stories, each with its own label.",
       "howTitle": "How it works",
       "steps": {
         "1": {

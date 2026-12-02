@@ -35,13 +35,13 @@ export function FamiliesArt() {
       </div>
       {/* La tapa del libro, delante. */}
       <div className={`${cover} top-[22%] left-[9%] aspect-[3/4] w-[38%] -rotate-[5deg]`}>
-        <Pic src="/samples/aventura-espacial.webp" />
+        <Pic src="/samples/el-invento-que-se-escapo.webp" />
       </div>
     </div>
   );
 }
 
-export function EventsArt({ invite }: { invite: string }) {
+export function EventsArt({ invite }: { invite?: string }) {
   const flags = ['#f4a493', '#8ac8bc', '#c9bdf0', '#f3be65', '#f4a493'];
   return (
     <div className="absolute inset-0 bg-[#f6ded6]">
@@ -68,10 +68,12 @@ export function EventsArt({ invite }: { invite: string }) {
       {/* Invitación en el celular. */}
       <div className="absolute right-[13%] bottom-[-6%] aspect-[9/17] w-[34%] rotate-[4deg] rounded-[16%/8.5%] bg-[#26324a] p-[2.2%] shadow-[0_22px_40px_-16px_rgb(29_39_64/0.55)]">
         <div className="relative flex size-full flex-col overflow-hidden rounded-[13%/7%] bg-[#fff8f1]">
-          <p className="px-[8%] pt-[14%] text-center font-rounded text-[clamp(0.55rem,1.25vw,0.95rem)] leading-tight font-bold text-[#a33f33]">
-            {invite}
-          </p>
-          <div className="relative mt-[6%] flex-1">
+          {invite && (
+            <p className="px-[8%] pt-[14%] text-center font-rounded text-[clamp(0.55rem,1.25vw,0.95rem)] leading-tight font-bold text-[#a33f33]">
+              {invite}
+            </p>
+          )}
+          <div className={`relative flex-1 ${invite ? 'mt-[6%]' : ''}`}>
             <Pic src="/images/secciones/personaje.webp" className="object-[50%_20%]" />
           </div>
         </div>

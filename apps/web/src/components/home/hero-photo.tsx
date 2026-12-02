@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { ImageSlot } from '@/components/landing/image-slot';
 
 /**
@@ -31,6 +33,37 @@ export function HeroPhoto({
           sizes="(min-width: 1024px) 640px, 92vw"
           tone={tone}
         />
+        {caption && (
+          <figcaption className="absolute right-3 bottom-3 rounded-full bg-white/80 px-2.5 py-0.5 text-[0.72rem] font-bold text-foreground backdrop-blur-sm sm:right-4 sm:bottom-4">
+            {caption}
+          </figcaption>
+        )}
+      </div>
+    </figure>
+  );
+}
+
+/**
+ * Hero con una composición de producto (product-art) en vez de foto (DECISIONS 376): misma caja y
+ * sombra que HeroPhoto, 4:3. `alt` describe la composición para lectores de pantalla.
+ */
+export function HeroArt({
+  alt,
+  caption,
+  children,
+}: {
+  alt: string;
+  caption?: string;
+  children: ReactNode;
+}) {
+  return (
+    <figure className="mx-auto w-full max-w-[40rem] lg:max-w-none">
+      <div
+        role="img"
+        aria-label={alt}
+        className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-[0_30px_60px_-24px_rgb(38_50_74/0.35)]"
+      >
+        {children}
         {caption && (
           <figcaption className="absolute right-3 bottom-3 rounded-full bg-white/80 px-2.5 py-0.5 text-[0.72rem] font-bold text-foreground backdrop-blur-sm sm:right-4 sm:bottom-4">
             {caption}

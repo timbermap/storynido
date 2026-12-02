@@ -1,9 +1,11 @@
 'use client';
 
 import Image from 'next/image';
+import type { ReactNode } from 'react';
 
 import { splitCoverTitle, type PublicStory } from '@storynido/shared';
 
+import { EventsArt, FamiliesArt, ProfessionalsArt } from '@/components/landing/audience-art';
 import { AUDIENCE_TONES } from '@/lib/audience-tones';
 import { CoverTitle, StoryCover } from '@/components/stories/story-cover';
 import type { HomeChannel } from '@/lib/home-state';
@@ -12,11 +14,14 @@ import { cn } from '@/lib/utils';
 /** Textos de cada línea que vienen de la landing (los arma el servidor). */
 export type LineCopy = Record<HomeChannel, { chip: string; text: string }>;
 
-/** Foto de cada línea (la misma de su landing). */
-export const LINE_IMAGES: Record<HomeChannel, string> = {
-  families: '/images/heroes/familias-pagina.webp',
-  events: '/images/formatos/landing-kit.webp',
-  professionals: '/images/heroes/pro-mesa.webp',
+/**
+ * Imagen de cada línea: el producto, como en «¿Para quién es?» de la home de visitas (DECISIONS
+ * 376). Esta home no se ve junto a aquella, así que no se repite en la misma pantalla.
+ */
+export const LINE_ART: Record<HomeChannel, ReactNode> = {
+  families: <FamiliesArt />,
+  events: <EventsArt />,
+  professionals: <ProfessionalsArt />,
 };
 
 /** Tarjeta blanca de la marca: borde fino y sombra suave. */
@@ -108,9 +113,10 @@ export function Thumb({
       </span>
     );
   }
+  if (!src) return <span className="absolute inset-0 block">{LINE_ART[line]}</span>;
   return (
     <Image
-      src={src ?? LINE_IMAGES[line]}
+      src={src}
       alt=""
       fill
       unoptimized
