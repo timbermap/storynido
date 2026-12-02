@@ -3716,3 +3716,8 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 
 - **Problema** (Sebas, muestra de Joaquín, 9-12 años): con mucho texto, la página de texto del libro abierto se estiraba hacia abajo y quedaba mucho más larga que la ilustración de enfrente. El visor usaba la letra de la edad a 0,25 cqw y la página no tenía forma fija; el PDF, en cambio, achica la letra hasta que entra (`data-max-mm`, mínimo de la edad).
 - **Decisión**: en el visor la página de texto tiene la misma forma 3:4 que la ilustración y la letra se achica sola hasta entrar (hasta 55 % de la letra de la edad), como el PDF. El detalle del dibujo arriba baja de 70 % a 60 % del ancho para dejar más lugar al texto. Solo el visor web; el PDF no cambia. Sin costo de IA.
+
+## 373 — «Qué recibís» de Familias y Profesionales: un solo producto (2 dic)
+
+- **Problema** (Sebas): el celular y la tablet en dos tarjetas parecían dos productos, pero es uno solo (el ebook en PDF); el impreso todavía no se vende.
+- **Decisión**: una sola tarjeta con la tablet (una página) y el celular (la tapa) juntos y un solo texto: «Ebook en PDF: se lee en el celular, la tablet o la compu, y se puede imprimir en casa». El libro impreso sigue apareciendo como segunda tarjeta solo donde se vende. Sin costo de IA.

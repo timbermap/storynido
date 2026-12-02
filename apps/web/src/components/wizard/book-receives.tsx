@@ -9,7 +9,7 @@ import { FORMAT_IMAGES, IllustrativeCaption } from '@/components/formats/format-
 
 import { PieceDialog } from './kit-includes';
 
-type Piece = 'phone' | 'tablet' | 'printed';
+type Piece = 'ebook' | 'printed';
 
 /**
  * «Qué recibes» en la muestra de Familias y Profesionales, como en el kit (DECISIONS 368): el ebook
@@ -31,9 +31,10 @@ export function BookReceives({
   const t = useTranslations('Wizard.preview.receive');
   const tKit = useTranslations('Wizard.kit');
   const [open, setOpen] = useState<Piece | null>(null);
+  // Un solo producto: el ebook (en el celular y en la tablet, en la misma imagen). El impreso
+  // aparece solo donde se vende (DECISIONS 373).
   const pieces: Piece[] = [
-    ...(coverUrl ? (['phone'] as const) : []),
-    ...((pageUrl ?? coverUrl) ? (['tablet'] as const) : []),
+    ...(coverUrl ? (['ebook'] as const) : []),
     ...(printed ? (['printed'] as const) : []),
   ];
   if (pieces.length === 0) return null;
@@ -43,7 +44,7 @@ export function BookReceives({
       <h2 id="book-receives" className="text-sm font-bold">
         {t('title')}
       </h2>
-      <ul className="grid grid-cols-2 gap-2">
+      <ul className={`grid gap-2 ${pieces.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {pieces.map((piece) => (
           <li key={piece} className="grid content-start">
             <button
@@ -117,27 +118,21 @@ function PieceArt({
       </>
     );
   }
-  const url = piece === 'phone' ? art.cover : art.page;
-  const background = {
+  const image = (url: string | null, position: string) => ({
     backgroundImage: url ? `url("${url}")` : undefined,
     backgroundSize: 'cover',
-    backgroundPosition: piece === 'phone' ? '50% 0%' : '50% 50%',
-  };
-  if (piece === 'phone') {
-    return (
-      <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center">
-        <span
-          className={`aspect-[9/16] h-[86%] overflow-hidden border-foreground bg-card shadow-md ${large ? 'rounded-[1.75rem] border-[6px]' : 'rounded-lg border-[2.5px]'}`}
-          style={background}
-        />
-      </span>
-    );
-  }
+    backgroundPosition: position,
+  });
+  // La tablet atrás con una página y el celular adelante con la tapa: el mismo PDF en los dos.
   return (
-    <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center">
+    <span role="img" aria-label={alt} className="absolute inset-0">
       <span
-        className={`aspect-[4/3] w-[82%] overflow-hidden border-foreground bg-card shadow-md ${large ? 'rounded-2xl border-[8px]' : 'rounded-md border-[3px]'}`}
-        style={background}
+        className={`absolute top-[14%] left-[8%] aspect-[4/3] w-[66%] overflow-hidden border-foreground bg-card shadow-md ${large ? 'rounded-2xl border-[8px]' : 'rounded-md border-[3px]'}`}
+        style={image(art.page, '50% 50%')}
+      />
+      <span
+        className={`absolute right-[10%] bottom-[8%] aspect-[9/16] h-[72%] overflow-hidden border-foreground bg-card shadow-lg ${large ? 'rounded-[1.75rem] border-[6px]' : 'rounded-lg border-[2.5px]'}`}
+        style={image(art.cover, '50% 0%')}
       />
     </span>
   );

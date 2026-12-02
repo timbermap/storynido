@@ -1267,12 +1267,10 @@
       "bookLine": "História ilustrada de {pages} páginas, com {name} como protagonista",
       "receive": {
         "title": "O que você recebe",
-        "phone": "Ebook em PDF: lê no celular",
-        "phoneAlt": "A capa da história em um celular",
-        "tablet": "Também no tablet ou no computador, ou impresso em casa",
-        "tabletAlt": "Uma página da história em um tablet",
         "printed": "Livro impresso, com o PDF incluído",
-        "printedAlt": "Um livro impresso da StoryNido"
+        "printedAlt": "Um livro impresso da StoryNido",
+        "ebook": "Ebook em PDF: lê no celular, no tablet ou no computador, e dá para imprimir em casa",
+        "ebookAlt": "A capa da história em um celular e uma página em um tablet"
       }
     },
     "character": {
