@@ -287,7 +287,7 @@ export function ProLibraryArt() {
   return (
     <Canvas bg="#ece7fb">
       <span
-        className={`absolute inset-x-[8%] top-[8%] block pb-[3%] rounded-[3%/4%] bg-white ${shadow}`}
+        className={`absolute inset-x-[8%] top-[8%] block rounded-[3%/4%] bg-white pb-[3%] ${shadow}`}
       >
         <span className="flex h-[2.2em] min-h-3 items-center gap-[1.2%] border-b border-[#26324a]/10 px-[3%]">
           {['#f4a493', '#f3be65', '#8ac8bc'].map((color) => (
