@@ -3750,3 +3750,10 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 - **Problema** (Search Console, aviso «No se ha encontrado (404)»: la validación iniciada el 27 Nov falló el 1 Dic, 29 páginas): Google sigue pidiendo `/es/eventos/tematicas/birthday`, `/pt/eventos/temas/bautizo`, `/en/professionals/templates/fonoaudiologia`, `/pt/profissionais/modelos/pediatricians`… Son mezclas de idioma que conoció por el encabezado `Link` de next-intl (ya quitado en 362) y quedaron en su lista. Legal y blog ya redirigen (357); ocasiones y profesionales no.
 - **Decisión**: igual que legal: si el slug no es del idioma de la URL pero sí de otro, redirección permanente (308) a la misma ocasión / el mismo profesional con el slug del idioma de la URL (`occasionFromAnySlug`, `personaFromAnySlug`). Un slug que no existe en ningún idioma sigue siendo 404.
 - Quedan como están: `/$`, `api.storynido.com/` y `/en/opengraph-image?<hash>` (nunca existió esa ruta en el sitio; 404 inofensivo).
+
+## 378 — Cupón de cortesía: un libro sin cargo para quien lo prueba (3 dic)
+
+- **Contexto:** una maestra de inicial (Instagram) respondió al comentario de la marca y pidió que le escribamos. Sebas quiere que pruebe un libro gratis y nos dé su opinión, con un código que se pasa por mensaje.
+- **Problema:** los cupones nunca bajan el subtotal del piso de margen (DECISIONS 241): un 100 % deja el libro casi al precio de lista. Y un pedido de 0 no se puede cobrar con PayPal.
+- **Decisión:** los cupones tienen `courtesy` (Admin → Cupones → «Cortesía»). Un cupón de cortesía sí puede llegar a cero (el envío del impreso se paga igual). Si el total queda en 0, el pedido se confirma sin pasar por el cobrador (`payment.provider = 'courtesy'`), por el mismo camino que un pago: una sola vez, suma el uso del cupón, arranca la fabricación y el comprador va a la página del pedido. No se informa conversión de compra con valor 0 y no se puede reembolsar.
+- **Uso:** siempre con 1 uso, país y vencimiento; no se asocia a un email (el código se pasa por mensaje y deja de servir al usarse).

@@ -108,6 +108,9 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 }
 
 /** Rutas de la web por idioma a las que vuelve el pago. */
+/** «Cobrador» de los pedidos sin cargo por un cupón de cortesía (DECISIONS 378). */
+const COURTESY_PROVIDER = 'courtesy';
+
 const ORDER_PATH: Record<Locale, string> = { es: 'pedido', en: 'order', pt: 'pedido' };
 const CREATE_PATH: Record<Locale, string> = { es: 'crear', en: 'create', pt: 'criar' };
 
@@ -1037,6 +1040,8 @@ export class CheckoutService {
     const locale = (book.language as Locale | undefined) ?? 'es';
     const ref = this.db.collection(COLLECTIONS.orders).doc();
     const now = new Date();
+    // Cupón de cortesía que deja el pedido en cero: no hay nada que cobrar (DECISIONS 378).
+    const courtesy = price.totalMinor === 0 && price.discount.reason === 'coupon';
     await ref.set({
       ownerUid: user.uid,
       bookId: input.bookId,
@@ -1068,7 +1073,11 @@ export class CheckoutService {
       gift: body.gift,
       shippingAddress: input.address ?? (body.format === 'digital' ? null : body.shippingAddress),
       analyticsConsent: body.analyticsConsent,
-      payment: { provider: this.providers.payment().id, checkoutSessionId: null, paymentId: null },
+      payment: {
+        provider: courtesy ? COURTESY_PROVIDER : this.providers.payment().id,
+        checkoutSessionId: null,
+        paymentId: null,
+      },
       print: null,
       costsUsdMicros: { ai: 0, print: 0, shipping: 0 },
       pipeline: {
@@ -1084,6 +1093,22 @@ export class CheckoutService {
       updatedAt: now,
     });
 
+    const successUrl = `${origin}/${locale}/${ORDER_PATH[locale]}/${ref.id}`;
+    if (courtesy) {
+      // Se confirma acá mismo, por el mismo camino que un pago (una sola vez, suma el uso del
+      // cupón y arranca la fabricación); el comprador va directo a la página del pedido.
+      await this.record(COURTESY_PROVIDER, {
+        type: 'checkout.completed',
+        eventId: ref.id,
+        orderId: ref.id,
+        sessionId: `${COURTESY_PROVIDER}_${ref.id}`,
+        paymentId: `${COURTESY_PROVIDER}_${ref.id}`,
+        amountMinor: 0,
+        currency: price.currency,
+      });
+      return { orderId: ref.id, checkoutUrl: successUrl };
+    }
+
     const session = await this.providers.payment().createCheckout({
       orderId: ref.id,
       customerEmail: user.email,
@@ -1091,7 +1116,7 @@ export class CheckoutService {
       locale,
       // Un solo ítem con el total calculado acá: el proveedor nunca recalcula el precio.
       lineItems: [{ name: input.title, amountMinor: price.totalMinor, quantity: 1 }],
-      successUrl: `${origin}/${locale}/${ORDER_PATH[locale]}/${ref.id}`,
+      successUrl,
       cancelUrl: `${origin}/${locale}/${CREATE_PATH[locale]}/${input.bookId}`,
     });
     await ref.update({ 'payment.checkoutSessionId': session.id, updatedAt: new Date() });
@@ -1392,7 +1417,7 @@ export class CheckoutService {
       orderId: event.orderId,
       requestId: `paid:${event.orderId}:${event.paymentId}`,
     });
-    if (outcome.order.analyticsConsent) {
+    if (outcome.order.analyticsConsent && event.amountMinor > 0) {
       await this.conversions
         .purchase({
           orderId: event.orderId,
@@ -1444,6 +1469,13 @@ export class CheckoutService {
         409,
         'bad_request',
         `No se puede reembolsar un pedido en "${order.status}".`,
+      );
+    }
+    if (order.payment.provider === COURTESY_PROVIDER) {
+      throw new AppError(
+        409,
+        'bad_request',
+        'Un pedido de cortesía no tiene cobro que reembolsar.',
       );
     }
     const refund = await this.providers.payment().refund({

@@ -398,8 +398,10 @@ function finalize(
   const proMinor = Math.round((subtotal * percentPro) / 100);
   const bundleMinor = Math.round((subtotal * bundlePercent) / 100);
   const best = Math.max(couponMinor, promotionMinor, proMinor, bundleMinor);
-  // El descuento nunca baja el subtotal del piso (el margen neto mínimo).
-  const cap = Math.max(0, subtotal - minSubtotalMinor);
+  // El descuento nunca baja el subtotal del piso (el margen neto mínimo), salvo un cupón de
+  // cortesía, que puede dejar el libro sin cargo (DECISIONS 378).
+  const courtesy = coupon?.courtesy === true && couponMinor === best;
+  const cap = courtesy ? subtotal : Math.max(0, subtotal - minSubtotalMinor);
   const chosen =
     best === 0
       ? { minor: 0, reason: null, label: null }
