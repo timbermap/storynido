@@ -6,6 +6,7 @@ import {
   OCCASION_KEYS,
   OCCASION_SLUGS,
   occasionCollections,
+  occasionFromAnySlug,
   occasionFromSlug,
   occasionOf,
   occasionStories,
@@ -53,5 +54,28 @@ describe('event occasions', () => {
     expect(
       occasionStories(['cumple-superheroes', 'cumple-animales'], stories).map((s) => s.slug),
     ).toEqual(['heroe', 'selva']);
+  });
+});
+
+describe('occasionFromAnySlug', () => {
+  it('encuentra la ocasión con el slug de cualquier idioma (redirige en vez de 404)', () => {
+    expect(occasionFromAnySlug('birthday')).toBe('birthday');
+    expect(occasionFromAnySlug('aniversario')).toBe('birthday');
+    expect(occasionFromAnySlug('bautizo')).toBe('baptism');
+    expect(occasionFromAnySlug('graduacion')).toBe('graduation');
+    expect(occasionFromAnySlug('primeiro-aninho')).toBe('firstBirthday');
+    expect(occasionFromAnySlug('primera-comunion')).toBe('communion');
+  });
+
+  it('cada slug apunta a una sola ocasión en todos los idiomas', () => {
+    for (const locale of LOCALES) {
+      for (const key of OCCASION_KEYS) {
+        expect(occasionFromAnySlug(OCCASION_SLUGS[locale][key])).toBe(key);
+      }
+    }
+  });
+
+  it('un slug desconocido sigue siendo 404', () => {
+    expect(occasionFromAnySlug('nada')).toBeNull();
   });
 });
