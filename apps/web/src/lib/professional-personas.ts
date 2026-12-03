@@ -119,6 +119,19 @@ export function personaFromSlug(locale: Locale, slug: string): PersonaKey | null
   return PERSONA_KEYS.find((key) => slugs[key] === slug) ?? null;
 }
 
+/**
+ * El profesional de un slug de cualquier idioma (/en/professionals/templates/fonoaudiologia,
+ * /pt/profissionais/modelos/pediatricians...). Google llegó a esas mezclas y daban 404 (Search
+ * Console, 3 Dic 2026): la página redirige al slug del idioma de la URL.
+ */
+export function personaFromAnySlug(slug: string): PersonaKey | null {
+  for (const slugs of Object.values(PERSONA_SLUGS)) {
+    const key = PERSONA_KEYS.find((candidate) => slugs[candidate] === slug);
+    if (key) return key;
+  }
+  return null;
+}
+
 /** Las historias del perfil que existen en el catálogo, en el orden del perfil. */
 export function personaStories<T extends { slug: string }>(key: PersonaKey, stories: T[]): T[] {
   const bySlug = new Map(stories.map((story) => [story.slug, story]));

@@ -3744,3 +3744,9 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
   - Home con sesión: las mismas imágenes de «¿Para quién es?» (esa home nunca se ve junto a la de visitas).
   - Ninguna tapa se repite en la misma página: paso 2 de la home pasa a dragones/isla/fútbol y la tarjeta Familias usa otra tapa que el hero.
 - Quedan como están: las fotos de impresos (ocultos con `print_enabled`), las miniaturas del kit en el creador (ya se arman con el dibujo del kit, DECISIONS 364) y el hero de Familias (página + foto, la transformación).
+
+## 377 — Ocasiones y plantillas por profesional con el slug de otro idioma redirigen en vez de 404 (3 dic)
+
+- **Problema** (Search Console, aviso «No se ha encontrado (404)»: la validación iniciada el 27 Nov falló el 1 Dic, 29 páginas): Google sigue pidiendo `/es/eventos/tematicas/birthday`, `/pt/eventos/temas/bautizo`, `/en/professionals/templates/fonoaudiologia`, `/pt/profissionais/modelos/pediatricians`… Son mezclas de idioma que conoció por el encabezado `Link` de next-intl (ya quitado en 362) y quedaron en su lista. Legal y blog ya redirigen (357); ocasiones y profesionales no.
+- **Decisión**: igual que legal: si el slug no es del idioma de la URL pero sí de otro, redirección permanente (308) a la misma ocasión / el mismo profesional con el slug del idioma de la URL (`occasionFromAnySlug`, `personaFromAnySlug`). Un slug que no existe en ningún idioma sigue siendo 404.
+- Quedan como están: `/$`, `api.storynido.com/` y `/en/opengraph-image?<hash>` (nunca existió esa ruta en el sitio; 404 inofensivo).

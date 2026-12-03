@@ -12,7 +12,13 @@ import {
   PersonaChips,
   PersonaStoryGrid,
 } from '@/components/professionals/personas';
-import { PERSONA_SLUGS, personaFromSlug, personaStories } from '@/lib/professional-personas';
+import { permanentRedirect } from '@/i18n/navigation';
+import {
+  PERSONA_SLUGS,
+  personaFromAnySlug,
+  personaFromSlug,
+  personaStories,
+} from '@/lib/professional-personas';
 import { localizedAlternates } from '@/lib/seo';
 import { getStories } from '@/lib/server/api';
 
@@ -41,7 +47,18 @@ export default async function ProfessionalPersonaPage({ params }: Props) {
   const { locale: raw, persona } = await params;
   const locale = raw as Locale;
   const key = personaFromSlug(locale, persona);
-  if (!key) notFound();
+  if (!key) {
+    // Slug de otro idioma (/en/professionals/templates/fonoaudiologia): al mismo profesional aquí.
+    const other = personaFromAnySlug(persona);
+    if (!other) notFound();
+    return permanentRedirect({
+      href: {
+        pathname: '/professionals/templates/[persona]',
+        params: { persona: PERSONA_SLUGS[locale][other] },
+      },
+      locale,
+    });
+  }
   const [t, all] = await Promise.all([
     getTranslations('Landing.professionals'),
     getStories(locale, undefined, { channel: 'professionals' }).catch(() => []),

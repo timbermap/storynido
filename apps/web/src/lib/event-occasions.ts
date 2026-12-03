@@ -66,6 +66,19 @@ export function occasionFromSlug(locale: Locale, slug: string): OccasionKey | nu
   return OCCASION_KEYS.find((key) => slugs[key] === slug) ?? null;
 }
 
+/**
+ * La ocasión de un slug de cualquier idioma (/es/eventos/tematicas/birthday,
+ * /pt/eventos/temas/bautizo...). Google llegó a esas mezclas y daban 404 (Search Console, 3 Dic
+ * 2026): la página redirige al slug del idioma de la URL, como legal y blog.
+ */
+export function occasionFromAnySlug(slug: string): OccasionKey | null {
+  for (const slugs of Object.values(OCCASION_SLUGS)) {
+    const key = OCCASION_KEYS.find((candidate) => slugs[candidate] === slug);
+    if (key) return key;
+  }
+  return null;
+}
+
 /** Las temáticas de la ocasión, en el orden del catálogo. */
 export function occasionCollections<T extends { slug: string; eventType?: EventType | null }>(
   key: OccasionKey,

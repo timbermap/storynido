@@ -14,10 +14,12 @@ import {
 import { LandingCollections } from '@/components/landing/sections';
 import { RememberChannel } from '@/components/landing/remember-channel';
 import { CatalogLineChips } from '@/components/layout/catalog-line-chips';
+import { permanentRedirect } from '@/i18n/navigation';
 import {
   OCCASION_KEYS,
   OCCASION_SLUGS,
   occasionCollections,
+  occasionFromAnySlug,
   occasionFromSlug,
   occasionStories,
 } from '@/lib/event-occasions';
@@ -53,7 +55,18 @@ export default async function EventsOccasionPage({ params }: Props) {
   const { locale: raw, occasion } = await params;
   const locale = raw as Locale;
   const key = occasionFromSlug(locale, occasion);
-  if (!key) notFound();
+  if (!key) {
+    // Slug de otro idioma (/es/eventos/tematicas/birthday): a la misma ocasión en este idioma.
+    const other = occasionFromAnySlug(occasion);
+    if (!other) notFound();
+    return permanentRedirect({
+      href: {
+        pathname: '/events/themes/[occasion]',
+        params: { occasion: OCCASION_SLUGS[locale][other] },
+      },
+      locale,
+    });
+  }
   const [t, collections, all] = await Promise.all([
     getTranslations('Landing.events'),
     getCollections(locale, 'events').catch(() => []),
