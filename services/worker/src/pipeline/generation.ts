@@ -1444,6 +1444,17 @@ export function generationHandlers(deps: Deps): PipelineHandlers {
       }
     };
 
+    // La portada se dibuja con la ropa especial del cuento cuando es la que más se repite
+    // (coverOutfit): la revisión no la tiene que marcar como «no es la ropa de la lámina»
+    // (pedido de fútbol del 4 dic con la camiseta del equipo en la tapa, DECISIONS 383).
+    const coverLook = coverOutfit({
+      places: snapshot.places ?? [],
+      scenes: snapshot.scenes ?? [],
+      outfits: snapshot.outfits ?? [],
+    });
+    const coverCheck = coverLook
+      ? `This is the cover. The protagonist may wear the story's special outfit instead of the reference sheet's everyday clothes: ${coverLook}. That outfit is correct here, not a repair.`
+      : '';
     const reviewRequest = async (index: number, path: string) => ({
       pageIndex: index,
       text: index === 0 ? null : (snapshot.pages[index - 1]?.text ?? null),
@@ -1452,7 +1463,8 @@ export function generationHandlers(deps: Deps): PipelineHandlers {
       character: snapshot.character.description,
       mustKeep: snapshot.character.mustKeep,
       scene: index === 0 ? null : (snapshot.scenes?.[index - 1] ?? null),
-      visualBible: index === 0 ? '' : visualBibleCheck(snapshot, snapshot.scenes?.[index - 1]),
+      visualBible:
+        index === 0 ? coverCheck : visualBibleCheck(snapshot, snapshot.scenes?.[index - 1]),
       contract,
       secondaries:
         index === 0
