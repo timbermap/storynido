@@ -169,6 +169,12 @@ export const bookPageSchema = z.object({
   imagePath: z.string().nullable(),
   /** Versión con marca de agua que ve el cliente en la vista previa. */
   previewImagePath: z.string().nullable(),
+  /**
+   * El control de calidad no la aprobó en ningún intento (solo por calidad: letras, zona del
+   * título, técnica o manos), pero se mostró para no perder la muestra: el pedido la dibuja de
+   * nuevo en vez de reutilizarla (DECISIONS 382).
+   */
+  redraw: z.boolean().optional(),
 });
 
 export type BookPage = z.infer<typeof bookPageSchema>;
@@ -185,7 +191,14 @@ export const bookPreviewSchema = z.object({
    */
   stage: z.enum(['character', 'complete']).optional(),
   /** null mientras el personaje no está aprobado. */
-  cover: z.object({ imagePath: z.string(), previewImagePath: z.string() }).nullable(),
+  cover: z
+    .object({
+      imagePath: z.string(),
+      previewImagePath: z.string(),
+      /** Como `BookPage.redraw`: el pedido la vuelve a dibujar (DECISIONS 382). */
+      redraw: z.boolean().optional(),
+    })
+    .nullable(),
   /** Lámina del personaje con su versión de vista previa y los rasgos confirmados. */
   character: z
     .object({

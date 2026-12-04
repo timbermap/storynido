@@ -835,8 +835,9 @@ export function generationHandlers(deps: Deps): PipelineHandlers {
             text: string;
             illustrationPrompt: string;
             imagePath: string | null;
+            redraw?: boolean;
           }[];
-          cover: { imagePath: string } | null;
+          cover: { imagePath: string; redraw?: boolean } | null;
           character?: {
             imagePath: string;
             traits: CharacterTraits;
@@ -947,9 +948,14 @@ export function generationHandlers(deps: Deps): PipelineHandlers {
       if (drawn.ok) castSheet = { role: castMember.role, sheetPath: `${base}/cast.webp` };
     }
     const approved: Record<string, string> = {};
+    // Lo que la muestra mostró sin pasar el control (solo por calidad) no se reutiliza: el pedido
+    // lo dibuja de nuevo (DECISIONS 382).
     const sources: [number, string | null | undefined][] = [
-      [0, preview.cover?.imagePath],
-      ...preview.pages.map((page, index) => [index + 1, page.imagePath] as [number, string | null]),
+      [0, preview.cover?.redraw ? null : preview.cover?.imagePath],
+      ...preview.pages.map(
+        (page, index) =>
+          [index + 1, page.redraw ? null : page.imagePath] as [number, string | null],
+      ),
     ];
     for (const [index, from] of sources) {
       if (!from) continue;

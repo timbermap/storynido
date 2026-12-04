@@ -16,7 +16,7 @@ export type Locale = z.infer<typeof localeSchema>;
 export const DEFAULT_LOCALE: Locale = 'es';
 
 /**
- * Idioma de un libro nuevo (DECISIONS 264): el del perfil de la cuenta y, si no tiene, el de la URL
+ * Idioma de un libro nuevo (DECISIONS 264 y 382): el que la persona eligió en su cuenta y, si no eligió, el de la URL
  * (que a su vez sale de la elección manual o de la IP). Un borrador creado desde /en con el perfil
  * en español salía en inglés.
  */

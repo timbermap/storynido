@@ -98,6 +98,7 @@ import {
   mediumFor,
   imageCheckFor,
   onlySoftRejection,
+  onlyQualityRejection,
   NO_TEXT_OBJECTS_HINT,
 } from '@storynido/shared';
 
@@ -211,7 +212,7 @@ function toDate(value: unknown): Date | null {
 /** Resultado moderado con un reintento automático si la moderación lo rechaza. */
 /** Pedido extra en los reintentos de una ilustración rechazada por el control de calidad. */
 const RETRY_HINT =
-  'IMPORTANT: draw NO readable text, letters or numbers anywhere (leave calendars, clocks, signs, labels and book covers blank or abstract; clothes, bags and shoes plain, with NO prints, logos, slogans or lettering, even if the reference photo has them); keep hands simple and natural, partly hidden or in pockets if needed; faces calm and well formed.';
+  'IMPORTANT: draw NO readable text, letters or numbers anywhere (leave calendars, clocks, signs, labels and book covers blank or abstract; clothes, sports jerseys, caps, bags and shoes plain, with NO numbers, prints, logos, slogans or lettering; scoreboards blank, even if the reference photo has them); keep hands simple and natural, partly hidden or in pockets if needed; faces calm and well formed.';
 
 async function withModeratedRetry<T>(
   produce: (attempt: number) => Promise<T>,
@@ -1731,13 +1732,22 @@ export class PreviewService {
     request: Parameters<AIProvider['image']['generateIllustration']>[0],
     /** Intentos con el control de calidad (la hoja del personaje admite uno más). */
     maxAttempts = 3,
-  ): Promise<{ image: ImageData }> {
+    /**
+     * Portada y páginas de la muestra: si ningún intento pasa y todos los rechazos son solo de
+     * calidad (letras, zona del título, técnica, manos), se queda con el último intento en vez de
+     * tirar la muestra entera; vuelve con `redraw` para que el pedido lo dibuje de nuevo
+     * (DECISIONS 382). Los rechazos de seguridad siguen fallando.
+     */
+    keepBest = false,
+  ): Promise<{ image: ImageData; redraw?: boolean }> {
     // Una tapa a color de un libro para colorear no se controla contra la técnica de contornos.
     const coloringCover =
       request.cover === true &&
       imageCheckFor({ style: request.style, stylePrompt: request.stylePrompt }).grayscale === true;
     let checks = 0;
-    return withModeratedRetry(
+    // El último intento que solo falló por calidad (sin ninguna categoría de seguridad).
+    let fallback: { image: ImageData } | null = null;
+    const attempt = withModeratedRetry(
       async (attempt) => {
         // Cada imagen es la parte cara: se verifica el tope antes de pedirla.
         await this.budget.ensureAvailable(limits);
@@ -1797,6 +1807,9 @@ export class PreviewService {
               .catch(() => undefined);
           }
         }
+        if (!verdict.allowed && onlyQualityRejection(verdict.categories)) {
+          fallback = { image };
+        }
         // Estilo o zona del título: se rehace, pero en el último intento se acepta (no se pierde
         // la muestra por una cara un poco alta; DECISIONS 283).
         return checks >= 3 && !verdict.allowed && onlySoftRejection(verdict.categories)
@@ -1806,6 +1819,25 @@ export class PreviewService {
       // Tres intentos: una página que falla el control no tiene que tirar toda la muestra.
       maxAttempts,
     );
+    if (!keepBest) return attempt;
+    try {
+      return await attempt;
+    } catch (error) {
+      const kept = fallback as { image: ImageData } | null;
+      const details =
+        error instanceof AppError
+          ? (error.details as { reason?: string; categories?: string[] } | undefined)
+          : undefined;
+      // Conservador: ningún intento tuvo un rechazo que no fuera de calidad.
+      const quality =
+        details?.reason === 'quality' && onlyQualityRejection(details.categories ?? []);
+      if (!kept || !quality) throw error;
+      this.log.warn(
+        { categories: details.categories },
+        'image kept after quality-only rejections (order redraws it)',
+      );
+      return { image: kept.image, redraw: true };
+    }
   }
 
   /** Guarda la versión limpia y la que tiene marca de agua. */
@@ -2093,33 +2125,40 @@ export class PreviewService {
         cover = false,
         zone: PageLayout | null = null,
       ) =>
-        this.illustration(ai, track, limits, {
-          prompt: buildIllustrationPrompt({
-            template: story.imagePromptTemplate,
-            scene: cast && castMember ? `${scene}${castSheetNote(castMember)}` : scene,
-            character: sceneCharacter,
-            style: style.promptModifier,
-            direction: withCurrentGuards(preview.artDirection),
-          }),
-          stylePrompt: style.promptModifier,
-          style: style.slug,
-          // La lámina aprobada es la única referencia del personaje, como en el libro final: la
-          // foto cruda volvía a envejecerlo o a deshacer lo corregido (DECISIONS 288).
-          character: { description, photo: null },
-          correction: preview.character?.correction ?? null,
-          references: [
-            lamina,
-            ...(companion ? [companion.image] : []),
-            ...(cast && castImage ? [castImage] : []),
-          ],
-          // Dibujo arriba y texto abajo: la ilustración con su forma real (DECISIONS 354).
-          aspectRatio: artAspectOf(zone),
-          // La portada y las páginas pueden ir a imprenta: 2K (~220 dpi a 21×28; DECISIONS 071).
-          resolution: '2K',
-          seed,
-          ...(cover ? { cover: true } : {}),
-          ...textZoneOf(zone),
-        });
+        this.illustration(
+          ai,
+          track,
+          limits,
+          {
+            prompt: buildIllustrationPrompt({
+              template: story.imagePromptTemplate,
+              scene: cast && castMember ? `${scene}${castSheetNote(castMember)}` : scene,
+              character: sceneCharacter,
+              style: style.promptModifier,
+              direction: withCurrentGuards(preview.artDirection),
+            }),
+            stylePrompt: style.promptModifier,
+            style: style.slug,
+            // La lámina aprobada es la única referencia del personaje, como en el libro final: la
+            // foto cruda volvía a envejecerlo o a deshacer lo corregido (DECISIONS 288).
+            character: { description, photo: null },
+            correction: preview.character?.correction ?? null,
+            references: [
+              lamina,
+              ...(companion ? [companion.image] : []),
+              ...(cast && castImage ? [castImage] : []),
+            ],
+            // Dibujo arriba y texto abajo: la ilustración con su forma real (DECISIONS 354).
+            aspectRatio: artAspectOf(zone),
+            // La portada y las páginas pueden ir a imprenta: 2K (~220 dpi a 21×28; DECISIONS 071).
+            resolution: '2K',
+            seed,
+            ...(cover ? { cover: true } : {}),
+            ...textZoneOf(zone),
+          },
+          3,
+          true,
+        );
       // Armado de cada página (mide el texto con la letra de la edad): pide la zona libre y después
       // se controla que no haya caras debajo del texto (DECISIONS 300).
       const typographyNow =
@@ -2230,6 +2269,11 @@ export class PreviewService {
       const folder = `previews/${uid}/${bookId}`;
       const version = Date.now().toString(36);
       const coverPaths = await this.store(`${folder}/cover-${version}`, cover.image);
+      // Imágenes que se mostraron sin pasar el control (solo por calidad): el pedido las redibuja.
+      const redrawn = drawn.flatMap((result, image) => (result.redraw ? [image] : []));
+      if (redrawn.length > 0) {
+        await this.qaEvent(bookId, 'preview_quality_fallback', { images: redrawn.join(',') });
+      }
       const companionPaths = companion
         ? await this.store(`${folder}/companion-${version}`, companion.image)
         : null;
@@ -2243,14 +2287,23 @@ export class PreviewService {
             image.image,
             book.contentType === 'coloring',
           );
-          return { ...page, imagePath: paths.clean, previewImagePath: paths.preview };
+          return {
+            ...page,
+            imagePath: paths.clean,
+            previewImagePath: paths.preview,
+            ...(image.redraw ? { redraw: true } : {}),
+          };
         }),
       );
       await ref.update({
         status: 'preview_ready',
         previewStartedAt: null,
         'preview.stage': 'complete',
-        'preview.cover': { imagePath: coverPaths.clean, previewImagePath: coverPaths.preview },
+        'preview.cover': {
+          imagePath: coverPaths.clean,
+          previewImagePath: coverPaths.preview,
+          ...(cover.redraw ? { redraw: true } : {}),
+        },
         'preview.pages': pages,
         'preview.character.approvedAt': new Date(),
         'preview.character.look': look,
@@ -3175,27 +3228,41 @@ export class PreviewService {
             mimeType: 'image/webp',
           }
         : null;
-      const { image } = await this.illustration(ai, track, limits, {
-        prompt: buildIllustrationPrompt({
-          template: story.imagePromptTemplate,
-          scene: bandLayoutNow ? `${scene}${sceneNoteFor(bandLayoutNow, regenPage?.text)}` : scene,
-          character: companion ? `${description}\n${companionNote(companion)}` : description,
-          style: style.promptModifier,
-          direction: withCurrentGuards(preview.artDirection),
-        }),
-        stylePrompt: style.promptModifier,
-        style: style.slug,
-        // Con lámina, ella es la referencia (como en el libro final); la foto solo en las muestras
-        // viejas sin lámina (DECISIONS 288).
-        character: { description, photo: preview.character ? null : photo },
-        correction: preview.character?.correction ?? null,
-        references: companionImage ? [reference, companionImage] : [reference],
-        aspectRatio: artAspectOf(bandLayoutNow),
-        // La portada y las páginas pueden ir a imprenta: 2K (~220 dpi a 21×28; DECISIONS 071).
-        resolution: '2K',
-        seed: Date.now() % 100_000,
-        ...(target === 'cover' ? { cover: true } : {}),
-      });
+      const { image, redraw } = await this.illustration(
+        ai,
+        track,
+        limits,
+        {
+          prompt: buildIllustrationPrompt({
+            template: story.imagePromptTemplate,
+            scene: bandLayoutNow
+              ? `${scene}${sceneNoteFor(bandLayoutNow, regenPage?.text)}`
+              : scene,
+            character: companion ? `${description}\n${companionNote(companion)}` : description,
+            style: style.promptModifier,
+            direction: withCurrentGuards(preview.artDirection),
+          }),
+          stylePrompt: style.promptModifier,
+          style: style.slug,
+          // Con lámina, ella es la referencia (como en el libro final); la foto solo en las muestras
+          // viejas sin lámina (DECISIONS 288).
+          character: { description, photo: preview.character ? null : photo },
+          correction: preview.character?.correction ?? null,
+          references: companionImage ? [reference, companionImage] : [reference],
+          aspectRatio: artAspectOf(bandLayoutNow),
+          // La portada y las páginas pueden ir a imprenta: 2K (~220 dpi a 21×28; DECISIONS 071).
+          resolution: '2K',
+          seed: Date.now() % 100_000,
+          ...(target === 'cover' ? { cover: true } : {}),
+        },
+        3,
+        true,
+      );
+      if (redraw) {
+        await this.qaEvent(bookId, 'preview_quality_fallback', {
+          images: String(target === 'cover' ? 0 : target + 1),
+        });
+      }
 
       const version = Date.now().toString(36);
       const folder = `previews/${uid}/${bookId}`;
@@ -3213,15 +3280,24 @@ export class PreviewService {
       );
       if (target === 'cover') {
         await ref.update({
-          'preview.cover': { imagePath: paths.clean, previewImagePath: paths.preview },
+          'preview.cover': {
+            imagePath: paths.clean,
+            previewImagePath: paths.preview,
+            ...(redraw ? { redraw: true } : {}),
+          },
           updatedAt: new Date(),
         });
       } else {
-        const pages = preview.pages.map((page) =>
-          page.index === target
-            ? { ...page, imagePath: paths.clean, previewImagePath: paths.preview }
-            : page,
-        );
+        const pages = preview.pages.map((page) => {
+          if (page.index !== target) return page;
+          const { redraw: _previous, ...rest } = page as typeof page & { redraw?: boolean };
+          return {
+            ...rest,
+            imagePath: paths.clean,
+            previewImagePath: paths.preview,
+            ...(redraw ? { redraw: true } : {}),
+          };
+        });
         await ref.update({ 'preview.pages': pages, updatedAt: new Date() });
       }
       // La versión anterior ya no se usa.

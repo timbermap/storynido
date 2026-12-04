@@ -115,11 +115,11 @@ export async function updateMarketingOptIn(db: Firestore, uid: string, optIn: bo
 }
 
 /**
- * Idioma guardado en la cuenta, elegido o no: es el del libro nuevo (DECISIONS 264). Manda sobre
- * el de la URL y la IP, que pueden ser de un viaje o de un enlace en otro idioma.
+ * Idioma que la persona eligió en su cuenta: es el del libro nuevo y manda sobre el de la URL
+ * (DECISIONS 264). El que se dedujo al crear la cuenta (IP, idioma del navegador o la página en
+ * la que entró) no es una elección y no manda: con la página en español y la cuenta creada en
+ * inglés, el libro salía en inglés («Sebas, Champion's Goal!», DECISIONS 382).
  */
 export async function readProfileLocale(db: Firestore, uid: string): Promise<Locale | null> {
-  const snapshot = await getDoc(doc(db, COLLECTIONS.users, uid));
-  const locale = localeSchema.safeParse(snapshot.get('locale'));
-  return locale.success ? locale.data : null;
+  return (await readPreferences(db, uid)).locale;
 }
