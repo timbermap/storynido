@@ -142,7 +142,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* Preguntas frecuentes */}
       {faqItems.length > 0 && (
-        <section id={FAQ_ID} className="scroll-mt-28">
+        <section id={FAQ_ID} className="scroll-mt-28 border-y border-border bg-white">
           <div className="container-page grid gap-10 py-20 lg:grid-cols-[1fr_1.6fr] lg:gap-16 lg:py-24">
             <div>
               <h2 className="text-[clamp(1.9rem,3.3vw,2.85rem)] leading-[1.1] font-medium">
