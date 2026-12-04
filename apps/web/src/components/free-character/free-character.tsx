@@ -325,7 +325,12 @@ export function FreeCharacter({
     <section
       id={FREE_CHARACTER_ID}
       aria-labelledby={heading ? `${FREE_CHARACTER_ID}-title` : undefined}
-      className={cn('scroll-mt-20 py-12 lg:py-16', className)}
+      className={cn(
+        'scroll-mt-20 py-12 lg:py-16',
+        // En las landings va en una franja de color propia, para que no se mezcle con el hero.
+        heading && 'border-y border-success/15 bg-mint',
+        className,
+      )}
     >
       <div className="container-page grid gap-8">
         {heading && (
