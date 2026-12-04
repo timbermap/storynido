@@ -49,7 +49,7 @@ export default async function FreeCharacterPage({ params }: Props) {
         <p className="text-lg text-muted-foreground">{t('lead')}</p>
       </section>
       <FreeCharacter heading={false} className="pt-8" />
-      <PhotoPromise />
+      <PhotoPromise free />
       <section className="container-page grid max-w-3xl gap-6 pb-16">
         <h2 className="text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.15]">{t('faqTitle')}</h2>
         <FaqList items={faq} />
