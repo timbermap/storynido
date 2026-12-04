@@ -252,21 +252,21 @@
       "privacy": "Photos protected and deleted after 30 days"
     },
     "audience": {
-      "title": "Who is it for?",
+      "title": "What we offer",
       "subtitle": "The same magic, three ways to use it.",
       "families": {
-        "title": "Families",
+        "title": "For families",
         "text": "A story where your child is the hero, to give or to read together.",
         "cta": "Create their story"
       },
       "events": {
-        "title": "Celebrations",
+        "title": "For celebrations",
         "text": "The party, ready: invitation, decorations and a story for every guest, starring your child.",
         "cta": "See celebration kits",
         "artInvite": "Tomás turns 5!"
       },
       "professionals": {
-        "title": "Professionals",
+        "title": "For professionals",
         "text": "Stories for every child you support, with educational collections.",
         "cta": "Learn more"
       }
