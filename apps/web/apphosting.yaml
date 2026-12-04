@@ -40,6 +40,12 @@ env:
   - variable: NEXT_TELEMETRY_DISABLED
     value: '1'
     availability: [BUILD]
+  # App Check (reCAPTCHA Enterprise). La API de producción lo exige en fotos, muestra y pago:
+  # sin esta clave el navegador no manda el token y esas rutas responden 401 app_check_failed.
+  # Clave pública: `terraform output recaptcha_site_key` (storynido-prod).
+  - variable: NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+    value: 6Lc1pQYuAAAAAFjFVW62aG-wqyVgaH4nw_p3E0qZ
+    availability: [BUILD, RUNTIME]
   # PayPal live: client id público (como en staging).
   - variable: NEXT_PUBLIC_PAYPAL_CLIENT_ID
     value: BAAhar0S7vHJKW6VT9u2Ix48R9ZG7kvcKV0ZT9TeMkZzPCcoZy4ijmkRnCGnym8vFpjT0GEBsQoaaP8fUQ
