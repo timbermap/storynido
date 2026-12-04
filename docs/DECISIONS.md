@@ -3786,3 +3786,8 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
   1. Portada y páginas de la muestra (también al rehacer una): si ningún intento pasa y **todos** los rechazos fueron solo de calidad (`text`, `title_zone`, `text_zone`, `style`, `deformed`), se muestra el último intento en vez de fallar. La imagen queda con `redraw: true` y el pedido la dibuja de nuevo en vez de reutilizarla; queda el evento `preview_quality_fallback`. Cualquier categoría de seguridad, de marcas o desconocida sigue rechazando como antes.
   2. Los reintentos piden camisetas, gorras y marcadores sin números ni letras (los cuentos de deporte eran los que más fallaban por `text`).
   3. Idioma del libro nuevo: manda el que la persona **eligió** en Mi cuenta (`localeChosen`); si no eligió, el de la página donde está. Ajusta la 264, que tomaba también el deducido al crear la cuenta.
+
+## 383 — Pagar no cambia el idioma de la página, y el avance del pedido no va para atrás (4 dic)
+
+- **Contexto:** Sebas pidió un libro en inglés desde la web en español y, al pagar, toda la web pasó a /en/: la API armaba la vuelta del pago (y la del cupón de cortesía) con el idioma del libro. En la página del pedido, «Illustrating page 4 of 6» pasó a «page 3 of 6»: contaba dibujos terminados, que bajan cuando la revisión rehace uno, y decía «página» cuando eran dibujos (portada incluida), no páginas del libro.
+- **Decisión:** el pago (libro, kit, tarjetas y recompra) manda `siteLocale`, el idioma de la página; la vuelta del pago y la página del pedido siguen en ese idioma. El libro sigue en el suyo. El avance dice «Dibujos listos: 4 de 6» y en pantalla nunca baja (ni el contador ni la barra); arranca de nuevo solo si cambia el total.

@@ -835,6 +835,7 @@ export class CheckoutService {
         gift: { isGift: false, message: null },
         analyticsConsent: body.analyticsConsent,
         bookId,
+        siteLocale: body.siteLocale,
       },
       price: price.snapshot,
       title: snapshot.title ?? 'StoryNido',
@@ -1037,7 +1038,8 @@ export class CheckoutService {
     },
   ): Promise<{ orderId: string; checkoutUrl: string }> {
     const { book, body, price } = input;
-    const locale = (book.language as Locale | undefined) ?? 'es';
+    // La vuelta del pago sigue en el idioma de la página, no en el del libro (DECISIONS 383).
+    const locale = body.siteLocale ?? (book.language as Locale | undefined) ?? 'es';
     const ref = this.db.collection(COLLECTIONS.orders).doc();
     const now = new Date();
     // Cupón de cortesía que deja el pedido en cero: no hay nada que cobrar (DECISIONS 378).

@@ -2780,7 +2780,7 @@
         "review": "Revisando cada página",
         "layout": "Montando o livro"
       },
-      "pages": "Ilustrando a página {done} de {total}",
+      "pages": "Ilustrações prontas: {done} de {total}",
       "remaining": "Faltam uns {minutes} minutos",
       "almost": "Falta pouco",
       "late": "Demorando mais do que o normal, seguimos",

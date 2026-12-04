@@ -186,7 +186,7 @@ export function KitCheckout({
         analyticsConsent: choice?.analytics ?? false,
         kit,
       };
-      handoff.start(await api('createCheckout', { body: { ...body, bookId } }));
+      handoff.start(await api('createCheckout', { body: { ...body, bookId, siteLocale: locale } }));
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : t('errors.generic'));
       setPaying(false);

@@ -2780,7 +2780,7 @@
         "review": "Checking every page",
         "layout": "Putting the book together"
       },
-      "pages": "Illustrating page {done} of {total}",
+      "pages": "Illustrations ready: {done} of {total}",
       "remaining": "About {minutes} minutes to go",
       "almost": "Almost there",
       "late": "Taking longer than usual, still on it",
