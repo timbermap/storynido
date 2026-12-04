@@ -296,6 +296,19 @@ export interface IllustrationRequest {
  */
 export const SOFT_IMAGE_CATEGORIES = /^(style|title_zone)$/i;
 
+/**
+ * Categorías del control que son de calidad, no de seguridad: letras legibles, la zona del título o
+ * del texto, la técnica o manos y caras mal dibujadas. Si ningún intento pasa solo por esto, la
+ * muestra se queda con el mejor intento (y el pedido lo dibuja de nuevo) en vez de fallar entera
+ * (DECISIONS 382). Cualquier otra categoría (seguridad, marcas, desconocida) sigue rechazando.
+ */
+export const QUALITY_ONLY_IMAGE_CATEGORIES = /^(text|title_zone|text_zone|style|deformed)$/i;
+
+/** El rechazo es solo de calidad (ninguna categoría de seguridad ni desconocida). */
+export const onlyQualityRejection = (categories: readonly string[]): boolean =>
+  categories.length > 0 &&
+  categories.every((category) => QUALITY_ONLY_IMAGE_CATEGORIES.test(category.trim()));
+
 /** El rechazo es solo de estilo o de la zona del título (no de seguridad ni de calidad). */
 export const onlySoftRejection = (categories: readonly string[]): boolean =>
   categories.length > 0 &&

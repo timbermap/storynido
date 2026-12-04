@@ -58,7 +58,7 @@ const PRONOUN_LABELS = { she: 'ella', he: 'él', they: 'elle' } as const;
  * y la muestra (antes la muestra solo repetía «sin texto» y un aula fallaba los tres intentos).
  */
 export const NO_TEXT_OBJECTS_HINT =
-  'NO TEXT-BEARING OBJECTS: keep the same place, the same people and the same action as described, but do not draw signs, posters, banners, blackboards or whiteboards, screens, maps, diagrams, labels, packaging with writing, books, notebooks or papers with visible writing, lockers or doors with numbers, clocks, calendars, license plates, or clothing with prints or lettering. Show those surfaces blank or leave those objects out. Keep hands simple and faces calm.';
+  'NO TEXT-BEARING OBJECTS: keep the same place, the same people and the same action as described, but do not draw signs, posters, banners, blackboards or whiteboards, screens, maps, diagrams, labels, packaging with writing, books, notebooks or papers with visible writing, lockers or doors with numbers, clocks, calendars, license plates, scoreboards, jersey or shirt numbers, trophies or medals with engraving, or clothing with prints or lettering. Show those surfaces blank or leave those objects out. Keep hands simple and faces calm.';
 
 export function renderTemplate(template: string, variables: TemplateVariables): string {
   return template.replace(/\{\{\s*([a-zA-Z]+)\s*\}\}/g, (_, name: string) => {

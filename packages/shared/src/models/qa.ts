@@ -15,6 +15,9 @@ export const QA_CODES = [
   'length_trimmed',
   'moderation_text',
   'moderation_image',
+  // La muestra mostró una imagen que no pasó el control solo por calidad (letras, zona del título):
+  // detail.images (índices separados por coma, 0 = portada). El pedido la dibuja de nuevo (DECISIONS 382).
+  'preview_quality_fallback',
   'image_not_returned',
   'character_approved',
   'character_corrected',
