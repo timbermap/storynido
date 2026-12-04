@@ -2869,7 +2869,8 @@
       "account": "Ya dibujamos su personaje. Para seguir, guárdalo en tu cuenta: es gratis.",
       "busy": "Hoy dibujamos muchos personajes. Prueba de nuevo en un rato.",
       "generic": "No pudimos dibujarlo. Prueba de nuevo en un momento.",
-      "share": "No pudimos armar la imagen. Prueba de nuevo."
+      "share": "No pudimos armar la imagen. Prueba de nuevo.",
+      "ipLimit": "Hoy ya se dibujaron los personajes gratis desde esta conexión. Crea tu cuenta gratis y dibuja el suyo desde ahí."
     },
     "faqTitle": "Preguntas frecuentes",
     "faq": {

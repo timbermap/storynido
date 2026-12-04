@@ -900,6 +900,12 @@ describe('vista previa', () => {
     const session = await db.doc(`previewQuota/free_${UID}`).get();
     expect(session.get('drawings')).toBe(1);
     expect(session.get('adjustments')).toBe(1);
+    // Otra sesión desde la misma conexión, con el tope por IP lleno: un aviso propio.
+    await db.doc(`previewQuota/free_${UID}`).delete();
+    await setAiConfig({ freeCharacterDailyBudgetUsd: 3, freeCharacterPerIpPerDay: 1 });
+    const sameIp = await call({});
+    expect(sameIp.statusCode).toBe(429);
+    expect(sameIp.json<{ error: { code: string } }>().error.code).toBe('free_ip_limit');
   });
 
   it('dibujo del personaje en su perfil: nuevo, usarlo, ajustar y descartar; cuenta para el tope', async () => {
