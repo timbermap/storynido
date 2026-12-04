@@ -2556,6 +2556,10 @@ export class PreviewService {
     const photoDocs = await this.childPhotoDocs(uid, childId);
     const photoDoc = photoDocs[0] ?? null;
     const avatar = child.avatar as Avatar | undefined;
+    // El personaje gratis es siempre con foto: sin ella no se comparte (Sebas, 4 dic).
+    if (free && !photoDoc) {
+      throw new AppError(409, 'bad_request', 'Sube una foto para dibujar su personaje.');
+    }
     if (!photoDoc && !avatar) {
       throw new AppError(
         409,
