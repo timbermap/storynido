@@ -58,6 +58,16 @@ Contrastes verificados (WCAG 2.2 AA): blanco sobre terracota 5,2:1 (hover 6,0:1)
 | Celebraciones (Eventos) | `#FF8F7A` | `#A33F33` |
 | Profesionales           | `#8C79C9` | `#5B4A99` |
 
+### Ritmo de fondos de la portada (4 dic 2026, marketing + diseño)
+
+Dos secciones seguidas nunca comparten fondo. La portada va así:
+
+1. Hero en papel (`--background`).
+2. Personaje gratis en menta (`--mint`), con borde fino. Es la única franja de color: marca el momento de conversión.
+3. «Nuestra propuesta» en blanco (`--card`), para que resalten las ilustraciones pastel de cada línea.
+4. Preguntas frecuentes en papel hondo (`--muted`), una zona tranquila de lectura.
+5. Cierre en noche (`--night`), con estrellas.
+
 ## Tipografía (`apps/web/src/lib/fonts.ts`, con `next/font`)
 
 - **Fraunces** (eje SOFT 50, peso 500): títulos, logo y frases destacadas. Itálica terracota para la palabra clave del hero.

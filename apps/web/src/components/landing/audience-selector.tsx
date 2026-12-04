@@ -34,7 +34,7 @@ export async function AudienceSelector() {
   ] as const;
 
   return (
-    <section aria-labelledby="audience" className="relative">
+    <section aria-labelledby="audience" className="relative bg-white">
       <div className="relative border-t border-border pt-14 pb-14 lg:pt-20 lg:pb-20">
         <div className="container-page">
           <div className="mx-auto max-w-2xl pb-8 text-center">
