@@ -62,7 +62,7 @@ export async function AudienceSelector() {
                   </span>
                   <span className="grid flex-1 gap-1">
                     <span className="font-display text-[1.6rem] leading-tight font-medium tracking-[-0.02em]">
-                      {t(`${key}.title`)}
+                      {t(`${key}.forTitle`)}
                     </span>
                     <span className="text-[0.95rem] leading-snug text-muted-foreground">
                       {t(`${key}.text`)}

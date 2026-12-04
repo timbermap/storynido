@@ -255,20 +255,23 @@
       "title": "Nuestra propuesta",
       "subtitle": "Una misma magia, tres formas de usarla.",
       "families": {
-        "title": "Para familias",
+        "title": "Familias",
         "text": "Un cuento donde su hijo es el protagonista, para regalar o leer juntos.",
-        "cta": "Crear su cuento"
+        "cta": "Crear su cuento",
+        "forTitle": "Para familias"
       },
       "events": {
-        "title": "Para celebraciones",
+        "title": "Celebraciones",
         "text": "La fiesta lista: invitación, decoración y un cuento para cada invitado, con tu hijo como protagonista.",
         "cta": "Ver kits para celebraciones",
-        "artInvite": "¡Tomás cumple 5!"
+        "artInvite": "¡Tomás cumple 5!",
+        "forTitle": "Para celebraciones"
       },
       "professionals": {
-        "title": "Para profesionales",
+        "title": "Profesionales",
         "text": "Cuentos para cada niño que acompañas, con colecciones educativas.",
-        "cta": "Conocer más"
+        "cta": "Conocer más",
+        "forTitle": "Para profesionales"
       }
     },
     "formats": {
