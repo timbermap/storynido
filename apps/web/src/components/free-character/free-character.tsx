@@ -695,10 +695,10 @@ function StepCard({
     <li
       aria-current={active ? 'step' : undefined}
       className={cn(
-        'flex min-w-0 flex-col gap-3 rounded-2xl bg-card p-5 transition-[opacity,filter] duration-300',
+        'flex min-w-0 flex-col gap-3 rounded-2xl bg-card p-5',
         active && 'border-2 border-action shadow-[0_8px_24px_rgb(38_50_74/0.10)]',
         done && 'border border-success/40',
-        waiting && 'pointer-events-none border border-dashed border-border opacity-50 grayscale',
+        waiting && 'pointer-events-none border border-dashed border-border',
       )}
     >
       <div className="flex items-center gap-2.5">
@@ -715,15 +715,22 @@ function StepCard({
         <h3 className="font-display text-xl font-semibold">{title}</h3>
       </div>
       {waiting && <p className="sr-only">{t('lockedLabel', { step: locked })}</p>}
-      <div className={cn('flex flex-1 flex-col gap-3', waiting && 'select-none')} inert={waiting}>
-        {children}
-        {waiting && (
-          <p className="mt-auto flex items-center gap-2 text-sm text-muted-foreground">
-            <Lock aria-hidden="true" className="size-4" />
-            {t(`unlock.${String(number) as '2' | '3' | '4'}`)}
-          </p>
+      {/* Solo el contenido se apaga (inerte): el título y el candado se leen con buen contraste. */}
+      <div
+        className={cn(
+          'flex flex-1 flex-col gap-3 transition-[opacity,filter] duration-300',
+          waiting && 'opacity-50 grayscale select-none',
         )}
+        inert={waiting}
+      >
+        {children}
       </div>
+      {waiting && (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Lock aria-hidden="true" className="size-4" />
+          {t(`unlock.${String(number) as '2' | '3' | '4'}`)}
+        </p>
+      )}
     </li>
   );
 }
