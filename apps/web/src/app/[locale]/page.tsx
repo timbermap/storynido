@@ -6,14 +6,12 @@ import type { Locale } from '@storynido/shared';
 import { ChristmasDeadline } from '@/components/stories/christmas-deadline';
 import { HeroCovers } from '@/components/home/hero-photo';
 import { HeroFacts } from '@/components/home/hero-facts';
-import { FormatGallery } from '@/components/home/format-gallery';
 import { FaqList, faqHighlights, parseFaqGroups } from '@/components/home/faq-list';
 import { FreeCharacter } from '@/components/free-character/free-character';
 import { AudienceSelector } from '@/components/landing/audience-selector';
-import { LandingFinalCta, LandingSteps, ctaClass } from '@/components/landing/sections';
-import { FAMILY_STEP_VISUALS } from '@/components/landing/step-visuals';
+import { LandingFinalCta, ctaClass } from '@/components/landing/sections';
 import { JsonLd } from '@/components/json-ld';
-import { FAQ_ID, HOW_IT_WORKS_ID } from '@/components/layout/site-header';
+import { FAQ_ID } from '@/components/layout/site-header';
 import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { CONTACT_ID } from '@/components/home/contact-form';
@@ -23,7 +21,7 @@ import { homeLineCopy } from '@/components/home/session/line-copy';
 import { getContent, getOffer, getStories } from '@/lib/server/api';
 import { SESSION_COOKIE } from '@/lib/session-hint';
 import { getDisplayCountry } from '@/lib/server/request-context';
-import { canOrderPrinted, offerHighlights, printFormatsOnSale } from '@/lib/offer';
+import { canOrderPrinted, offerHighlights } from '@/lib/offer';
 import { SITE_URL, absoluteUrl } from '@/lib/site';
 import { StartStoryLink } from '@/components/auth/start-story-link';
 
@@ -67,27 +65,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getOffer(display.country, locale),
   ]);
   const highlights = offerHighlights(offer, locale, display.country);
-  // Sin impreso en el país (hoy staging vende solo digital) no se promete tapa dura ni envío.
-  const printFormats = printFormatsOnSale(offer);
   const printAvailable = canOrderPrinted(offer);
   // Solo las destacadas: todas las preguntas y el contacto están en /faq.
   const faqItems = faq ? faqHighlights(parseFaqGroups(faq.body)) : [];
-
-  // Los tres pasos (la imagen de cada uno está en FAMILY_STEP_VISUALS).
-  const steps = [
-    {
-      title: t('how.step1Title'),
-      text: t('how.step1Text'),
-    },
-    {
-      title: t('how.step2Title'),
-      text: t('how.step2Text'),
-    },
-    {
-      title: t('how.step3Title'),
-      text: printAvailable ? t('how.step3Text') : t('how.step3TextDigital'),
-    },
-  ];
 
   return (
     <>
@@ -157,28 +137,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <AudienceSelector />
 
-      {/* Cómo funciona: cada paso con su imagen y, debajo, el botón para empezar. */}
-      <LandingSteps
-        id={HOW_IT_WORKS_ID}
-        tone="mint"
-        title={t('how.title')}
-        subtitle={t('how.subtitle')}
-        steps={steps}
-        visuals={FAMILY_STEP_VISUALS}
-        cta={
-          <StartStoryLink
-            target="audience"
-            memberLabel={t('hero.homeMember')}
-            continueLabel={t('hero.homeContinue')}
-            className={ctaClass}
-          >
-            {t('hero.homeCta')}
-          </StartStoryLink>
-        }
-      />
-
-      {/* Así lo recibes: lo digital que hoy se vende y los impresos que llegan pronto. */}
-      <FormatGallery printFormats={printFormats} digitalPrice={highlights?.digital ?? null} />
+      {/* «Así de fácil» y «Así lo recibes» salieron de la portada (Sebas, 4 dic): las cuatro
+          tarjetas del personaje gratis ya cuentan los pasos y el detalle está en /how-it-works. */}
 
       {/* Preguntas frecuentes */}
       {faqItems.length > 0 && (

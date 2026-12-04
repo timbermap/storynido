@@ -93,6 +93,13 @@ export function registerPreviewRoutes(app: FastifyInstance, previews: PreviewSer
     );
   });
 
+  // Volver a mostrar el personaje gratis si recarga o vuelve más tarde (no gasta IA).
+  addRoute(app, apiRoutes.getChildDrawing, {}, async (request) =>
+    previews.childDrawing(uid(request), (request.params as ParamsOf<'getChildDrawing'>).childId, {
+      free: request.user?.anonymous ?? false,
+    }),
+  );
+
   addRoute(app, apiRoutes.acceptChildDrawing, {}, async (request) =>
     previews.acceptChildDrawing(
       uid(request),

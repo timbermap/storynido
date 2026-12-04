@@ -889,6 +889,14 @@ describe('vista previa', () => {
     const more = await call({});
     expect(more.statusCode).toBe(429);
     expect(more.json<{ error: { code: string } }>().error.code).toBe('account_required');
+    // Si recarga la página, vuelve a ver su personaje sin gastar otro dibujo.
+    const back = await app.inject({
+      method: 'GET',
+      url: '/v1/me/children/book-1-child/drawing',
+      headers: auth(`${TOKEN}:anonymous`),
+    });
+    expect(back.statusCode).toBe(200);
+    expect(back.json<{ shareImageUrl: string | null }>().shareImageUrl).toEqual(expect.any(String));
     const session = await db.doc(`previewQuota/free_${UID}`).get();
     expect(session.get('drawings')).toBe(1);
     expect(session.get('adjustments')).toBe(1);

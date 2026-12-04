@@ -2850,7 +2850,10 @@
       "price": "Antes de pagar ves una vista previa gratis de su cuento.",
       "continue": "Seguir con el cuento de {name}",
       "enter": "Entrar gratis y empezar",
-      "back": "Volver a su personaje"
+      "back": "Volver a su personaje",
+      "seqPhoto": "Su foto",
+      "seqCharacter": "Su personaje",
+      "seqStory": "Su cuento"
     },
     "card": {
       "tagline": "ya es personaje de cuento",

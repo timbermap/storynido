@@ -5,6 +5,7 @@ import { signInAnonymously } from 'firebase/auth';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import {
   ArrowRight,
+  BookOpen,
   Check,
   Download,
   ImagePlus,
@@ -29,12 +30,56 @@ import { CHARACTER_CARD_SIZE, cardFileName, drawCharacterCard } from './characte
 
 export const FREE_CHARACTER_ID = 'personaje-gratis';
 
+/** Lo que este navegador recuerda del personaje gratis, para mostrarlo otra vez. */
+interface SavedCharacter {
+  childId: string;
+  name: string;
+  age: number;
+  photoId: string | null;
+}
+
+const SAVED_KEY = 'storynido.freeCharacter';
+
+function readCharacter(): SavedCharacter | null {
+  try {
+    const raw = window.localStorage.getItem(SAVED_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as Partial<SavedCharacter>;
+    return typeof value.childId === 'string' && typeof value.name === 'string'
+      ? {
+          childId: value.childId,
+          name: value.name,
+          age: typeof value.age === 'number' ? value.age : 4,
+          photoId: typeof value.photoId === 'string' ? value.photoId : null,
+        }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberCharacter(value: SavedCharacter) {
+  try {
+    window.localStorage.setItem(SAVED_KEY, JSON.stringify(value));
+  } catch {
+    // Sin almacenamiento (incógnito estricto): no pasa nada, solo no se recuerda.
+  }
+}
+
+function forgetCharacter() {
+  try {
+    window.localStorage.removeItem(SAVED_KEY);
+  } catch {
+    // idem
+  }
+}
+
 /** En escritorio, la tarjeta del paso activo es la más ancha (Sebas, 4 dic). */
 const STEP_COLUMNS: Record<Step, string> = {
   1: 'lg:grid-cols-[1.25fr_1fr_1fr_1fr]',
   2: 'lg:grid-cols-[1fr_1.25fr_1fr_1fr]',
-  3: 'lg:grid-cols-[0.8fr_0.8fr_2.2fr_1fr]',
-  4: 'lg:grid-cols-[0.8fr_0.8fr_1.2fr_1.6fr]',
+  3: 'lg:grid-cols-[1fr_1fr_1.6fr_1fr]',
+  4: 'lg:grid-cols-[1fr_1fr_1fr_1.4fr]',
 };
 
 type Step = 1 | 2 | 3 | 4;
@@ -91,6 +136,21 @@ export function FreeCharacter({
   const input = useRef<HTMLInputElement>(null);
   const firstName = name.trim().split(/\s+/)[0] ?? '';
 
+  // Al volver a la página, su personaje sigue ahí (solo la sesión que lo dibujó puede verlo).
+  useEffect(() => {
+    const saved = readCharacter();
+    if (!saved) return;
+    const mounted = { current: true };
+    void (async () => {
+      const auth = getFirebaseAuth();
+      await auth.authStateReady();
+      if (mounted.current && auth.currentUser) await restore(saved);
+    })();
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   const photoUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(
     () => () => {
@@ -137,6 +197,29 @@ export function FreeCharacter({
       setError(t('errors.busy'));
     } else {
       setError(t('errors.generic'));
+    }
+  }
+
+  /** Vuelve a mostrar el personaje que este navegador ya dibujó (recargó o volvió más tarde). */
+  async function restore(saved: SavedCharacter): Promise<boolean> {
+    try {
+      const drawing = await api('getChildDrawing', { params: { childId: saved.childId } });
+      const url = drawing.shareImageUrl ?? drawing.candidateUrl ?? drawing.imageUrl;
+      if (!url) return false;
+      setName(saved.name);
+      setAge(saved.age);
+      setChildId(saved.childId);
+      setPhotoId(saved.photoId);
+      setImageUrl(url);
+      setShareUrl(url);
+      setConsent(true);
+      setError(null);
+      setNeedsAccount(false);
+      setStep(3);
+      return true;
+    } catch {
+      forgetCharacter();
+      return false;
     }
   }
 
@@ -190,8 +273,19 @@ export function FreeCharacter({
       const drawing = await api('generateChildDrawing', { params: { childId: id }, body: {} });
       setImageUrl(drawing.shareImageUrl ?? drawing.candidateUrl);
       setShareUrl(drawing.shareImageUrl ?? drawing.candidateUrl);
+      rememberCharacter({ childId: id, name: firstName, age, photoId: photo.id });
       setStep(3);
     } catch (cause) {
+      // Ya dibujó uno con este navegador: se lo mostramos en vez del aviso.
+      const saved = readCharacter();
+      if (
+        cause instanceof ApiError &&
+        cause.code === 'account_required' &&
+        saved &&
+        (await restore(saved))
+      ) {
+        return;
+      }
       explain(cause);
       setStep(1);
     }
@@ -357,10 +451,14 @@ export function FreeCharacter({
             title={t('photo.title')}
             locked={t('photo.title')}
             summary={
-              <div className="flex items-center gap-3">
+              <div className="grid content-start gap-3">
                 {photoUrl && (
                   // eslint-disable-next-line @next/next/no-img-element -- vista local (blob:)
-                  <img src={photoUrl} alt="" className="size-12 rounded-lg object-cover" />
+                  <img
+                    src={photoUrl}
+                    alt=""
+                    className="aspect-square w-full rounded-xl object-cover"
+                  />
                 )}
                 <div className="grid text-sm">
                   <span className="font-semibold">
@@ -494,7 +592,14 @@ export function FreeCharacter({
             step={step}
             title={t('drawing.title')}
             locked={t('drawing.locked')}
-            summary={<p className="text-sm text-success">{t('drawing.summary')}</p>}
+            summary={
+              <div className="grid content-start gap-3">
+                <div className="grid aspect-square w-full place-items-center rounded-xl bg-mint">
+                  <Check aria-hidden="true" className="size-12 text-success" />
+                </div>
+                <p className="text-sm font-semibold text-success">{t('drawing.summary')}</p>
+              </div>
+            }
           >
             <div className="grid h-36 place-items-center rounded-xl bg-muted">
               {step === 2 ? (
@@ -542,13 +647,13 @@ export function FreeCharacter({
             title={t('result.title')}
             locked={t('result.locked')}
             summary={
-              <div className="flex items-center gap-3">
+              <div className="grid content-start gap-3">
                 {imageUrl && (
                   // eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API
                   <img
                     src={imageUrl}
                     alt=""
-                    className="h-16 w-13 rounded-lg object-cover object-top"
+                    className="aspect-[4/5] w-full rounded-xl object-cover object-top"
                   />
                 )}
                 <span className="text-sm font-semibold">{firstName}</span>
@@ -699,14 +804,62 @@ export function FreeCharacter({
 
           {/* 4 · Su cuento: el cuento completo pide cuenta. */}
           <StepCard number={4} step={step} title={t('story.title')} locked={t('story.locked')}>
-            <figure className="overflow-hidden rounded-xl">
-              {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
-              <img
-                src="/brand/hero-libro.webp"
-                alt=""
-                className={cn('aspect-[16/10] w-full object-cover', step < 4 && 'blur-[3px]')}
-              />
-            </figure>
+            {step === 4 && imageUrl ? (
+              // Su recorrido de un vistazo: su foto → su personaje → su cuento (Sebas, 4 dic).
+              <ol
+                className={cn(
+                  'grid items-end gap-1.5 text-center text-xs font-semibold',
+                  photoUrl
+                    ? 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)]'
+                    : 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]',
+                )}
+              >
+                {photoUrl && (
+                  <>
+                    <li className="grid gap-1">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- vista local (blob:) */}
+                      <img
+                        src={photoUrl}
+                        alt=""
+                        className="aspect-[4/5] w-full rounded-lg border bg-card object-cover"
+                      />
+                      {t('story.seqPhoto')}
+                    </li>
+                    <li aria-hidden="true" className="self-center pb-5">
+                      <ArrowRight className="size-4 text-primary" />
+                    </li>
+                  </>
+                )}
+                <li className="grid gap-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API */}
+                  <img
+                    src={imageUrl}
+                    alt=""
+                    className="aspect-[4/5] w-full rounded-lg border bg-card object-cover object-top"
+                  />
+                  {t('story.seqCharacter')}
+                </li>
+                <li aria-hidden="true" className="self-center pb-5">
+                  <ArrowRight className="size-4 text-primary" />
+                </li>
+                {/* Su cuento todavía no existe: un lugar vacío que se llena al entrar. */}
+                <li className="grid gap-1">
+                  <span className="grid aspect-[4/5] w-full place-items-center rounded-lg border-[1.5px] border-dashed border-primary/50 bg-card text-primary">
+                    <BookOpen aria-hidden="true" className="size-8" />
+                  </span>
+                  {t('story.seqStory')}
+                </li>
+              </ol>
+            ) : (
+              <figure className="overflow-hidden rounded-xl">
+                {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
+                <img
+                  src="/brand/hero-libro.webp"
+                  alt=""
+                  className={cn('aspect-[16/10] w-full object-cover', step < 4 && 'blur-[3px]')}
+                />
+              </figure>
+            )}
             <p className="text-sm leading-relaxed">
               <strong>{t('story.login')}</strong>{' '}
               {t('story.saved', { name: firstName || t('story.yourChild') })}
@@ -785,11 +938,11 @@ function StepCard({
       className={cn(
         'flex min-w-0 flex-col gap-3 rounded-2xl bg-card p-5',
         active && 'border-2 border-action shadow-[0_8px_24px_rgb(38_50_74/0.10)]',
-        done && 'border border-success/40 lg:self-start',
+        done && 'border border-success/40',
         waiting && 'pointer-events-none border border-dashed border-border',
       )}
     >
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-start gap-2.5">
         <span
           className={cn(
             'grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold',
