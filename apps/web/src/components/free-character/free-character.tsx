@@ -18,8 +18,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { useAuth } from '@/components/auth/auth-provider';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Link, getPathname } from '@/i18n/navigation';
+import { Button } from '@/components/ui/button';
+import { Link, getPathname, useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { uploadChildPhoto } from '@/lib/child-photos';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase/client';
@@ -78,8 +78,9 @@ function forgetCharacter() {
 const STEP_COLUMNS: Record<Step, string> = {
   1: 'lg:grid-cols-[1.25fr_1fr_1fr_1fr]',
   2: 'lg:grid-cols-[1fr_1.25fr_1fr_1fr]',
-  3: 'lg:grid-cols-[1fr_1fr_1.6fr_1fr]',
-  4: 'lg:grid-cols-[1fr_1fr_1fr_1.4fr]',
+  // Desde el 3 se muestra la revelación en un solo panel (mesa, 4 dic).
+  3: '',
+  4: '',
 };
 
 type Step = 1 | 2 | 3 | 4;
@@ -113,6 +114,7 @@ export function FreeCharacter({
   const tReasons = useTranslations('Wizard.photos.reasons');
   const locale = useLocale() as Locale;
   const { signedIn } = useAuth();
+  const router = useRouter();
 
   const [step, setStep] = useState<Step>(1);
   const [name, setName] = useState('');
@@ -329,8 +331,10 @@ export function FreeCharacter({
 
   /** «Crear su cuento»: el dibujo pasa a ser el de su personaje y se sigue con el cuento. */
   async function toStory() {
+    setBusy(true);
     if (childId) await api('acceptChildDrawing', { params: { childId } }).catch(() => undefined);
-    setStep(4);
+    if (signedIn && storyHref) window.location.assign(storyHref);
+    else router.push(loginHref);
   }
 
   async function renderCard(): Promise<File> {
@@ -445,252 +449,98 @@ export function FreeCharacter({
           </header>
         )}
 
-        {/* La tarjeta activa se lleva el ancho; las hechas quedan como un resumen chico. */}
-        <ol className={cn('grid items-stretch gap-4 lg:gap-5', STEP_COLUMNS[step])}>
-          {/* 1 · Su foto, con el permiso ahí mismo. */}
-          <StepCard
-            number={1}
-            step={step}
-            title={t('photo.title')}
-            locked={t('photo.title')}
-            summary={
-              <div className="grid content-start gap-3">
-                {photoUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element -- vista local (blob:)
-                  <img
-                    src={photoUrl}
-                    alt=""
-                    className="aspect-square w-full rounded-xl object-cover"
-                  />
-                )}
-                <div className="grid text-sm">
-                  <span className="font-semibold">
-                    {t('photo.summary', { name: firstName, age })}
-                  </span>
-                  <span className="text-success">{t('photo.consentGiven')}</span>
-                </div>
-              </div>
-            }
-          >
-            <div className="grid grid-cols-[1fr_5.5rem] gap-2">
-              <label className="grid gap-1 text-sm font-semibold">
-                {t('photo.name')}
-                <input
-                  className={field}
-                  value={name}
-                  maxLength={CHILD_LIMITS.nameMaxLength}
-                  autoComplete="off"
-                  onChange={(event) => {
-                    setName(event.target.value);
-                  }}
-                  disabled={step !== 1}
-                />
-              </label>
-              <label className="grid gap-1 text-sm font-semibold">
-                {t('photo.age')}
-                <select
-                  className={field}
-                  value={age}
-                  onChange={(event) => {
-                    setAge(Number(event.target.value));
-                  }}
-                  disabled={step !== 1}
-                >
-                  {AGES.map((value) => (
-                    <option key={value} value={value}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <input
-              ref={input}
-              type="file"
-              accept={PHOTO_RULES.allowedTypes.join(',')}
-              className="sr-only"
-              aria-label={t('photo.choose')}
-              onChange={(event) => {
-                pick(event.target.files);
-                event.target.value = '';
-              }}
-            />
-            {photoUrl ? (
-              <div className="flex items-center gap-3 rounded-xl border bg-card p-2">
-                {/* eslint-disable-next-line @next/next/no-img-element -- vista local (blob:) */}
-                <img src={photoUrl} alt="" className="size-14 rounded-lg object-cover" />
-                <div className="grid gap-0.5 text-sm">
-                  <span className="font-medium text-success">{t('photo.onlyAi')}</span>
-                  {step === 1 && (
-                    <button
-                      type="button"
-                      className="justify-self-start font-semibold text-primary underline-offset-4 hover:underline"
-                      onClick={() => input.current?.click()}
-                    >
-                      {t('photo.change')}
-                    </button>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => input.current?.click()}
-                disabled={step !== 1}
-                className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed border-[#b7bcc8] bg-card p-3 text-sm font-semibold text-navy hover:border-primary"
-              >
-                <ImagePlus aria-hidden="true" className="size-6 text-primary" />
-                {t('photo.choose')}
-                <span className="font-normal text-muted-foreground">{t('photo.hint')}</span>
-              </button>
-            )}
-            {file && (
-              <label className="flex items-start gap-2 rounded-xl bg-muted p-3 text-sm leading-snug">
-                <input
-                  type="checkbox"
-                  className="mt-0.5 size-5 shrink-0 accent-[var(--navy)]"
-                  checked={consent}
-                  onChange={(event) => {
-                    setConsent(event.target.checked);
-                  }}
-                  disabled={step !== 1}
-                />
-                <span>
-                  {t('photo.consent')}{' '}
-                  <Link
-                    href={{
-                      pathname: '/legal/[document]',
-                      params: { document: LEGAL_SLUGS[locale].privacy },
-                    }}
-                    className="font-semibold text-primary"
-                  >
-                    {t('photo.consentMore')}
-                  </Link>
-                </span>
-              </label>
-            )}
-            {step === 1 && error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
-            <Actions show={step === 1}>
-              <Button
-                type="button"
-                size="lg"
-                className="w-full"
-                disabled={!file || !consent || !firstName}
-                onClick={() => void draw()}
-                data-track="free_character_draw"
-              >
-                <Sparkles aria-hidden="true" />
-                {firstName ? t('photo.draw', { name: firstName }) : t('photo.drawNoName')}
-              </Button>
-            </Actions>
-          </StepCard>
-
-          {/* 2 · Creando su personaje. */}
-          <StepCard
-            number={2}
-            step={step}
-            title={t('drawing.title')}
-            locked={t('drawing.locked')}
-            summary={
-              <div className="grid content-start gap-3">
-                <div className="grid aspect-square w-full place-items-center rounded-xl bg-mint">
-                  <Check aria-hidden="true" className="size-12 text-success" />
-                </div>
-                <p className="text-sm font-semibold text-success">{t('drawing.summary')}</p>
-              </div>
-            }
-          >
-            <div className="grid h-36 place-items-center rounded-xl bg-muted">
-              {step === 2 ? (
-                <Loader2 aria-hidden="true" className="size-10 animate-spin text-primary" />
-              ) : (
-                <Sparkles aria-hidden="true" className="size-10 text-primary" />
-              )}
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-border" aria-hidden="true">
-              <div
-                className="h-full rounded-full bg-action transition-[width] duration-700"
-                style={{ width: `${String(step < 2 ? 0 : step > 2 ? 100 : 20 + phase * 30)}%` }}
-              />
-            </div>
-            <ul className="grid gap-1.5 text-sm" aria-live="polite">
-              {DRAWING_PHASES.map((key, index) => {
-                const done = step > 2 || (step === 2 && phase > index);
-                return (
-                  <li
-                    key={key}
-                    className={cn(
-                      'flex items-center gap-2',
-                      done ? 'text-success' : 'text-muted-foreground',
-                    )}
-                  >
-                    {done ? (
-                      <Check aria-hidden="true" className="size-4" />
-                    ) : (
-                      <span aria-hidden="true" className="size-4 rounded-full border" />
-                    )}
-                    {t(`drawing.${key}`)}
-                  </li>
-                );
-              })}
-            </ul>
-            <Actions show={step === 2}>
-              <p className="text-sm text-muted-foreground">{t('drawing.wait')}</p>
-            </Actions>
-          </StepCard>
-
-          {/* 3 · Su personaje: con la franja de StoryNido, para descargar o compartir. */}
-          <StepCard
-            number={3}
-            step={step}
-            title={t('result.title')}
-            locked={t('result.locked')}
-            summary={
-              <div className="grid content-start gap-3">
-                {imageUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API
-                  <img
-                    src={imageUrl}
-                    alt=""
-                    className="aspect-[4/5] w-full rounded-xl object-cover object-top"
-                  />
-                )}
-                <span className="text-sm font-semibold">{firstName}</span>
-              </div>
-            }
-          >
-            <div
-              className={cn(
-                'grid gap-4',
-                step === 3 && 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]',
-              )}
+        {step >= 3 && imageUrl ? (
+          // La revelación (mesa, 4 dic): un solo panel grande. Su personaje a la izquierda, con su
+          // foto chiquita de «antes»; a la derecha, compartir y lo que sigue. Las tarjetas ya hechas
+          // pasan a una línea de progreso arriba, para no dejar columnas vacías.
+          <div className="grid gap-4">
+            <ol
+              aria-label={t('progress')}
+              className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-semibold"
             >
-              <figure className="self-start overflow-hidden rounded-xl border bg-card">
-                {imageUrl && step >= 3 ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API
+              {(
+                [
+                  ['done', t('photo.title')],
+                  ['done', t('drawing.summary')],
+                  ['active', t('result.title')],
+                  ['next', t('story.seqStory')],
+                ] as const
+              ).map(([state, label], index) => (
+                <li key={label} className="flex items-center gap-3">
+                  {index > 0 && (
+                    <span aria-hidden="true" className="hidden h-px w-10 bg-border sm:block" />
+                  )}
+                  <span
+                    aria-current={state === 'active' ? 'step' : undefined}
+                    className={cn(
+                      'inline-flex items-center gap-1.5',
+                      state === 'done' && 'text-success',
+                      state === 'active' && 'text-navy',
+                      state === 'next' && 'text-muted-foreground',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'grid size-6 place-items-center rounded-full text-xs',
+                        state === 'done' && 'bg-success text-white',
+                        state === 'active' && 'bg-action text-action-foreground',
+                        state === 'next' && 'border border-border bg-card',
+                      )}
+                    >
+                      {state === 'done' ? (
+                        <Check aria-hidden="true" className="size-3.5" />
+                      ) : (
+                        index + 1
+                      )}
+                    </span>
+                    {label}
+                  </span>
+                </li>
+              ))}
+            </ol>
+
+            <div className="grid overflow-hidden rounded-3xl border border-border bg-card shadow-card lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+              {/* Su personaje, grande: es el momento mágico. */}
+              <div className="relative grid place-items-center bg-background px-6 pt-6 pb-10 sm:px-10 lg:py-10">
+                <figure className="w-full max-w-[15rem] overflow-hidden rounded-2xl border bg-card shadow-book sm:max-w-[19rem]">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API */}
                   <img
                     src={imageUrl}
                     alt={t('result.alt', { name: firstName })}
                     className="aspect-[4/5] w-full object-cover object-top"
                   />
-                ) : (
-                  <div className="aspect-[4/5] w-full bg-muted blur-sm" aria-hidden="true" />
+                  <figcaption className="flex items-center justify-between gap-2 bg-navy px-4 py-3 text-background">
+                    <span className="font-display text-2xl font-semibold">
+                      {showName ? firstName : ''}
+                    </span>
+                    <span className="text-xs">{t('result.band')}</span>
+                  </figcaption>
+                </figure>
+                {photoUrl && !photoDeleted && (
+                  <figure className="absolute top-3 left-3 grid justify-items-center gap-1 sm:top-5 sm:left-5">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- vista local (blob:) */}
+                    <img
+                      src={photoUrl}
+                      alt=""
+                      className="size-16 rounded-full border-4 border-card object-cover shadow-card sm:size-20"
+                    />
+                    <figcaption className="rounded-full bg-card px-2 text-xs font-semibold">
+                      {t('story.seqPhoto')}
+                    </figcaption>
+                  </figure>
                 )}
-                <figcaption className="flex items-center justify-between gap-2 bg-navy px-3 py-2 text-background">
-                  <span className="font-display text-lg font-semibold">
-                    {step >= 3 && showName ? firstName : t('result.mystery')}
-                  </span>
-                  <span className="text-xs">{t('result.band')}</span>
-                </figcaption>
-              </figure>
-              {step === 3 && (
-                <div className="grid content-start gap-3">
-                  <p className="font-semibold">{t('result.yours')}</p>
-                  <div className="grid gap-2">
+              </div>
+
+              <div className="grid content-start gap-6 p-6 sm:p-8 lg:p-10">
+                <header className="grid gap-2">
+                  <h3 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-tight font-semibold">
+                    {t('result.heading', { name: firstName })}
+                  </h3>
+                  <p className="text-muted-foreground">{t('result.yours')}</p>
+                </header>
+
+                <div className="grid gap-3">
+                  <div className="grid gap-2 sm:grid-cols-2">
                     <Button
                       type="button"
                       size="lg"
@@ -720,36 +570,36 @@ export function FreeCharacter({
                       {t('result.desktopHint')}
                     </p>
                   )}
-                  <label className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-[var(--navy)]"
-                      checked={showName}
-                      onChange={(event) => {
-                        setShowName(event.target.checked);
-                      }}
-                    />
-                    {t('result.showName')}
-                  </label>
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-success">
-                    <span className="inline-flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                    <label className="inline-flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-[var(--navy)]"
+                        checked={showName}
+                        onChange={(event) => {
+                          setShowName(event.target.checked);
+                        }}
+                      />
+                      {t('result.showName')}
+                    </label>
+                    <span className="inline-flex flex-wrap items-center gap-x-2 text-success">
                       <Check aria-hidden="true" className="size-4" />
                       {photoDeleted ? t('result.photoDeleted') : t('result.photoExpires')}
+                      {!photoDeleted && photoId && (
+                        <button
+                          type="button"
+                          className="font-semibold text-primary underline-offset-4 hover:underline"
+                          onClick={() => void deletePhoto()}
+                          disabled={busy}
+                        >
+                          {t('result.deleteNow')}
+                        </button>
+                      )}
                     </span>
-                    {!photoDeleted && photoId && (
-                      <button
-                        type="button"
-                        className="font-semibold text-primary underline-offset-4 hover:underline"
-                        onClick={() => void deletePhoto()}
-                        disabled={busy}
-                      >
-                        {t('result.deleteNow')}
-                      </button>
-                    )}
-                  </p>
+                  </div>
                   {!adjusted &&
                     (adjusting ? (
-                      <div className="grid gap-2">
+                      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
                         <label className="grid gap-1 text-sm font-semibold">
                           {t('result.adjustLabel')}
                           <input
@@ -765,6 +615,7 @@ export function FreeCharacter({
                         <Button
                           type="button"
                           variant="outline"
+                          className="h-11"
                           onClick={() => void adjust()}
                           disabled={busy || !note.trim()}
                         >
@@ -789,113 +640,263 @@ export function FreeCharacter({
                     </p>
                   )}
                 </div>
-              )}
-            </div>
-            <Actions show={step === 3}>
-              <Button
-                type="button"
-                size="lg"
-                className="w-full"
-                onClick={() => void toStory()}
-                data-track="free_character_story"
-              >
-                {t('result.story', { name: firstName })}
-                <ArrowRight aria-hidden="true" />
-              </Button>
-            </Actions>
-          </StepCard>
 
-          {/* 4 · Su cuento: el cuento completo pide cuenta. */}
-          <StepCard number={4} step={step} title={t('story.title')} locked={t('story.locked')}>
-            {step === 4 && imageUrl ? (
-              // Su recorrido de un vistazo: su foto → su personaje → su cuento (Sebas, 4 dic).
-              <ol
-                className={cn(
-                  'grid items-end gap-1.5 text-center text-xs font-semibold',
-                  photoUrl
-                    ? 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)]'
-                    : 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]',
-                )}
-              >
-                {photoUrl && (
-                  <>
-                    <li className="grid gap-1">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- vista local (blob:) */}
-                      <img
-                        src={photoUrl}
-                        alt=""
-                        className="aspect-[4/5] w-full rounded-lg border bg-card object-cover"
-                      />
-                      {t('story.seqPhoto')}
-                    </li>
-                    <li aria-hidden="true" className="self-center pb-5">
-                      <ArrowRight className="size-4 text-primary" />
-                    </li>
-                  </>
-                )}
-                <li className="grid gap-1">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API */}
-                  <img
-                    src={imageUrl}
-                    alt=""
-                    className="aspect-[4/5] w-full rounded-lg border bg-card object-cover object-top"
-                  />
-                  {t('story.seqCharacter')}
-                </li>
-                <li aria-hidden="true" className="self-center pb-5">
-                  <ArrowRight className="size-4 text-primary" />
-                </li>
-                {/* Su cuento todavía no existe: un lugar vacío que se llena al entrar. */}
-                <li className="grid gap-1">
-                  <span className="grid aspect-[4/5] w-full place-items-center rounded-lg border-[1.5px] border-dashed border-primary/50 bg-card text-primary">
-                    <BookOpen aria-hidden="true" className="size-8" />
+                {/* Lo que sigue: su cuento, con su personaje ya adentro. */}
+                <div className="grid gap-4 rounded-2xl bg-mint p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
+                  <span className="hidden size-14 place-items-center rounded-2xl border-[1.5px] border-dashed border-primary/50 bg-card text-primary sm:grid">
+                    <BookOpen aria-hidden="true" className="size-7" />
                   </span>
-                  {t('story.seqStory')}
-                </li>
-              </ol>
-            ) : (
+                  <div className="grid gap-1">
+                    <p className="font-display text-xl font-semibold">{t('story.next')}</p>
+                    <p className="text-sm leading-relaxed">
+                      {t('story.login')}{' '}
+                      {t('story.saved', { name: firstName || t('story.yourChild') })}{' '}
+                      <span className="text-muted-foreground">{t('story.price')}</span>
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="h-auto min-h-11 w-full py-2.5 whitespace-normal sm:col-span-2"
+                    onClick={() => void toStory()}
+                    disabled={busy}
+                    data-track={signedIn ? 'free_character_story' : 'free_character_login'}
+                  >
+                    {signedIn ? t('story.continue', { name: firstName }) : t('story.enter')}
+                    <ArrowRight aria-hidden="true" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          // Pasos 1 y 2: la tarjeta activa se lleva el ancho.
+          <ol className={cn('grid items-stretch gap-4 lg:gap-5', STEP_COLUMNS[step])}>
+            {/* 1 · Su foto, con el permiso ahí mismo. */}
+            <StepCard
+              number={1}
+              step={step}
+              title={t('photo.title')}
+              locked={t('photo.title')}
+              summary={
+                <div className="grid content-start gap-3">
+                  {photoUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element -- vista local (blob:)
+                    <img
+                      src={photoUrl}
+                      alt=""
+                      className="aspect-square w-full rounded-xl object-cover"
+                    />
+                  )}
+                  <div className="grid text-sm">
+                    <span className="font-semibold">
+                      {t('photo.summary', { name: firstName, age })}
+                    </span>
+                    <span className="text-success">{t('photo.consentGiven')}</span>
+                  </div>
+                </div>
+              }
+            >
+              <div className="grid grid-cols-[1fr_5.5rem] gap-2">
+                <label className="grid gap-1 text-sm font-semibold">
+                  {t('photo.name')}
+                  <input
+                    className={field}
+                    value={name}
+                    maxLength={CHILD_LIMITS.nameMaxLength}
+                    autoComplete="off"
+                    onChange={(event) => {
+                      setName(event.target.value);
+                    }}
+                    disabled={step !== 1}
+                  />
+                </label>
+                <label className="grid gap-1 text-sm font-semibold">
+                  {t('photo.age')}
+                  <select
+                    className={field}
+                    value={age}
+                    onChange={(event) => {
+                      setAge(Number(event.target.value));
+                    }}
+                    disabled={step !== 1}
+                  >
+                    {AGES.map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <input
+                ref={input}
+                type="file"
+                accept={PHOTO_RULES.allowedTypes.join(',')}
+                className="sr-only"
+                aria-label={t('photo.choose')}
+                onChange={(event) => {
+                  pick(event.target.files);
+                  event.target.value = '';
+                }}
+              />
+              {photoUrl ? (
+                <div className="flex items-center gap-3 rounded-xl border bg-card p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- vista local (blob:) */}
+                  <img src={photoUrl} alt="" className="size-14 rounded-lg object-cover" />
+                  <div className="grid gap-0.5 text-sm">
+                    <span className="font-medium text-success">{t('photo.onlyAi')}</span>
+                    {step === 1 && (
+                      <button
+                        type="button"
+                        className="justify-self-start font-semibold text-primary underline-offset-4 hover:underline"
+                        onClick={() => input.current?.click()}
+                      >
+                        {t('photo.change')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => input.current?.click()}
+                  disabled={step !== 1}
+                  className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed border-[#b7bcc8] bg-card p-3 text-sm font-semibold text-navy hover:border-primary"
+                >
+                  <ImagePlus aria-hidden="true" className="size-6 text-primary" />
+                  {t('photo.choose')}
+                  <span className="font-normal text-muted-foreground">{t('photo.hint')}</span>
+                </button>
+              )}
+              {file && (
+                <label className="flex items-start gap-2 rounded-xl bg-muted p-3 text-sm leading-snug">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 size-5 shrink-0 accent-[var(--navy)]"
+                    checked={consent}
+                    onChange={(event) => {
+                      setConsent(event.target.checked);
+                    }}
+                    disabled={step !== 1}
+                  />
+                  <span>
+                    {t('photo.consent')}{' '}
+                    <Link
+                      href={{
+                        pathname: '/legal/[document]',
+                        params: { document: LEGAL_SLUGS[locale].privacy },
+                      }}
+                      className="font-semibold text-primary"
+                    >
+                      {t('photo.consentMore')}
+                    </Link>
+                  </span>
+                </label>
+              )}
+              {step === 1 && error && (
+                <p role="alert" className="text-sm text-destructive">
+                  {error}
+                </p>
+              )}
+              <Actions show={step === 1}>
+                <Button
+                  type="button"
+                  size="lg"
+                  className="w-full"
+                  disabled={!file || !consent || !firstName}
+                  onClick={() => void draw()}
+                  data-track="free_character_draw"
+                >
+                  <Sparkles aria-hidden="true" />
+                  {firstName ? t('photo.draw', { name: firstName }) : t('photo.drawNoName')}
+                </Button>
+              </Actions>
+            </StepCard>
+
+            {/* 2 · Creando su personaje. */}
+            <StepCard
+              number={2}
+              step={step}
+              title={t('drawing.title')}
+              locked={t('drawing.locked')}
+              summary={
+                <div className="grid content-start gap-3">
+                  <div className="grid aspect-square w-full place-items-center rounded-xl bg-mint">
+                    <Check aria-hidden="true" className="size-12 text-success" />
+                  </div>
+                  <p className="text-sm font-semibold text-success">{t('drawing.summary')}</p>
+                </div>
+              }
+            >
+              <div className="grid h-36 place-items-center rounded-xl bg-muted">
+                {step === 2 ? (
+                  <Loader2 aria-hidden="true" className="size-10 animate-spin text-primary" />
+                ) : (
+                  <Sparkles aria-hidden="true" className="size-10 text-primary" />
+                )}
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-border" aria-hidden="true">
+                <div
+                  className="h-full rounded-full bg-action transition-[width] duration-700"
+                  style={{ width: `${String(step < 2 ? 0 : step > 2 ? 100 : 20 + phase * 30)}%` }}
+                />
+              </div>
+              <ul className="grid gap-1.5 text-sm" aria-live="polite">
+                {DRAWING_PHASES.map((key, index) => {
+                  const done = step > 2 || (step === 2 && phase > index);
+                  return (
+                    <li
+                      key={key}
+                      className={cn(
+                        'flex items-center gap-2',
+                        done ? 'text-success' : 'text-muted-foreground',
+                      )}
+                    >
+                      {done ? (
+                        <Check aria-hidden="true" className="size-4" />
+                      ) : (
+                        <span aria-hidden="true" className="size-4 rounded-full border" />
+                      )}
+                      {t(`drawing.${key}`)}
+                    </li>
+                  );
+                })}
+              </ul>
+              <Actions show={step === 2}>
+                <p className="text-sm text-muted-foreground">{t('drawing.wait')}</p>
+              </Actions>
+            </StepCard>
+
+            {/* 3 · Su personaje: mientras tanto, una silueta con la franja de StoryNido. */}
+            <StepCard number={3} step={step} title={t('result.title')} locked={t('result.locked')}>
+              <figure className="overflow-hidden rounded-xl border bg-card">
+                <div className="aspect-[4/5] w-full bg-muted blur-sm" aria-hidden="true" />
+                <figcaption className="flex items-center justify-between gap-2 bg-navy px-3 py-2 text-background">
+                  <span className="font-display text-lg font-semibold">{t('result.mystery')}</span>
+                  <span className="text-xs">{t('result.band')}</span>
+                </figcaption>
+              </figure>
+            </StepCard>
+
+            {/* 4 · Su cuento: el cuento completo pide cuenta. */}
+            <StepCard number={4} step={step} title={t('story.title')} locked={t('story.locked')}>
               <figure className="overflow-hidden rounded-xl">
                 {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
                 <img
                   src="/brand/hero-libro.webp"
                   alt=""
-                  className={cn('aspect-[16/10] w-full object-cover', step < 4 && 'blur-[3px]')}
+                  className="aspect-[16/10] w-full object-cover blur-[3px]"
                 />
               </figure>
-            )}
-            <p className="text-sm leading-relaxed">
-              <strong>{t('story.login')}</strong>{' '}
-              {t('story.saved', { name: firstName || t('story.yourChild') })}
-            </p>
-            <p className="text-sm text-muted-foreground">{t('story.price')}</p>
-            <Actions show={step === 4}>
-              {signedIn && storyHref ? (
-                <a href={storyHref} className={buttonVariants({ size: 'lg', className: 'w-full' })}>
-                  {t('story.continue', { name: firstName })}
-                  <ArrowRight aria-hidden="true" />
-                </a>
-              ) : (
-                <Link
-                  href={loginHref}
-                  className={buttonVariants({ size: 'lg', className: 'w-full' })}
-                  data-track="free_character_login"
-                >
-                  {t('story.enter')}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              )}
-              <button
-                type="button"
-                className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
-                onClick={() => {
-                  setStep(3);
-                }}
-              >
-                {t('story.back')}
-              </button>
-            </Actions>
-          </StepCard>
-        </ol>
+              <p className="text-sm leading-relaxed">
+                <strong>{t('story.login')}</strong>{' '}
+                {t('story.saved', { name: firstName || t('story.yourChild') })}
+              </p>
+              <p className="text-sm text-muted-foreground">{t('story.price')}</p>
+            </StepCard>
+          </ol>
+        )}
 
         {needsAccount && step === 1 && (
           <p className="text-sm">

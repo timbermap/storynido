@@ -670,7 +670,8 @@
     "result": {
       "yours": "Es tuyo: descargalo o compartilo gratis",
       "adjust": "¿No se parece? Decinos qué cambiar",
-      "desktopHint": "Abrimos WhatsApp Web y bajamos la imagen. Adjuntala en el chat con el clip 📎."
+      "desktopHint": "Abrimos WhatsApp Web y bajamos la imagen. Adjuntala en el chat con el clip 📎.",
+      "heading": "¡Acá está {name}!"
     },
     "story": {
       "login": "Creá tu cuenta gratis para empezar su cuento.",

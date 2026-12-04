@@ -2842,7 +2842,8 @@
       "adjustPlaceholder": "Por ejemplo: el pelo más corto",
       "adjustSend": "Ajustar el dibujo",
       "story": "Crear su cuento con {name}",
-      "desktopHint": "Abrimos WhatsApp Web y bajamos la imagen. Adjúntala en el chat con el clip 📎."
+      "desktopHint": "Abrimos WhatsApp Web y bajamos la imagen. Adjúntala en el chat con el clip 📎.",
+      "heading": "¡Aquí está {name}!"
     },
     "story": {
       "title": "Entra gratis y empieza",
@@ -2856,7 +2857,8 @@
       "back": "Volver a su personaje",
       "seqPhoto": "Su foto",
       "seqCharacter": "Su personaje",
-      "seqStory": "Su cuento"
+      "seqStory": "Su cuento",
+      "next": "Lo que sigue: su cuento"
     },
     "card": {
       "tagline": "ya es personaje de cuento",
@@ -2891,6 +2893,7 @@
         "a": "Toca «Crear su cuento», entra con Google o con tu correo y sigue: su personaje ya queda guardado en tu cuenta."
       }
     },
-    "heroLink": "Dibuja a tu peque gratis"
+    "heroLink": "Dibuja a tu peque gratis",
+    "progress": "Tu recorrido"
   }
 }
