@@ -41,6 +41,7 @@ export function registerPhotoRoutes(app: FastifyInstance, photos: PhotoService):
       childId: body.childId,
       consentId: body.consentId,
       contentType: body.contentType,
+      anonymous: request.user?.anonymous ?? false,
     });
   });
 

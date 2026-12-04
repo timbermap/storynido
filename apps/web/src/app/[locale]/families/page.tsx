@@ -15,6 +15,7 @@ import { LessonGroups } from '@/components/lessons/lesson-groups';
 import { FAQ_ID, HOW_IT_WORKS_ID } from '@/components/layout/site-header';
 import { AgeTabs } from '@/components/stories/age-tabs';
 import { StoryCard } from '@/components/stories/story-card';
+import { FreeCharacter } from '@/components/free-character/free-character';
 import { PhotoPromise } from '@/components/landing/photo-promise';
 import { LandingFinalCta, LandingSteps, ctaClass } from '@/components/landing/sections';
 import { FAMILY_STEP_VISUALS } from '@/components/landing/step-visuals';
@@ -169,6 +170,8 @@ export default async function FamiliesPage({ params }: { params: Promise<{ local
           <HeroFamilias pageAlt={t('hero.pageAlt')} photoAlt={t('hero.familiasPhotoAlt')} />
         </div>
       </section>
+
+      <FreeCharacter />
 
       {/* Cómo funciona: cada paso con su imagen y, debajo, el botón para empezar. */}
       <LandingSteps

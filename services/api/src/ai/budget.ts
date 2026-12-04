@@ -26,6 +26,8 @@ export const AI_CONFIG_DEFAULTS: Omit<AiConfig, 'updatedAt' | 'updatedBy'> = {
   reviewPreviews: false,
   judgeGate: 'auto',
   dailyBudgetUsd: 5,
+  freeCharacterDailyBudgetUsd: 3,
+  freeCharacterPerIpPerDay: 2,
   budgetAlertPercent: 80,
 };
 
@@ -35,6 +37,8 @@ export interface UsageContext {
   kind: AiUsageRecord['kind'];
   ownerUid: string | null;
   bookId: string | null;
+  /** Personaje gratis sin cuenta: también suma a su tope propio (DECISIONS 379). */
+  free?: boolean;
 }
 
 export const budgetExceeded = () =>
@@ -92,6 +96,16 @@ export class AiBudget {
     return false;
   }
 
+  /** ¿Queda tope hoy para el personaje gratis sin cuenta? (DECISIONS 379) */
+  async freeAvailable(limits: AiLimits): Promise<boolean> {
+    if (limits.freeCharacterDailyBudgetUsd <= 0) return false;
+    const value: unknown = (await this.dayRef().get()).get('freeSpentUsdMicros');
+    const spent = typeof value === 'number' ? value : 0;
+    if (spent < limits.freeCharacterDailyBudgetUsd * 1_000_000) return true;
+    this.log.warn({ alert: 'free_character_budget_exhausted' }, 'free character budget exhausted');
+    return false;
+  }
+
   /** Corta si el gasto del día ya llegó al tope. */
   async ensureAvailable(limits: AiLimits): Promise<void> {
     if (!(await this.available(limits))) throw budgetExceeded();
@@ -118,6 +132,7 @@ export class AiBudget {
       {
         spentUsdMicros: FieldValue.increment(usage.costUsdMicros),
         calls: FieldValue.increment(1),
+        ...(context.free ? { freeSpentUsdMicros: FieldValue.increment(usage.costUsdMicros) } : {}),
         updatedAt: now,
       },
       { merge: true },

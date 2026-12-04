@@ -1,3 +1,4 @@
+import { FreeCharacter } from '@/components/free-character/free-character';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -136,6 +137,7 @@ export default async function ProfessionalsPage({ params }: Props) {
         }))}
         note={t('disclaimer')}
       />
+      <FreeCharacter />
       <PhotoPromise />
 
       <LandingFaq

@@ -1,0 +1,786 @@
+'use client';
+
+import { ApiError, CHILD_LIMITS, COLLECTIONS, PHOTO_RULES, type Locale } from '@storynido/shared';
+import { signInAnonymously } from 'firebase/auth';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import {
+  ArrowRight,
+  Check,
+  Download,
+  ImagePlus,
+  Loader2,
+  Lock,
+  MessageCircle,
+  Sparkles,
+} from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+
+import { useAuth } from '@/components/auth/auth-provider';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Link, getPathname } from '@/i18n/navigation';
+import { api } from '@/lib/api';
+import { uploadChildPhoto } from '@/lib/child-photos';
+import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase/client';
+import { LEGAL_SLUGS } from '@/lib/legal';
+import { cn } from '@/lib/utils';
+
+import { CHARACTER_CARD_SIZE, cardFileName, drawCharacterCard } from './character-card';
+
+export const FREE_CHARACTER_ID = 'personaje-gratis';
+
+type Step = 1 | 2 | 3 | 4;
+
+const AGES = Array.from(
+  { length: CHILD_LIMITS.maxAge - CHILD_LIMITS.minAge + 1 },
+  (_, index) => CHILD_LIMITS.minAge + index,
+);
+
+const field =
+  'h-11 w-full min-w-0 rounded-xl border-[1.5px] border-[#b7bcc8] bg-card px-3 text-base focus:border-primary';
+
+/** Lo que pasa mientras se dibuja (avanza solo; el dibujo tarda unos 30 segundos). */
+const DRAWING_PHASES = ['photo', 'drawing', 'likeness'] as const;
+
+/**
+ * Personaje gratis (DECISIONS 379): cuatro tarjetas que se desbloquean en orden. 1) su foto, con el
+ * permiso ahí mismo; 2) creando su personaje; 3) su personaje, con la franja de StoryNido, para
+ * descargar o mandar por WhatsApp; 4) su cuento, que pide cuenta. Sin cuenta: una sesión anónima
+ * que, al entrar, pasa a la cuenta con el chico, la foto y el dibujo (DECISIONS 056).
+ */
+export function FreeCharacter({
+  heading = true,
+  className,
+}: {
+  /** En su página propia el título lo pone la página. */
+  heading?: boolean;
+  className?: string;
+}) {
+  const t = useTranslations('FreeCharacter');
+  const tReasons = useTranslations('Wizard.photos.reasons');
+  const locale = useLocale() as Locale;
+  const { signedIn } = useAuth();
+
+  const [step, setStep] = useState<Step>(1);
+  const [name, setName] = useState('');
+  const [age, setAge] = useState(4);
+  const [file, setFile] = useState<File | null>(null);
+  const [consent, setConsent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [needsAccount, setNeedsAccount] = useState(false);
+  const [phase, setPhase] = useState(0);
+  const [childId, setChildId] = useState<string | null>(null);
+  const [photoId, setPhotoId] = useState<string | null>(null);
+  const [photoDeleted, setPhotoDeleted] = useState(false);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [adjusting, setAdjusting] = useState(false);
+  const [adjusted, setAdjusted] = useState(false);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [showName, setShowName] = useState(true);
+  const input = useRef<HTMLInputElement>(null);
+  const firstName = name.trim().split(/\s+/)[0] ?? '';
+
+  const photoUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(
+    () => () => {
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+    },
+    [photoUrl],
+  );
+
+  // La espera avanza sola: foto, dibujo y parecido (el pedido real tarda unos 30 segundos).
+  useEffect(() => {
+    if (step !== 2) return;
+    const timers = [6_000, 20_000].map((ms, index) =>
+      window.setTimeout(() => {
+        setPhase(index + 1);
+      }, ms),
+    );
+    return () => {
+      timers.forEach((timer) => {
+        window.clearTimeout(timer);
+      });
+    };
+  }, [step]);
+
+  function pick(list: FileList | null) {
+    const chosen = list?.[0];
+    setError(null);
+    if (!chosen) return;
+    if (!(PHOTO_RULES.allowedTypes as readonly string[]).includes(chosen.type)) {
+      setError(t('errors.badType'));
+      return;
+    }
+    if (chosen.size > PHOTO_RULES.maxBytes) {
+      setError(t('errors.tooLarge'));
+      return;
+    }
+    setFile(chosen);
+  }
+
+  function explain(cause: unknown) {
+    if (cause instanceof ApiError && cause.code === 'account_required') {
+      setNeedsAccount(true);
+      setError(t('errors.account'));
+    } else if (cause instanceof ApiError && cause.code === 'ai_budget_exhausted') {
+      setError(t('errors.busy'));
+    } else {
+      setError(t('errors.generic'));
+    }
+  }
+
+  /** Sesión: la de su cuenta o, sin cuenta, una anónima que después se pasa a la cuenta. */
+  async function ensureSession() {
+    const auth = getFirebaseAuth();
+    await auth.authStateReady();
+    if (!auth.currentUser) await signInAnonymously(auth);
+    const user = auth.currentUser;
+    if (!user) throw new Error('session');
+    return user;
+  }
+
+  async function draw() {
+    if (!file || !consent || !firstName) return;
+    setError(null);
+    setNeedsAccount(false);
+    setPhase(0);
+    setStep(2);
+    try {
+      const user = await ensureSession();
+      let id = childId;
+      if (!id) {
+        const db = await getFirebaseDb();
+        const ref = await addDoc(collection(db, COLLECTIONS.children), {
+          ownerUid: user.uid,
+          name: name.trim().slice(0, CHILD_LIMITS.nameMaxLength),
+          age,
+          pronouns: null,
+          likes: [],
+          petName: null,
+          bestFriendName: null,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        id = ref.id;
+        setChildId(id);
+      }
+      const photo = await uploadChildPhoto(id, file, locale);
+      if (photo.status === 'rejected') {
+        await api('deletePhoto', { params: { photoId: photo.id } }).catch(() => undefined);
+        setError(
+          photo.rejectionReasons.map((reason) => tReasons(reason as 'no_face')).join(' ') ||
+            t('errors.generic'),
+        );
+        setFile(null);
+        setStep(1);
+        return;
+      }
+      setPhotoId(photo.id);
+      const drawing = await api('generateChildDrawing', { params: { childId: id }, body: {} });
+      setImageUrl(drawing.shareImageUrl ?? drawing.candidateUrl);
+      setShareUrl(drawing.shareImageUrl ?? drawing.candidateUrl);
+      setStep(3);
+    } catch (cause) {
+      explain(cause);
+      setStep(1);
+    }
+  }
+
+  async function adjust() {
+    if (!childId || !note.trim()) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const drawing = await api('generateChildDrawing', {
+        params: { childId },
+        body: { note: note.trim() },
+      });
+      setImageUrl(drawing.shareImageUrl ?? drawing.candidateUrl);
+      setShareUrl(drawing.shareImageUrl ?? drawing.candidateUrl);
+      setAdjusted(true);
+      setAdjusting(false);
+    } catch (cause) {
+      explain(cause);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deletePhoto() {
+    if (!photoId) return;
+    setBusy(true);
+    try {
+      await api('deletePhoto', { params: { photoId } });
+      setPhotoDeleted(true);
+    } catch {
+      setError(t('errors.generic'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** «Crear su cuento»: el dibujo pasa a ser el de su personaje y se sigue con el cuento. */
+  async function toStory() {
+    if (childId) await api('acceptChildDrawing', { params: { childId } }).catch(() => undefined);
+    setStep(4);
+  }
+
+  async function renderCard(): Promise<File> {
+    if (!shareUrl) throw new Error('image');
+    const art = await loadImage(shareUrl);
+    await document.fonts.ready;
+    const canvas = document.createElement('canvas');
+    canvas.width = CHARACTER_CARD_SIZE.width;
+    canvas.height = CHARACTER_CARD_SIZE.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('canvas');
+    drawCharacterCard(
+      ctx,
+      art,
+      {
+        name: showName ? firstName : null,
+        tagline: t('card.tagline'),
+        brand: t('card.brand'),
+      },
+      {
+        display: cssFont('--font-story-serif', 'Georgia, serif'),
+        body: cssFont('--font-ui', 'system-ui, sans-serif'),
+      },
+    );
+    const blob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob(resolve, 'image/png');
+    });
+    if (!blob) throw new Error('blob');
+    return new File([blob], cardFileName(showName ? firstName : null), { type: 'image/png' });
+  }
+
+  async function share(mode: 'share' | 'download') {
+    setBusy(true);
+    setError(null);
+    try {
+      const card = await renderCard();
+      const canShare =
+        mode === 'share' &&
+        typeof navigator.canShare === 'function' &&
+        navigator.canShare({ files: [card] });
+      if (canShare) {
+        await navigator
+          .share({ files: [card], text: t('card.message', { url: shareLink(locale) }) })
+          .catch(() => undefined);
+      } else {
+        download(card);
+      }
+    } catch {
+      setError(t('errors.share'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function restart() {
+    setStep(1);
+    setFile(null);
+    setConsent(false);
+    setError(null);
+  }
+
+  const storyHref = childId
+    ? getPathname({
+        locale,
+        href: { pathname: '/new', query: { personaje: childId } },
+      })
+    : null;
+  const loginHref = storyHref
+    ? {
+        pathname: '/login' as const,
+        query: { next: storyHref },
+      }
+    : '/login';
+
+  return (
+    <section
+      id={FREE_CHARACTER_ID}
+      aria-labelledby={heading ? `${FREE_CHARACTER_ID}-title` : undefined}
+      className={cn('scroll-mt-20 py-12 lg:py-16', className)}
+    >
+      <div className="container-page grid gap-8">
+        {heading && (
+          <header className="grid max-w-2xl gap-3">
+            <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+              {t('kicker')}
+            </p>
+            <h2
+              id={`${FREE_CHARACTER_ID}-title`}
+              className="text-[clamp(2rem,4vw,3rem)] leading-[1.05]"
+            >
+              {t.rich('title', { hl: (chunks) => <em className="text-primary">{chunks}</em> })}
+            </h2>
+            <p className="text-lg text-muted-foreground">{t('lead')}</p>
+          </header>
+        )}
+
+        <ol className="grid items-stretch gap-4 lg:grid-cols-4 lg:gap-5">
+          {/* 1 · Su foto, con el permiso ahí mismo. */}
+          <StepCard number={1} step={step} title={t('photo.title')} locked={t('photo.title')}>
+            <div className="grid grid-cols-[1fr_5.5rem] gap-2">
+              <label className="grid gap-1 text-sm font-semibold">
+                {t('photo.name')}
+                <input
+                  className={field}
+                  value={name}
+                  maxLength={CHILD_LIMITS.nameMaxLength}
+                  autoComplete="off"
+                  onChange={(event) => {
+                    setName(event.target.value);
+                  }}
+                  disabled={step !== 1}
+                />
+              </label>
+              <label className="grid gap-1 text-sm font-semibold">
+                {t('photo.age')}
+                <select
+                  className={field}
+                  value={age}
+                  onChange={(event) => {
+                    setAge(Number(event.target.value));
+                  }}
+                  disabled={step !== 1}
+                >
+                  {AGES.map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <input
+              ref={input}
+              type="file"
+              accept={PHOTO_RULES.allowedTypes.join(',')}
+              className="sr-only"
+              aria-label={t('photo.choose')}
+              onChange={(event) => {
+                pick(event.target.files);
+                event.target.value = '';
+              }}
+            />
+            {photoUrl ? (
+              <div className="flex items-center gap-3 rounded-xl border bg-card p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element -- vista local (blob:) */}
+                <img src={photoUrl} alt="" className="size-14 rounded-lg object-cover" />
+                <div className="grid gap-0.5 text-sm">
+                  <span className="font-medium text-success">{t('photo.onlyAi')}</span>
+                  {step === 1 && (
+                    <button
+                      type="button"
+                      className="justify-self-start font-semibold text-primary underline-offset-4 hover:underline"
+                      onClick={() => input.current?.click()}
+                    >
+                      {t('photo.change')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => input.current?.click()}
+                disabled={step !== 1}
+                className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed border-[#b7bcc8] bg-card p-3 text-sm font-semibold text-navy hover:border-primary"
+              >
+                <ImagePlus aria-hidden="true" className="size-6 text-primary" />
+                {t('photo.choose')}
+                <span className="font-normal text-muted-foreground">{t('photo.hint')}</span>
+              </button>
+            )}
+            {file && (
+              <label className="flex items-start gap-2 rounded-xl bg-muted p-3 text-sm leading-snug">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-5 shrink-0 accent-[var(--navy)]"
+                  checked={consent}
+                  onChange={(event) => {
+                    setConsent(event.target.checked);
+                  }}
+                  disabled={step !== 1}
+                />
+                <span>
+                  {t('photo.consent')}{' '}
+                  <Link
+                    href={{
+                      pathname: '/legal/[document]',
+                      params: { document: LEGAL_SLUGS[locale].privacy },
+                    }}
+                    className="font-semibold text-primary"
+                  >
+                    {t('photo.consentMore')}
+                  </Link>
+                </span>
+              </label>
+            )}
+            {step === 1 && error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+            <Actions show={step === 1}>
+              <Button
+                type="button"
+                size="lg"
+                className="w-full"
+                disabled={!file || !consent || !firstName}
+                onClick={() => void draw()}
+                data-track="free_character_draw"
+              >
+                <Sparkles aria-hidden="true" />
+                {firstName ? t('photo.draw', { name: firstName }) : t('photo.drawNoName')}
+              </Button>
+            </Actions>
+          </StepCard>
+
+          {/* 2 · Creando su personaje. */}
+          <StepCard number={2} step={step} title={t('drawing.title')} locked={t('drawing.locked')}>
+            <div className="grid h-36 place-items-center rounded-xl bg-muted">
+              {step === 2 ? (
+                <Loader2 aria-hidden="true" className="size-10 animate-spin text-primary" />
+              ) : (
+                <Sparkles aria-hidden="true" className="size-10 text-primary" />
+              )}
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-border" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-action transition-[width] duration-700"
+                style={{ width: `${String(step < 2 ? 0 : step > 2 ? 100 : 20 + phase * 30)}%` }}
+              />
+            </div>
+            <ul className="grid gap-1.5 text-sm" aria-live="polite">
+              {DRAWING_PHASES.map((key, index) => {
+                const done = step > 2 || (step === 2 && phase > index);
+                return (
+                  <li
+                    key={key}
+                    className={cn(
+                      'flex items-center gap-2',
+                      done ? 'text-success' : 'text-muted-foreground',
+                    )}
+                  >
+                    {done ? (
+                      <Check aria-hidden="true" className="size-4" />
+                    ) : (
+                      <span aria-hidden="true" className="size-4 rounded-full border" />
+                    )}
+                    {t(`drawing.${key}`)}
+                  </li>
+                );
+              })}
+            </ul>
+            <Actions show={step === 2}>
+              <p className="text-sm text-muted-foreground">{t('drawing.wait')}</p>
+            </Actions>
+          </StepCard>
+
+          {/* 3 · Su personaje: con la franja de StoryNido, para descargar o compartir. */}
+          <StepCard number={3} step={step} title={t('result.title')} locked={t('result.locked')}>
+            <figure className="overflow-hidden rounded-xl border bg-card">
+              {imageUrl && step >= 3 ? (
+                // eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API
+                <img
+                  src={imageUrl}
+                  alt={t('result.alt', { name: firstName })}
+                  className="aspect-[4/5] w-full object-cover object-top"
+                />
+              ) : (
+                <div className="aspect-[4/5] w-full bg-muted blur-sm" aria-hidden="true" />
+              )}
+              <figcaption className="flex items-center justify-between gap-2 bg-navy px-3 py-2 text-background">
+                <span className="font-display text-lg font-semibold">
+                  {step >= 3 && showName ? firstName : t('result.mystery')}
+                </span>
+                <span className="text-xs">{t('result.band')}</span>
+              </figcaption>
+            </figure>
+            {step === 3 && (
+              <div className="grid gap-2">
+                <p className="text-sm font-semibold">{t('result.yours')}</p>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    className="flex-1 bg-[#1a7f45] hover:bg-[#166c3b]"
+                    onClick={() => void share('share')}
+                    disabled={busy}
+                    data-track="free_character_share"
+                  >
+                    <MessageCircle aria-hidden="true" />
+                    {t('result.whatsapp')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => void share('download')}
+                    disabled={busy}
+                    data-track="free_character_download"
+                  >
+                    <Download aria-hidden="true" />
+                    {t('result.download')}
+                  </Button>
+                </div>
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-[var(--navy)]"
+                    checked={showName}
+                    onChange={(event) => {
+                      setShowName(event.target.checked);
+                    }}
+                  />
+                  {t('result.showName')}
+                </label>
+                <p className="flex flex-wrap items-center justify-between gap-2 text-sm text-success">
+                  <span className="inline-flex items-center gap-1">
+                    <Check aria-hidden="true" className="size-4" />
+                    {photoDeleted ? t('result.photoDeleted') : t('result.photoExpires')}
+                  </span>
+                  {!photoDeleted && photoId && (
+                    <button
+                      type="button"
+                      className="font-semibold text-primary underline-offset-4 hover:underline"
+                      onClick={() => void deletePhoto()}
+                      disabled={busy}
+                    >
+                      {t('result.deleteNow')}
+                    </button>
+                  )}
+                </p>
+                {!adjusted &&
+                  (adjusting ? (
+                    <div className="grid gap-2">
+                      <label className="grid gap-1 text-sm font-semibold">
+                        {t('result.adjustLabel')}
+                        <input
+                          className={field}
+                          value={note}
+                          maxLength={120}
+                          placeholder={t('result.adjustPlaceholder')}
+                          onChange={(event) => {
+                            setNote(event.target.value);
+                          }}
+                        />
+                      </label>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => void adjust()}
+                        disabled={busy || !note.trim()}
+                      >
+                        {busy && <Loader2 aria-hidden="true" className="animate-spin" />}
+                        {t('result.adjustSend')}
+                      </Button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="justify-self-start text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                      onClick={() => {
+                        setAdjusting(true);
+                      }}
+                    >
+                      {t('result.adjust')}
+                    </button>
+                  ))}
+                {error && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {error}
+                  </p>
+                )}
+              </div>
+            )}
+            <Actions show={step === 3}>
+              <Button
+                type="button"
+                size="lg"
+                className="w-full"
+                onClick={() => void toStory()}
+                data-track="free_character_story"
+              >
+                {t('result.story', { name: firstName })}
+                <ArrowRight aria-hidden="true" />
+              </Button>
+            </Actions>
+          </StepCard>
+
+          {/* 4 · Su cuento: el cuento completo pide cuenta. */}
+          <StepCard number={4} step={step} title={t('story.title')} locked={t('story.locked')}>
+            <figure className="overflow-hidden rounded-xl">
+              {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
+              <img
+                src="/brand/hero-libro.webp"
+                alt=""
+                className={cn('aspect-[16/10] w-full object-cover', step < 4 && 'blur-[3px]')}
+              />
+            </figure>
+            <p className="text-sm leading-relaxed">
+              <strong>{t('story.login')}</strong>{' '}
+              {t('story.saved', { name: firstName || t('story.yourChild') })}
+            </p>
+            <p className="text-sm text-muted-foreground">{t('story.price')}</p>
+            <Actions show={step === 4}>
+              {signedIn && storyHref ? (
+                <a href={storyHref} className={buttonVariants({ size: 'lg', className: 'w-full' })}>
+                  {t('story.continue', { name: firstName })}
+                  <ArrowRight aria-hidden="true" />
+                </a>
+              ) : (
+                <Link
+                  href={loginHref}
+                  className={buttonVariants({ size: 'lg', className: 'w-full' })}
+                  data-track="free_character_login"
+                >
+                  {t('story.enter')}
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              )}
+              <button
+                type="button"
+                className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                onClick={() => {
+                  setStep(3);
+                }}
+              >
+                {t('story.back')}
+              </button>
+            </Actions>
+          </StepCard>
+        </ol>
+
+        {needsAccount && step === 1 && (
+          <p className="text-sm">
+            <Link href={loginHref} className="font-semibold text-primary">
+              {t('story.enter')}
+            </Link>{' '}
+            ·{' '}
+            <button type="button" className="text-muted-foreground" onClick={restart}>
+              {t('restart')}
+            </button>
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Una tarjeta del recorrido: la activa completa, las hechas con su tilde, las que siguen opacas. */
+function StepCard({
+  number,
+  step,
+  title,
+  locked,
+  children,
+}: {
+  number: Step;
+  step: Step;
+  title: string;
+  /** Lo que dice el candado mientras no se abre. */
+  locked: string;
+  children: ReactNode;
+}) {
+  const t = useTranslations('FreeCharacter');
+  const done = number < step;
+  const active = number === step;
+  const waiting = number > step;
+  return (
+    <li
+      aria-current={active ? 'step' : undefined}
+      className={cn(
+        'flex min-w-0 flex-col gap-3 rounded-2xl bg-card p-5',
+        active && 'border-2 border-action shadow-[0_8px_24px_rgb(38_50_74/0.10)]',
+        done && 'border border-success/40',
+        waiting && 'pointer-events-none border border-dashed border-border',
+      )}
+    >
+      <div className="flex items-center gap-2.5">
+        <span
+          className={cn(
+            'grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold',
+            done && 'bg-success text-white',
+            active && 'bg-action text-action-foreground',
+            waiting && 'bg-muted text-muted-foreground',
+          )}
+        >
+          {done ? <Check aria-hidden="true" className="size-4" /> : number}
+        </span>
+        <h3 className="font-display text-xl font-semibold">{title}</h3>
+      </div>
+      {waiting && <p className="sr-only">{t('lockedLabel', { step: locked })}</p>}
+      {/* Solo el contenido se apaga (inerte): el título y el candado se leen con buen contraste. */}
+      <div
+        className={cn(
+          'flex flex-1 flex-col gap-3 transition-[opacity,filter] duration-300',
+          waiting && 'opacity-50 grayscale select-none',
+        )}
+        inert={waiting}
+      >
+        {children}
+      </div>
+      {waiting && (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Lock aria-hidden="true" className="size-4" />
+          {t(`unlock.${String(number) as '2' | '3' | '4'}`)}
+        </p>
+      )}
+    </li>
+  );
+}
+
+/** Los botones de cada tarjeta, siempre al pie y a la misma altura. */
+function Actions({ show, children }: { show: boolean; children: ReactNode }) {
+  if (!show) return null;
+  return <div className="mt-auto grid gap-2 pt-2">{children}</div>;
+}
+
+function shareLink(locale: string): string {
+  const origin = typeof window === 'undefined' ? 'https://storynido.com' : window.location.origin;
+  const path = getPathname({ locale, href: '/free-character' });
+  return `${origin}${path}?utm_source=whatsapp&utm_medium=share&utm_campaign=personaje`;
+}
+
+/** La familia de letra de una variable de fuente (para dibujar en el canvas). */
+function cssFont(variable: string, fallback: string): string {
+  const probe = document.createElement('span');
+  probe.style.fontFamily = `var(${variable}), ${fallback}`;
+  document.body.appendChild(probe);
+  const family = getComputedStyle(probe).fontFamily || fallback;
+  probe.remove();
+  return family;
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    // El bucket de ilustraciones tiene CORS para la web: sin esto el canvas no se puede exportar.
+    image.crossOrigin = 'anonymous';
+    image.onload = () => {
+      resolve(image);
+    };
+    image.onerror = () => {
+      reject(new Error('image'));
+    };
+    image.src = src;
+  });
+}
+
+function download(file: File) {
+  const href = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = href;
+  link.download = file.name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => {
+    URL.revokeObjectURL(href);
+  }, 10_000);
+}

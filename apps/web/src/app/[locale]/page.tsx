@@ -8,6 +8,7 @@ import { HeroCovers } from '@/components/home/hero-photo';
 import { HeroFacts } from '@/components/home/hero-facts';
 import { FormatGallery } from '@/components/home/format-gallery';
 import { FaqList, faqHighlights, parseFaqGroups } from '@/components/home/faq-list';
+import { FreeCharacter } from '@/components/free-character/free-character';
 import { AudienceSelector } from '@/components/landing/audience-selector';
 import { LandingFinalCta, LandingSteps, ctaClass } from '@/components/landing/sections';
 import { FAMILY_STEP_VISUALS } from '@/components/landing/step-visuals';
@@ -59,8 +60,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     );
   }
 
-  const [t, faq, offer] = await Promise.all([
+  const [t, tFree, faq, offer] = await Promise.all([
     getTranslations('Home'),
+    getTranslations('FreeCharacter'),
     getContent('faq', locale).catch(() => null),
     getOffer(display.country, locale),
   ]);
@@ -122,14 +124,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               >
                 {t('hero.homeCta')}
               </StartStoryLink>
-              {/* Para quien prefiere mirar primero: el catálogo completo. */}
-              <Link
-                href="/families/stories"
-                data-track="home_explore"
+              {/* Personaje gratis (DECISIONS 379): baja a las tarjetas, sin cuenta. */}
+              <a
+                href="#personaje-gratis"
+                data-track="home_free_character"
                 className="border-b-2 border-foreground/20 px-1 pb-0.5 text-lg font-semibold transition-colors hover:border-primary hover:text-primary"
               >
-                {t('hero.exploreStories')}
-              </Link>
+                {tFree('heroLink')}
+              </a>
             </div>
             <div className="order-7 lg:order-none">
               <HeroFacts
@@ -150,6 +152,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
       </section>
+
+      <FreeCharacter />
 
       <AudienceSelector />
 

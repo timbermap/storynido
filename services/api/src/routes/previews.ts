@@ -88,6 +88,8 @@ export function registerPreviewRoutes(app: FastifyInstance, previews: PreviewSer
       uid(request),
       (request.params as ParamsOf<'generateChildDrawing'>).childId,
       body,
+      // Sin cuenta = personaje gratis de la portada (DECISIONS 379).
+      { anonymous: request.user?.anonymous ?? true, ip: request.ip },
     );
   });
 

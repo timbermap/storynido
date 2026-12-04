@@ -4,6 +4,8 @@
  * `/pt/criar`), nunca un borrador ni otra página: el resto sigue cayendo en la home con sesión.
  */
 const CREATOR = /^\/(es|en|pt)\/(crear|create|criar)$/;
+const NEW_WITH_CHARACTER = /^\/(es|en|pt)\/(nuevo|new|novo)$/;
+const CHARACTER_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 const BASE = 'https://storynido.invalid';
 
@@ -16,7 +18,13 @@ export function creatorReturn(path: string | null | undefined): string | null {
   try {
     const url = new URL(path, BASE);
     if (url.origin !== BASE) return null;
-    if (CREATOR.test(url.pathname.replace(/\/$/, ''))) return url.pathname.replace(/\/$/, '');
+    const pathname = url.pathname.replace(/\/$/, '');
+    if (CREATOR.test(pathname)) return pathname;
+    // Personaje gratis (DECISIONS 379): «Crear su cuento con…» vuelve a elegir qué crear con él.
+    const character = url.searchParams.get('personaje');
+    if (NEW_WITH_CHARACTER.test(pathname) && character && CHARACTER_ID.test(character)) {
+      return `${pathname}?personaje=${character}`;
+    }
     const next = url.searchParams.get('next');
     return next && next !== path ? creatorReturn(next) : null;
   } catch {

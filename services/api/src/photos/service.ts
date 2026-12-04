@@ -20,6 +20,8 @@ import { AppError } from '../errors';
 const UPLOAD_URL_SECONDS = 10 * 60;
 const PREVIEW_URL_SECONDS = 15 * 60;
 const RETENTION_DAYS = 30;
+/** Foto de una sesión sin cuenta (personaje gratis): se borra al día si no se crea la cuenta. */
+const ANONYMOUS_RETENTION_HOURS = 24;
 const EDITABLE_BOOK_STATUSES = new Set(['draft', 'preview_ready']);
 
 const notFound = () => new AppError(404, 'not_found', 'No encontramos esa foto o borrador.');
@@ -75,6 +77,8 @@ export class PhotoService {
     childId?: string;
     consentId: string;
     contentType: string;
+    /** Sesión sin cuenta: la foto vence en 24 h (DECISIONS 379). */
+    anonymous?: boolean;
   }): Promise<{
     photoId: string;
     upload: { url: string; headers: Record<string, string>; expiresAt: string };
@@ -131,7 +135,10 @@ export class PhotoService {
       status: 'pending_upload',
       rejectionReasons: [],
       consentId: input.consentId,
-      expiresAt: new Date(now.getTime() + RETENTION_DAYS * 24 * 60 * 60 * 1000),
+      expiresAt: new Date(
+        now.getTime() +
+          (input.anonymous ? ANONYMOUS_RETENTION_HOURS : RETENTION_DAYS * 24) * 60 * 60 * 1000,
+      ),
       createdAt: now,
       updatedAt: now,
     };

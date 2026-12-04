@@ -28,4 +28,6 @@ export const CLIENT_NAMESPACES = [
   'Generation',
   // Libros de ejemplo de la mesa en el visor (components/stories/showcase-book, DECISIONS 348).
   'Showcase',
+  // Personaje gratis de la portada (components/free-character, DECISIONS 379).
+  'FreeCharacter',
 ];

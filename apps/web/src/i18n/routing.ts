@@ -81,6 +81,12 @@ export const routing = defineRouting({
     '/faq': { es: '/preguntas-frecuentes', en: '/faq', pt: '/perguntas-frequentes' },
     // Cómo funciona: precios, entrega y formatos (DECISIONS 251).
     '/how-it-works': { es: '/como-funciona', en: '/how-it-works', pt: '/como-funciona' },
+    // Personaje gratis sin cuenta (DECISIONS 379): el enlace de las redes.
+    '/free-character': {
+      es: '/personaje-gratis',
+      en: '/free-character',
+      pt: '/personagem-gratis',
+    },
     '/create/[bookId]': { es: '/crear/[bookId]', en: '/create/[bookId]', pt: '/criar/[bookId]' },
     // Pago y pedido (la API arma la URL de vuelta del pago con estas mismas rutas).
     '/checkout/[bookId]': {

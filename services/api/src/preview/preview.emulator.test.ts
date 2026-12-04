@@ -863,6 +863,37 @@ describe('vista previa', () => {
     expect((await generate('book-2')).statusCode).toBe(429);
   });
 
+  it('personaje gratis sin cuenta: tope de gasto propio, un dibujo y un ajuste por sesión (DECISIONS 379)', async () => {
+    await seedBook(providers, 'book-1');
+    const call = (payload: object) =>
+      app.inject({
+        method: 'POST',
+        url: '/v1/me/children/book-1-child/drawing',
+        headers: auth(`${TOKEN}:anonymous`),
+        payload,
+      });
+    // Con el tope del personaje gratis en 0 está apagado: nunca gasta.
+    await setAiConfig({ freeCharacterDailyBudgetUsd: 0 });
+    const off = await call({});
+    expect(off.statusCode).toBe(503);
+    expect(off.json<{ error: { code: string } }>().error.code).toBe('ai_budget_exhausted');
+    // Encendido: su dibujo y un ajuste; después pide guardarlo en una cuenta.
+    await setAiConfig({ freeCharacterDailyBudgetUsd: 3 });
+    const drawn = await call({});
+    expect(drawn.statusCode).toBe(200);
+    // Sin la marca en mosaico: la franja de StoryNido la pone el navegador.
+    expect(drawn.json<{ shareImageUrl: string | null }>().shareImageUrl).toEqual(
+      expect.any(String),
+    );
+    expect((await call({ note: 'que se vea más chico' })).statusCode).toBe(200);
+    const more = await call({});
+    expect(more.statusCode).toBe(429);
+    expect(more.json<{ error: { code: string } }>().error.code).toBe('account_required');
+    const session = await db.doc(`previewQuota/free_${UID}`).get();
+    expect(session.get('drawings')).toBe(1);
+    expect(session.get('adjustments')).toBe(1);
+  });
+
   it('dibujo del personaje en su perfil: nuevo, usarlo, ajustar y descartar; cuenta para el tope', async () => {
     await setAiConfig({ maxPreviewsPerUserPerDay: 3 });
     await seedBook(providers, 'book-1');

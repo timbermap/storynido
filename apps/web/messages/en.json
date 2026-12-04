@@ -2588,7 +2588,7 @@
     "create": {
       "title": "Create something new",
       "families": {
-        "title": "A story with their name",
+        "title": "A story with their photo and character",
         "cta": "Create a free preview",
         "link": "Create a story",
         "fine": "Free preview"
@@ -2600,7 +2600,7 @@
         "fine": "Free sample"
       },
       "professionals": {
-        "title": "A story for every child you support",
+        "title": "Every child you support, with their own character",
         "cta": "Create a project",
         "link": "Create a project",
         "fine": "Free sample"
@@ -2781,5 +2781,103 @@
       "late": "Taking longer than usual, still on it",
       "leave": "No need to wait here: we’ll email you as soon as it’s ready."
     }
+  },
+  "FreeCharacter": {
+    "metaTitle": "Your child as a storybook character, free",
+    "metaDescription": "Upload a photo and in about 30 seconds see your child drawn as a storybook character. Free, no account needed, and the photo deletes itself.",
+    "kicker": "Free · no account needed",
+    "title": "See your little one as a <hl>storybook character</hl>",
+    "lead": "Upload a photo and see them drawn in about 30 seconds. Each step opens when you finish the one before.",
+    "restart": "Start over",
+    "lockedLabel": "Not yet: {step}",
+    "unlock": {
+      "2": "Starts when you tap «Draw»",
+      "3": "You'll see it in a few seconds",
+      "4": "Opens once you see their character"
+    },
+    "photo": {
+      "title": "Their photo",
+      "name": "Name",
+      "age": "Age",
+      "choose": "Choose a photo",
+      "hint": "Facing the camera, good light, just them",
+      "change": "Change photo",
+      "onlyAi": "Only the AI that draws them uses it",
+      "consent": "I'm their parent or guardian. The photo is only used to draw them and is deleted in 24 h if I don't create an account.",
+      "consentMore": "How we protect photos",
+      "draw": "Draw {name}",
+      "drawNoName": "Type their name"
+    },
+    "drawing": {
+      "title": "Creating their character",
+      "locked": "Creating their character",
+      "photo": "Looking at their photo",
+      "drawing": "Drawing them in watercolor",
+      "likeness": "Checking the likeness",
+      "wait": "It takes about 30 seconds. Don't close this page."
+    },
+    "result": {
+      "title": "Their character",
+      "locked": "Their character",
+      "alt": "{name} drawn as a storybook character",
+      "mystery": "How will it look?",
+      "band": "Made with StoryNido",
+      "yours": "It's yours: download or share it for free",
+      "whatsapp": "WhatsApp",
+      "download": "Download",
+      "showName": "Show their name on the image",
+      "photoExpires": "Their photo is deleted in 24 h",
+      "photoDeleted": "Their photo is already deleted",
+      "deleteNow": "Delete it now",
+      "adjust": "Doesn't look like them? Tell us what to change",
+      "adjustLabel": "What should we change?",
+      "adjustPlaceholder": "For example: shorter hair",
+      "adjustSend": "Adjust the drawing",
+      "story": "Create a story with {name}"
+    },
+    "story": {
+      "title": "Their story",
+      "locked": "Their story",
+      "login": "To create their full story, sign in to your account.",
+      "saved": "{name} and their drawing are saved there.",
+      "yourChild": "Your little one",
+      "price": "You see a free preview of their story before you pay.",
+      "continue": "Continue with {name}'s story",
+      "enter": "Sign in and create their story",
+      "back": "Back to their character"
+    },
+    "card": {
+      "tagline": "is now a storybook character",
+      "brand": "Made with StoryNido · make yours free at storynido.com",
+      "message": "Look at my little one as a storybook character. Make yours free: {url}"
+    },
+    "errors": {
+      "badType": "That format doesn't work. Use a JPG, PNG or WebP photo.",
+      "tooLarge": "The photo is over 15 MB.",
+      "account": "We already drew their character. To keep going, save it to your account: it's free.",
+      "busy": "We're drawing lots of characters today. Try again in a little while.",
+      "generic": "We couldn't draw it. Try again in a moment.",
+      "share": "We couldn't build the image. Try again."
+    },
+    "faqTitle": "Frequently asked questions",
+    "faq": {
+      "free": {
+        "q": "Is it really free?",
+        "a": "Yes. The character, the download and sharing on WhatsApp are free, with no account needed. Only the full story has a price, and you see a free preview before paying."
+      },
+      "photo": {
+        "q": "What happens to my child's photo?",
+        "a": "Only the AI that draws them uses it; nobody else sees it. We use models that don't train on photos. Without an account it deletes itself after 24 hours, and you can delete it sooner with «Delete it now». It never appears in the story or in the image you share."
+      },
+      "share": {
+        "q": "What gets shared?",
+        "a": "Only the drawing, with a StoryNido band at the bottom. You can hide their name. The real photo never leaves our server."
+      },
+      "story": {
+        "q": "What if I want the story?",
+        "a": "Tap «Create a story», sign in with Google or your email and keep going: their character is already saved in your account."
+      }
+    },
+    "heroLink": "Draw your child for free"
   }
 }
