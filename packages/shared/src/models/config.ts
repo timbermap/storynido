@@ -50,6 +50,13 @@ export const aiConfigSchema = z.object({
    */
   judgeGate: z.enum(['auto', 'on', 'off']).default('auto'),
   dailyBudgetUsd: z.number().nonnegative(),
+  /**
+   * Personaje gratis de la portada, sin cuenta (DECISIONS 379): tope propio de gasto por día,
+   * dentro del presupuesto diario, para que nunca frene los pedidos. 0 lo apaga.
+   */
+  freeCharacterDailyBudgetUsd: z.number().min(0).max(100).default(3),
+  /** Personajes gratis nuevos por IP y por día (sin cuenta). */
+  freeCharacterPerIpPerDay: z.number().int().min(1).max(50).default(2),
   budgetAlertPercent: z.number().int().min(1).max(100),
   updatedAt: z.date(),
   updatedBy: z.string().nullable(),

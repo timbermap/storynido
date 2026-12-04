@@ -161,6 +161,15 @@ export default function AiPage() {
             {number('dailyBudgetUsd', 0.5)}
           </Field>
           <Field label="Alerta al (% del presupuesto)">{number('budgetAlertPercent')}</Field>
+          <Field
+            label="Personaje gratis sin cuenta: tope diario (USD)"
+            hint="El de la portada. Sale del presupuesto diario y nunca lo frena. 0 lo apaga."
+          >
+            {number('freeCharacterDailyBudgetUsd', 0.5)}
+          </Field>
+          <Field label="Personajes gratis nuevos por IP y día">
+            {number('freeCharacterPerIpPerDay')}
+          </Field>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input
               type="checkbox"

@@ -111,7 +111,13 @@ import {
 } from 'firebase-admin/firestore';
 
 import { GenerationTimings } from '../generation-times';
-import { AiBudget, isBudgetExceeded, type AiLimits, type UsageContext } from '../ai/budget';
+import {
+  AiBudget,
+  budgetExceeded,
+  isBudgetExceeded,
+  type AiLimits,
+  type UsageContext,
+} from '../ai/budget';
 import type { CatalogRepository } from '../catalog';
 import { AppError } from '../errors';
 
@@ -2513,9 +2519,13 @@ export class PreviewService {
     uid: string,
     childId: string,
     input: { traits: CharacterTraits | null; mustKeep: MustKeepTrait[]; note: string | null },
+    access: { anonymous: boolean; ip: string } = { anonymous: false, ip: '' },
   ) {
     const limits = await this.budget.limits();
     await this.budget.ensureAvailable(limits);
+    // Personaje gratis de la portada (DECISIONS 379): sin cuenta, con su tope de gasto propio.
+    const free = access.anonymous;
+    if (free && !(await this.budget.freeAvailable(limits))) throw budgetExceeded();
     const { ref, child } = await this.ownedChild(uid, childId);
     const ai = this.providers.ai();
     const track = async <T extends { usage?: GeneratedImage['usage'] }>(
@@ -2523,10 +2533,12 @@ export class PreviewService {
       result: T,
     ): Promise<T> => {
       if (result.usage) {
-        await this.budget.record(result.usage, { kind, ownerUid: uid, bookId: null }, limits);
+        await this.budget.record(result.usage, { kind, ownerUid: uid, bookId: null, free }, limits);
       }
       return result;
     };
+    const adjustingRequest =
+      input.traits !== null || input.note !== null || input.mustKeep.length > 0;
     const freeText = [input.traits?.distinctive, input.note].filter(Boolean).join('\n');
     if (freeText) {
       const verdict = await track(
@@ -2551,7 +2563,13 @@ export class PreviewService {
         'Sube una foto o elige sus rasgos para crear su dibujo.',
       );
     }
-    await this.reserveUserQuota(uid, limits);
+    if (free) await this.reserveFreeCharacter(uid, access.ip, adjustingRequest, limits);
+    try {
+      await this.reserveUserQuota(uid, limits);
+    } catch (error) {
+      if (free) await this.refundFreeCharacter(uid, access.ip, adjustingRequest);
+      throw error;
+    }
     const drawingStartedAt = Date.now();
     try {
       const age = Number(child.age);
@@ -2686,6 +2704,7 @@ export class PreviewService {
       await this.timings.track('child_drawing', drawingStartedAt);
     } catch (error) {
       await this.refundUserQuota(uid);
+      if (free) await this.refundFreeCharacter(uid, access.ip, adjustingRequest);
       await this.auditAiError('character_drawing', childId, error);
       throw error instanceof AppError ? error : generationFailed(error);
     }
@@ -2815,6 +2834,62 @@ export class PreviewService {
         .filter((path): path is string => typeof path === 'string')
         .map((path) => storage.delete({ bucket: 'assets', path })),
     );
+  }
+
+  /**
+   * Topes del personaje gratis sin cuenta (DECISIONS 379): por sesión, un dibujo y un ajuste;
+   * por IP y por día, los personajes nuevos que diga aiConfig.
+   */
+  private async reserveFreeCharacter(
+    uid: string,
+    ip: string,
+    adjusting: boolean,
+    limits: AiLimits,
+  ): Promise<void> {
+    const quotas = this.db.collection(COLLECTIONS.previewQuota);
+    const session = quotas.doc(`free_${uid}`);
+    const byIp = quotas.doc(`freeip_${hashIp(ip)}_${utcDay()}`);
+    await this.db.runTransaction(async (tx) => {
+      const [sessionSnap, ipSnap] = await Promise.all([tx.get(session), tx.get(byIp)]);
+      const drawings = Number(sessionSnap.get('drawings') ?? 0);
+      const adjustments = Number(sessionSnap.get('adjustments') ?? 0);
+      const usedByIp = Number(ipSnap.get('count') ?? 0);
+      if (adjusting ? adjustments >= FREE_ADJUSTMENTS : drawings >= FREE_DRAWINGS) {
+        throw freeLimit();
+      }
+      if (!adjusting && usedByIp >= limits.freeCharacterPerIpPerDay) throw freeLimit();
+      const expiresAt = new Date(Date.now() + 31 * 24 * 60 * 60 * 1000);
+      tx.set(
+        session,
+        adjusting
+          ? { adjustments: adjustments + 1, count: drawings + adjustments + 1, expiresAt }
+          : { drawings: drawings + 1, count: drawings + adjustments + 1, expiresAt },
+        { merge: true },
+      );
+      if (!adjusting) {
+        tx.set(
+          byIp,
+          { count: usedByIp + 1, expiresAt: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000) },
+          { merge: true },
+        );
+      }
+    });
+  }
+
+  /** Devuelve el lugar del personaje gratis (el dibujo no se llegó a hacer). */
+  private async refundFreeCharacter(uid: string, ip: string, adjusting: boolean) {
+    const quotas = this.db.collection(COLLECTIONS.previewQuota);
+    const back = FieldValue.increment(-1);
+    await Promise.all([
+      quotas
+        .doc(`free_${uid}`)
+        .set({ [adjusting ? 'adjustments' : 'drawings']: back, count: back }, { merge: true }),
+      adjusting
+        ? Promise.resolve()
+        : quotas.doc(`freeip_${hashIp(ip)}_${utcDay()}`).set({ count: back }, { merge: true }),
+    ]).catch((error: unknown) => {
+      this.log.warn({ err: error }, 'could not refund free character quota');
+    });
   }
 
   /** Reserva un lugar en los topes del usuario por día y por semana (dibujo sin cuento). */
@@ -3283,6 +3358,19 @@ function defaultMustKeep(traits: CharacterTraits): MustKeepTrait[] {
 
 /** Descripción del protagonista para los prompts: rasgos confirmados primero. */
 /** Hash corto de la IP con el día: limita sin guardar ni registrar la dirección. */
+/** Personaje gratis sin cuenta (DECISIONS 379): un dibujo y un ajuste por sesión. */
+const FREE_DRAWINGS = 1;
+const FREE_ADJUSTMENTS = 1;
+
+/** Tope del personaje gratis: se sigue con una cuenta (sin sonar a error). */
+function freeLimit() {
+  return new AppError(
+    429,
+    'account_required',
+    'Para seguir con su personaje, guárdalo en tu cuenta: es gratis y lo encuentras siempre.',
+  );
+}
+
 function hashIp(ip: string): string {
   return createHash('sha256').update(`${utcDay()}|${ip}`).digest('hex').slice(0, 16);
 }

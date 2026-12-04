@@ -18,6 +18,7 @@ import { AppError } from '../errors';
 
 /** Colecciones con datos del usuario que se traspasan al vincular la cuenta. */
 const OWNED = ['books', 'children', 'photos', 'consents'] as const;
+const PHOTO_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 type Owned = (typeof OWNED)[number];
 
 /** Borra usuarios de Firebase Auth (en los tests, un doble). */
@@ -426,11 +427,19 @@ export class AccountService {
         .get();
       for (const doc of snapshot.docs) {
         // Los consentimientos conservan quién los dio originalmente.
+        // Las fotos de la sesión sin cuenta vencían a las 24 h (DECISIONS 379): con cuenta
+        // vuelven a los 30 días desde que se subieron.
+        const createdAt = (doc.get('createdAt') as { toDate(): Date } | undefined)?.toDate();
         void writer.update(
           doc.ref,
           name === 'consents'
             ? { ownerUid: target.uid, transferredFromUid: anonymousUid }
-            : { ownerUid: target.uid },
+            : name === 'photos' && createdAt
+              ? {
+                  ownerUid: target.uid,
+                  expiresAt: new Date(createdAt.getTime() + PHOTO_RETENTION_MS),
+                }
+              : { ownerUid: target.uid },
         );
       }
       moved[name] = snapshot.size;

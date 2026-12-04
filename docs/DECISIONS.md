@@ -3757,3 +3757,13 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 - **Problema:** los cupones nunca bajan el subtotal del piso de margen (DECISIONS 241): un 100 % deja el libro casi al precio de lista. Y un pedido de 0 no se puede cobrar con PayPal.
 - **Decisión:** los cupones tienen `courtesy` (Admin → Cupones → «Cortesía»). Un cupón de cortesía sí puede llegar a cero (el envío del impreso se paga igual). Si el total queda en 0, el pedido se confirma sin pasar por el cobrador (`payment.provider = 'courtesy'`), por el mismo camino que un pago: una sola vez, suma el uso del cupón, arranca la fabricación y el comprador va a la página del pedido. No se informa conversión de compra con valor 0 y no se puede reembolsar.
 - **Uso:** siempre con 1 uso, país y vencimiento; no se asocia a un email (el código se pasa por mensaje y deja de servir al usarse).
+
+## 379 — Personaje gratis sin cuenta para la portada: topes propios (4 dic)
+
+- **Contexto:** la web tiene 1 visita por día y 0 registros; el muro de login de «Empezar gratis» (DECISIONS 252) frena antes de mostrar nada y Google no deja entrar dentro del navegador de Instagram. La mesa completa propuso un personaje gratis en la portada (foto o rasgos → su dibujo en ~30 s) y Sebas eligió dibujarlo **sin cuenta**, como excepción: el cuento completo sigue pidiendo cuenta.
+- **Decisión (API):** `POST /v1/me/children/{id}/drawing` con una sesión anónima es el personaje gratis.
+  - Tope de gasto propio `aiConfig.freeCharacterDailyBudgetUsd` (US$ 3 por defecto; 0 lo apaga), dentro del presupuesto diario: el gasto marcado `free` suma también a `aiBudget/{día}.freeSpentUsdMicros`. Al llegar, el mismo aviso de mucha demanda (`ai_budget_exhausted`) y nunca frena los pedidos.
+  - Por sesión, un dibujo y un ajuste (`previewQuota/free_{uid}`); después, `account_required` («guárdalo en tu cuenta»). Por IP y por día, `aiConfig.freeCharacterPerIpPerDay` personajes nuevos (2 por defecto). Si el dibujo falla, se devuelven.
+  - Las fotos de una sesión sin cuenta vencen a las 24 h; al crear la cuenta, el traspaso (DECISIONS 056) las lleva a los 30 días desde que se subieron.
+  - Admin → IA edita los dos topes.
+- **Pendiente:** la página de la portada (maqueta de 4 tarjetas que se desbloquean), el texto del permiso sin cuenta revisado por el abogado y el embudo en Visitas y campañas. Nada de esto pasa a producción sin el «pasa a producción» de Sebas.
