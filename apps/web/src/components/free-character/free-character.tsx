@@ -77,8 +77,8 @@ function forgetCharacter() {
 const STEP_COLUMNS: Record<Step, string> = {
   1: 'lg:grid-cols-[1.25fr_1fr_1fr_1fr]',
   2: 'lg:grid-cols-[1fr_1.25fr_1fr_1fr]',
-  3: 'lg:grid-cols-[0.8fr_0.8fr_2.2fr_1fr]',
-  4: 'lg:grid-cols-[0.8fr_0.8fr_1.2fr_1.6fr]',
+  3: 'lg:grid-cols-[1fr_1fr_1.6fr_1fr]',
+  4: 'lg:grid-cols-[1fr_1fr_1fr_1.4fr]',
 };
 
 type Step = 1 | 2 | 3 | 4;
@@ -893,7 +893,7 @@ function StepCard({
         waiting && 'pointer-events-none border border-dashed border-border',
       )}
     >
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-start gap-2.5">
         <span
           className={cn(
             'grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold',
