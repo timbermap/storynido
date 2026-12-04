@@ -22,6 +22,7 @@ export default function CouponsPage() {
         validUntil: null,
         maxRedemptions: null,
         active: true,
+        courtesy: false,
       })}
       fields={[
         {
@@ -32,6 +33,12 @@ export default function CouponsPage() {
           readOnlyOnEdit: true,
         },
         { kind: 'boolean', path: 'active', label: 'Activo' },
+        {
+          kind: 'boolean',
+          path: 'courtesy',
+          label:
+            'Cortesía: puede dejar el libro sin cargo (regalo para probar; usalo con 1 uso y vencimiento)',
+        },
         { kind: 'select', path: 'type', label: 'Tipo', options: ['percent', 'fixed'] },
         {
           kind: 'number',
@@ -70,6 +77,7 @@ export default function CouponsPage() {
             `${String(Number(data.redemptions ?? 0))}${data.maxRedemptions ? ` / ${String(Number(data.maxRedemptions))}` : ''}`,
         },
         { label: 'Vigencia', render: (data) => `${day(data.validFrom)} → ${day(data.validUntil)}` },
+        { label: 'Cortesía', render: (data) => yesNo(data.courtesy === true) },
         { label: 'Activo', render: (data) => yesNo(data.active) },
       ]}
     />

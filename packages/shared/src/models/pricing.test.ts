@@ -65,6 +65,7 @@ const coupon = (overrides: Partial<Coupon> = {}): Coupon => ({
   maxRedemptions: null,
   redemptions: 0,
   active: true,
+  courtesy: false,
   createdAt: NOW,
   updatedAt: NOW,
   ...overrides,
@@ -186,6 +187,21 @@ describe('precio del pedido (servidor): costo + margen', () => {
       reason: 'coupon',
       label: 'BIENVENIDA',
     });
+  });
+
+  it('un cupón de cortesía al 100 % deja el libro sin cargo (el envío se paga igual)', () => {
+    const result = quote(
+      input({ coupon: coupon({ value: 100, courtesy: true }), couponCode: 'BIENVENIDA' }),
+    );
+    if (!result.ok) throw new Error(result.error);
+    expect(result.snapshot.discount).toMatchObject({ minor: 4299, reason: 'coupon' });
+    expect(result.snapshot.totalMinor).toBe(949);
+  });
+
+  it('el mismo 100 % sin cortesía se frena en el costo', () => {
+    const result = quote(input({ coupon: coupon({ value: 100 }), couponCode: 'BIENVENIDA' }));
+    if (!result.ok) throw new Error(result.error);
+    expect(result.snapshot.discount.minor).toBe(4299 - 1771);
   });
 
   it('un cupón fijo nunca baja el libro de su costo (el envío se paga igual)', () => {

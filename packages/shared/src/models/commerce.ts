@@ -101,6 +101,12 @@ export const couponSchema = timestampsSchema.extend({
   maxRedemptions: z.number().int().positive().nullable(),
   redemptions: z.number().int().nonnegative(),
   active: z.boolean(),
+  /**
+   * Cortesía: el descuento puede llegar a cero (no respeta el piso de margen) y el pedido se
+   * confirma sin pasar por el cobrador. Para regalar un libro a quien lo prueba y nos da su
+   * opinión; conviene usarlo con un solo uso y vencimiento (DECISIONS 378).
+   */
+  courtesy: z.boolean().default(false),
 });
 
 export type Coupon = z.infer<typeof couponSchema>;
