@@ -252,23 +252,26 @@
       "privacy": "Fotos protegidas e apagadas em 30 dias"
     },
     "audience": {
-      "title": "Para quem é?",
+      "title": "Nossa proposta",
       "subtitle": "A mesma magia, três formas de usar.",
       "families": {
         "title": "Famílias",
         "text": "Uma história em que seu filho é o protagonista, para presentear ou ler juntos.",
-        "cta": "Criar a história"
+        "cta": "Criar a história",
+        "forTitle": "Para famílias"
       },
       "events": {
         "title": "Celebrações",
         "text": "A festa pronta: convite, decoração e uma história para cada convidado, com o seu filho como protagonista.",
         "cta": "Ver kits para celebrações",
-        "artInvite": "Tomás faz 5 anos!"
+        "artInvite": "Tomás faz 5 anos!",
+        "forTitle": "Para celebrações"
       },
       "professionals": {
         "title": "Profissionais",
         "text": "Histórias para cada criança que você acompanha, com coleções educativas.",
-        "cta": "Saiba mais"
+        "cta": "Saiba mais",
+        "forTitle": "Para profissionais"
       }
     },
     "formats": {
