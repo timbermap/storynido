@@ -2523,7 +2523,9 @@
     "deleted": "It's deleted automatically after 30 days, or sooner from your account.",
     "noTraining": "It's never used to train artificial intelligence models.",
     "noPhoto": "Prefer not to upload photos? Create the character by choosing their features.",
-    "more": "Read the privacy policy"
+    "more": "Read the privacy policy",
+    "freeDeleted": "Without an account, it deletes itself after 24 hours. You can delete it sooner with one tap.",
+    "freeShared": "The image you share shows only the drawing, never the photo."
   },
   "Contact": {
     "title": "Write to us",

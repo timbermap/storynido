@@ -2523,7 +2523,9 @@
     "deleted": "Se borra sola a los 30 días, o antes desde tu cuenta.",
     "noTraining": "Nunca se usa para entrenar modelos de inteligencia artificial.",
     "noPhoto": "¿Prefieres no subir fotos? Crea el personaje eligiendo sus rasgos.",
-    "more": "Leer la política de privacidad"
+    "more": "Leer la política de privacidad",
+    "freeDeleted": "Sin cuenta, se borra sola a las 24 horas. Puedes borrarla antes con un toque.",
+    "freeShared": "La imagen para compartir lleva solo el dibujo, nunca la foto."
   },
   "Contact": {
     "title": "Escríbenos",

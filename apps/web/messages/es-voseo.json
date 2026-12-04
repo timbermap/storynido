@@ -585,7 +585,8 @@
     }
   },
   "PhotoPromise": {
-    "noPhoto": "¿Preferís no subir fotos? Creá el personaje eligiendo sus rasgos."
+    "noPhoto": "¿Preferís no subir fotos? Creá el personaje eligiendo sus rasgos.",
+    "freeDeleted": "Sin cuenta, se borra sola a las 24 horas. Podés borrarla antes con un toque."
   },
   "Contact": {
     "title": "Escribinos",

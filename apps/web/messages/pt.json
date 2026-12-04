@@ -2523,7 +2523,9 @@
     "deleted": "É excluída automaticamente após 30 dias, ou antes na sua conta.",
     "noTraining": "Nunca é usada para treinar modelos de inteligência artificial.",
     "noPhoto": "Prefere não enviar fotos? Crie o personagem escolhendo as características.",
-    "more": "Ler a política de privacidade"
+    "more": "Ler a política de privacidade",
+    "freeDeleted": "Sem conta, ela se apaga sozinha em 24 horas. Você pode apagá-la antes com um toque.",
+    "freeShared": "A imagem para compartilhar mostra só o desenho, nunca a foto."
   },
   "Contact": {
     "title": "Escreva para nós",

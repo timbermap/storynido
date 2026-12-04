@@ -7,13 +7,20 @@ import { Link } from '@/i18n/navigation';
 import { LEGAL_SLUGS } from '@/lib/legal';
 
 /** "Qué hacemos con la foto": la duda que más frena a quien compra (AUDITORIA-PRODUCTO §1, punto 10). */
-export async function PhotoPromise({ tone = 'cream' }: { tone?: 'cream' | 'white' } = {}) {
+export async function PhotoPromise({
+  tone = 'cream',
+  free = false,
+}: {
+  tone?: 'cream' | 'white';
+  /** Personaje gratis (DECISIONS 379): sin cuenta la foto dura 24 h y nunca sale en la tarjeta. */
+  free?: boolean;
+} = {}) {
   const [t, locale] = await Promise.all([getTranslations('PhotoPromise'), getLocale()]);
   const points = [
     { icon: Lock, text: t('encrypted') },
-    { icon: Clock, text: t('deleted') },
+    { icon: Clock, text: free ? t('freeDeleted') : t('deleted') },
     { icon: Ban, text: t('noTraining') },
-    { icon: UserRound, text: t('noPhoto') },
+    { icon: UserRound, text: free ? t('freeShared') : t('noPhoto') },
   ];
   return (
     <section className={tone === 'white' ? 'bg-white' : ''}>
