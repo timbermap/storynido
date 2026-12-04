@@ -2588,7 +2588,7 @@
     "create": {
       "title": "Criar algo novo",
       "families": {
-        "title": "Uma história com o nome dele",
+        "title": "Uma história com a foto e o personagem dele",
         "cta": "Criar uma prévia grátis",
         "link": "Criar uma história",
         "fine": "Prévia grátis"
@@ -2600,7 +2600,7 @@
         "fine": "Amostra grátis"
       },
       "professionals": {
-        "title": "Uma história para cada criança que você acompanha",
+        "title": "Cada criança que você acompanha, com seu personagem",
         "cta": "Criar um projeto",
         "link": "Criar um projeto",
         "fine": "Amostra grátis"

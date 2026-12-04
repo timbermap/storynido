@@ -2588,7 +2588,7 @@
     "create": {
       "title": "Crear algo nuevo",
       "families": {
-        "title": "Un cuento con su nombre",
+        "title": "Un cuento con su foto y su personaje",
         "cta": "Crear una vista previa gratis",
         "link": "Crear un cuento",
         "fine": "Vista previa gratis"
@@ -2600,7 +2600,7 @@
         "fine": "Muestra gratis"
       },
       "professionals": {
-        "title": "Un cuento para cada niño que acompañas",
+        "title": "Cada niño que acompañas, con su personaje",
         "cta": "Crear un proyecto",
         "link": "Crear un proyecto",
         "fine": "Muestra gratis"

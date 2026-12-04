@@ -2588,7 +2588,7 @@
     "create": {
       "title": "Create something new",
       "families": {
-        "title": "A story with their name",
+        "title": "A story with their photo and character",
         "cta": "Create a free preview",
         "link": "Create a story",
         "fine": "Free preview"
@@ -2600,7 +2600,7 @@
         "fine": "Free sample"
       },
       "professionals": {
-        "title": "A story for every child you support",
+        "title": "Every child you support, with their own character",
         "cta": "Create a project",
         "link": "Create a project",
         "fine": "Free sample"
