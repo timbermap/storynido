@@ -522,7 +522,7 @@ export function buildIllustrationPrompt(input: IllustrationPromptInput): string 
  * Es la referencia de la portada y de cada página (la portada completa arrastraba su fondo).
  */
 export const CHARACTER_REFERENCE_SCENE =
-  'Character reference sheet: the main character alone, full body, standing in a front three-quarter view with a friendly neutral pose, on a plain flat warm cream background. No scenery, no props, no other characters.';
+  'Character reference sheet: the main character alone, full body, standing in a front three-quarter view with a friendly neutral pose, on a plain flat warm cream background. No scenery, no props, no other characters. Everyday clothes with shoes or sneakers on; shorts, skirt or dress reaching at least mid-thigh, never underwear-like bottoms or bare feet.';
 
 /**
  * La ropa no cambia entre páginas (Celebraciones, ola 1: el personaje pasaba de remera y jean a un

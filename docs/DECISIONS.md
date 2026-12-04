@@ -3768,3 +3768,8 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
   - Admin → IA edita los dos topes.
 - **Web:** página propia `/personaje-gratis` (`/free-character`, `/personagem-gratis`) y la misma sección de 4 tarjetas que se desbloquean en la portada (debajo del hero, con un enlace «Dibuja a tu peque gratis»), Familias y Celebraciones (debajo del hero) y Profesionales (al final). La tarjeta para WhatsApp se arma en el navegador con la franja de StoryNido abajo y sin la foto real; la API devuelve `shareImageUrl` (dibujo limpio) solo al visitante sin cuenta. «Crear su cuento» lleva a `/nuevo?personaje=<id>` tras el login.
 - **Pendiente:** el texto del permiso sin cuenta revisado por el abogado y el embudo en Visitas y campañas. Nada de esto pasa a producción sin el «pasa a producción» de Sebas.
+
+## 380 — Ropa de los chicos: nada que parezca ropa interior y calzado afuera (4 dic)
+
+- **Contexto:** la mesa 360 sobre la muestra del kit de Valentina (1 dic) marcó como P0 que la protagonista salía con una parte de abajo que parecía ropa interior y descalza en la tapa, la invitación y las páginas, mientras sus amigos tenían short y zapatillas. Sebas aprobó cambiar el prompt y regenerar la muestra (4 dic).
+- **Decisión:** la lámina del personaje pide ropa de todos los días con calzado y short, pollera o vestido hasta la mitad del muslo como mínimo. La regla general de ilustración agrega lo mismo para todas las páginas y la tapa: nada que parezca ropa interior, bombacha o pañal, y calzado afuera, en fiestas, la escuela o cualquier salida (descalzos solo en la playa, el agua, la cama o el baño). El revisor de cada página lo marca para rehacer.
