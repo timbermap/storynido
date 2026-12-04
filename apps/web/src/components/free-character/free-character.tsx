@@ -450,10 +450,14 @@ export function FreeCharacter({
             title={t('photo.title')}
             locked={t('photo.title')}
             summary={
-              <div className="flex items-center gap-3">
+              <div className="grid content-start gap-3">
                 {photoUrl && (
                   // eslint-disable-next-line @next/next/no-img-element -- vista local (blob:)
-                  <img src={photoUrl} alt="" className="size-12 rounded-lg object-cover" />
+                  <img
+                    src={photoUrl}
+                    alt=""
+                    className="aspect-square w-full rounded-xl object-cover"
+                  />
                 )}
                 <div className="grid text-sm">
                   <span className="font-semibold">
@@ -587,7 +591,14 @@ export function FreeCharacter({
             step={step}
             title={t('drawing.title')}
             locked={t('drawing.locked')}
-            summary={<p className="text-sm text-success">{t('drawing.summary')}</p>}
+            summary={
+              <div className="grid content-start gap-3">
+                <div className="grid aspect-square w-full place-items-center rounded-xl bg-mint">
+                  <Check aria-hidden="true" className="size-12 text-success" />
+                </div>
+                <p className="text-sm font-semibold text-success">{t('drawing.summary')}</p>
+              </div>
+            }
           >
             <div className="grid h-36 place-items-center rounded-xl bg-muted">
               {step === 2 ? (
@@ -635,13 +646,13 @@ export function FreeCharacter({
             title={t('result.title')}
             locked={t('result.locked')}
             summary={
-              <div className="flex items-center gap-3">
+              <div className="grid content-start gap-3">
                 {imageUrl && (
                   // eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API
                   <img
                     src={imageUrl}
                     alt=""
-                    className="h-16 w-13 rounded-lg object-cover object-top"
+                    className="aspect-[4/5] w-full rounded-xl object-cover object-top"
                   />
                 )}
                 <span className="text-sm font-semibold">{firstName}</span>
@@ -878,7 +889,7 @@ function StepCard({
       className={cn(
         'flex min-w-0 flex-col gap-3 rounded-2xl bg-card p-5',
         active && 'border-2 border-action shadow-[0_8px_24px_rgb(38_50_74/0.10)]',
-        done && 'border border-success/40 lg:self-start',
+        done && 'border border-success/40',
         waiting && 'pointer-events-none border border-dashed border-border',
       )}
     >
