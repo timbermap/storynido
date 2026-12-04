@@ -2842,7 +2842,8 @@
       "adjustPlaceholder": "For example: shorter hair",
       "adjustSend": "Adjust the drawing",
       "story": "Create a story with {name}",
-      "desktopHint": "We opened WhatsApp Web and downloaded the image. Attach it in the chat with the clip 📎."
+      "desktopHint": "We opened WhatsApp Web and downloaded the image. Attach it in the chat with the clip 📎.",
+      "heading": "Here’s {name}!"
     },
     "story": {
       "title": "Sign in free and start",
@@ -2856,7 +2857,8 @@
       "back": "Back to their character",
       "seqPhoto": "Their photo",
       "seqCharacter": "Their character",
-      "seqStory": "Their story"
+      "seqStory": "Their story",
+      "next": "Next: their story"
     },
     "card": {
       "tagline": "is now a storybook character",
@@ -2891,6 +2893,7 @@
         "a": "Tap «Create a story», sign in with Google or your email and keep going: their character is already saved in your account."
       }
     },
-    "heroLink": "Draw your child for free"
+    "heroLink": "Draw your child for free",
+    "progress": "Your progress"
   }
 }

@@ -2842,7 +2842,8 @@
       "adjustPlaceholder": "Por exemplo: cabelo mais curto",
       "adjustSend": "Ajustar o desenho",
       "story": "Criar a história de {name}",
-      "desktopHint": "Abrimos o WhatsApp Web e baixamos a imagem. Anexe no chat com o clipe 📎."
+      "desktopHint": "Abrimos o WhatsApp Web e baixamos a imagem. Anexe no chat com o clipe 📎.",
+      "heading": "Aqui está {name}!"
     },
     "story": {
       "title": "Entre grátis e comece",
@@ -2856,7 +2857,8 @@
       "back": "Voltar ao personagem",
       "seqPhoto": "A foto",
       "seqCharacter": "O personagem",
-      "seqStory": "A história"
+      "seqStory": "A história",
+      "next": "Próximo passo: a história"
     },
     "card": {
       "tagline": "já é personagem de história",
@@ -2891,6 +2893,7 @@
         "a": "Toque em «Criar a história», entre com Google ou e-mail e siga: o personagem já fica salvo na sua conta."
       }
     },
-    "heroLink": "Desenhe seu filho grátis"
+    "heroLink": "Desenhe seu filho grátis",
+    "progress": "Seu caminho"
   }
 }
