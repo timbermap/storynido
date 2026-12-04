@@ -2850,7 +2850,10 @@
       "price": "You see a free preview of their story before you pay.",
       "continue": "Continue with {name}'s story",
       "enter": "Sign in free and start",
-      "back": "Back to their character"
+      "back": "Back to their character",
+      "seqPhoto": "Their photo",
+      "seqCharacter": "Their character",
+      "seqStory": "Their story"
     },
     "card": {
       "tagline": "is now a storybook character",

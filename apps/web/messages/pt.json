@@ -2850,7 +2850,10 @@
       "price": "Antes de pagar você vê uma prévia grátis da história.",
       "continue": "Seguir com a história de {name}",
       "enter": "Entrar grátis e começar",
-      "back": "Voltar ao personagem"
+      "back": "Voltar ao personagem",
+      "seqPhoto": "A foto",
+      "seqCharacter": "O personagem",
+      "seqStory": "A história"
     },
     "card": {
       "tagline": "já é personagem de história",

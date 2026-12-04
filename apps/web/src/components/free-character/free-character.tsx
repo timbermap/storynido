@@ -5,6 +5,7 @@ import { signInAnonymously } from 'firebase/auth';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import {
   ArrowRight,
+  BookOpen,
   Check,
   Download,
   ImagePlus,
@@ -803,14 +804,62 @@ export function FreeCharacter({
 
           {/* 4 · Su cuento: el cuento completo pide cuenta. */}
           <StepCard number={4} step={step} title={t('story.title')} locked={t('story.locked')}>
-            <figure className="overflow-hidden rounded-xl">
-              {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
-              <img
-                src="/brand/hero-libro.webp"
-                alt=""
-                className={cn('aspect-[16/10] w-full object-cover', step < 4 && 'blur-[3px]')}
-              />
-            </figure>
+            {step === 4 && imageUrl ? (
+              // Su recorrido de un vistazo: su foto → su personaje → su cuento (Sebas, 4 dic).
+              <ol
+                className={cn(
+                  'grid items-end gap-1.5 text-center text-xs font-semibold',
+                  photoUrl
+                    ? 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)]'
+                    : 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]',
+                )}
+              >
+                {photoUrl && (
+                  <>
+                    <li className="grid gap-1">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- vista local (blob:) */}
+                      <img
+                        src={photoUrl}
+                        alt=""
+                        className="aspect-[4/5] w-full rounded-lg border bg-card object-cover"
+                      />
+                      {t('story.seqPhoto')}
+                    </li>
+                    <li aria-hidden="true" className="self-center pb-5">
+                      <ArrowRight className="size-4 text-primary" />
+                    </li>
+                  </>
+                )}
+                <li className="grid gap-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API */}
+                  <img
+                    src={imageUrl}
+                    alt=""
+                    className="aspect-[4/5] w-full rounded-lg border bg-card object-cover object-top"
+                  />
+                  {t('story.seqCharacter')}
+                </li>
+                <li aria-hidden="true" className="self-center pb-5">
+                  <ArrowRight className="size-4 text-primary" />
+                </li>
+                {/* Su cuento todavía no existe: un lugar vacío que se llena al entrar. */}
+                <li className="grid gap-1">
+                  <span className="grid aspect-[4/5] w-full place-items-center rounded-lg border-[1.5px] border-dashed border-primary/50 bg-card text-primary">
+                    <BookOpen aria-hidden="true" className="size-8" />
+                  </span>
+                  {t('story.seqStory')}
+                </li>
+              </ol>
+            ) : (
+              <figure className="overflow-hidden rounded-xl">
+                {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
+                <img
+                  src="/brand/hero-libro.webp"
+                  alt=""
+                  className={cn('aspect-[16/10] w-full object-cover', step < 4 && 'blur-[3px]')}
+                />
+              </figure>
+            )}
             <p className="text-sm leading-relaxed">
               <strong>{t('story.login')}</strong>{' '}
               {t('story.saved', { name: firstName || t('story.yourChild') })}
