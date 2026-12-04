@@ -29,6 +29,14 @@ import { CHARACTER_CARD_SIZE, cardFileName, drawCharacterCard } from './characte
 
 export const FREE_CHARACTER_ID = 'personaje-gratis';
 
+/** En escritorio, la tarjeta del paso activo es la más ancha (Sebas, 4 dic). */
+const STEP_COLUMNS: Record<Step, string> = {
+  1: 'lg:grid-cols-[1.25fr_1fr_1fr_1fr]',
+  2: 'lg:grid-cols-[1fr_1.25fr_1fr_1fr]',
+  3: 'lg:grid-cols-[0.8fr_0.8fr_2.2fr_1fr]',
+  4: 'lg:grid-cols-[0.8fr_0.8fr_1.2fr_1.6fr]',
+};
+
 type Step = 1 | 2 | 3 | 4;
 
 const AGES = Array.from(
@@ -79,6 +87,7 @@ export function FreeCharacter({
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [showName, setShowName] = useState(true);
+  const [shareHint, setShareHint] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const firstName = name.trim().split(/\s+/)[0] ?? '';
 
@@ -257,12 +266,25 @@ export function FreeCharacter({
   }
 
   async function share(mode: 'share' | 'download') {
+    // En la compu el menú de compartir del sistema no trae WhatsApp: abrimos WhatsApp Web con el
+    // mensaje y bajamos la imagen para adjuntarla. Se abre antes de esperar, así no lo bloquea el
+    // navegador como ventana emergente.
+    const phone = window.matchMedia('(pointer: coarse)').matches;
+    if (mode === 'share' && !phone) {
+      window.open(
+        `https://wa.me/?text=${encodeURIComponent(t('card.message', { url: shareLink(locale) }))}`,
+        '_blank',
+        'noopener',
+      );
+      setShareHint(true);
+    }
     setBusy(true);
     setError(null);
     try {
       const card = await renderCard();
       const canShare =
         mode === 'share' &&
+        phone &&
         typeof navigator.canShare === 'function' &&
         navigator.canShare({ files: [card] });
       if (canShare) {
@@ -321,9 +343,29 @@ export function FreeCharacter({
           </header>
         )}
 
-        <ol className="grid items-stretch gap-4 lg:grid-cols-4 lg:gap-5">
+        {/* La tarjeta activa se lleva el ancho; las hechas quedan como un resumen chico. */}
+        <ol className={cn('grid items-stretch gap-4 lg:gap-5', STEP_COLUMNS[step])}>
           {/* 1 · Su foto, con el permiso ahí mismo. */}
-          <StepCard number={1} step={step} title={t('photo.title')} locked={t('photo.title')}>
+          <StepCard
+            number={1}
+            step={step}
+            title={t('photo.title')}
+            locked={t('photo.title')}
+            summary={
+              <div className="flex items-center gap-3">
+                {photoUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element -- vista local (blob:)
+                  <img src={photoUrl} alt="" className="size-12 rounded-lg object-cover" />
+                )}
+                <div className="grid text-sm">
+                  <span className="font-semibold">
+                    {t('photo.summary', { name: firstName, age })}
+                  </span>
+                  <span className="text-success">{t('photo.consentGiven')}</span>
+                </div>
+              </div>
+            }
+          >
             <div className="grid grid-cols-[1fr_5.5rem] gap-2">
               <label className="grid gap-1 text-sm font-semibold">
                 {t('photo.name')}
@@ -442,7 +484,13 @@ export function FreeCharacter({
           </StepCard>
 
           {/* 2 · Creando su personaje. */}
-          <StepCard number={2} step={step} title={t('drawing.title')} locked={t('drawing.locked')}>
+          <StepCard
+            number={2}
+            step={step}
+            title={t('drawing.title')}
+            locked={t('drawing.locked')}
+            summary={<p className="text-sm text-success">{t('drawing.summary')}</p>}
+          >
             <div className="grid h-36 place-items-center rounded-xl bg-muted">
               {step === 2 ? (
                 <Loader2 aria-hidden="true" className="size-10 animate-spin text-primary" />
@@ -483,121 +531,153 @@ export function FreeCharacter({
           </StepCard>
 
           {/* 3 · Su personaje: con la franja de StoryNido, para descargar o compartir. */}
-          <StepCard number={3} step={step} title={t('result.title')} locked={t('result.locked')}>
-            <figure className="overflow-hidden rounded-xl border bg-card">
-              {imageUrl && step >= 3 ? (
-                // eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API
-                <img
-                  src={imageUrl}
-                  alt={t('result.alt', { name: firstName })}
-                  className="aspect-[4/5] w-full object-cover object-top"
-                />
-              ) : (
-                <div className="aspect-[4/5] w-full bg-muted blur-sm" aria-hidden="true" />
-              )}
-              <figcaption className="flex items-center justify-between gap-2 bg-navy px-3 py-2 text-background">
-                <span className="font-display text-lg font-semibold">
-                  {step >= 3 && showName ? firstName : t('result.mystery')}
-                </span>
-                <span className="text-xs">{t('result.band')}</span>
-              </figcaption>
-            </figure>
-            {step === 3 && (
-              <div className="grid gap-2">
-                <p className="text-sm font-semibold">{t('result.yours')}</p>
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    className="flex-1 bg-[#1a7f45] hover:bg-[#166c3b]"
-                    onClick={() => void share('share')}
-                    disabled={busy}
-                    data-track="free_character_share"
-                  >
-                    <MessageCircle aria-hidden="true" />
-                    {t('result.whatsapp')}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="flex-1"
-                    onClick={() => void share('download')}
-                    disabled={busy}
-                    data-track="free_character_download"
-                  >
-                    <Download aria-hidden="true" />
-                    {t('result.download')}
-                  </Button>
-                </div>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    className="size-4 accent-[var(--navy)]"
-                    checked={showName}
-                    onChange={(event) => {
-                      setShowName(event.target.checked);
-                    }}
+          <StepCard
+            number={3}
+            step={step}
+            title={t('result.title')}
+            locked={t('result.locked')}
+            summary={
+              <div className="flex items-center gap-3">
+                {imageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API
+                  <img
+                    src={imageUrl}
+                    alt=""
+                    className="h-16 w-13 rounded-lg object-cover object-top"
                   />
-                  {t('result.showName')}
-                </label>
-                <p className="flex flex-wrap items-center justify-between gap-2 text-sm text-success">
-                  <span className="inline-flex items-center gap-1">
-                    <Check aria-hidden="true" className="size-4" />
-                    {photoDeleted ? t('result.photoDeleted') : t('result.photoExpires')}
-                  </span>
-                  {!photoDeleted && photoId && (
-                    <button
-                      type="button"
-                      className="font-semibold text-primary underline-offset-4 hover:underline"
-                      onClick={() => void deletePhoto()}
-                      disabled={busy}
-                    >
-                      {t('result.deleteNow')}
-                    </button>
-                  )}
-                </p>
-                {!adjusted &&
-                  (adjusting ? (
-                    <div className="grid gap-2">
-                      <label className="grid gap-1 text-sm font-semibold">
-                        {t('result.adjustLabel')}
-                        <input
-                          className={field}
-                          value={note}
-                          maxLength={120}
-                          placeholder={t('result.adjustPlaceholder')}
-                          onChange={(event) => {
-                            setNote(event.target.value);
-                          }}
-                        />
-                      </label>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => void adjust()}
-                        disabled={busy || !note.trim()}
-                      >
-                        {busy && <Loader2 aria-hidden="true" className="animate-spin" />}
-                        {t('result.adjustSend')}
-                      </Button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      className="justify-self-start text-sm font-semibold text-primary underline-offset-4 hover:underline"
-                      onClick={() => {
-                        setAdjusting(true);
-                      }}
-                    >
-                      {t('result.adjust')}
-                    </button>
-                  ))}
-                {error && (
-                  <p role="alert" className="text-sm text-destructive">
-                    {error}
-                  </p>
                 )}
+                <span className="text-sm font-semibold">{firstName}</span>
               </div>
-            )}
+            }
+          >
+            <div
+              className={cn(
+                'grid gap-4',
+                step === 3 && 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]',
+              )}
+            >
+              <figure className="self-start overflow-hidden rounded-xl border bg-card">
+                {imageUrl && step >= 3 ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API
+                  <img
+                    src={imageUrl}
+                    alt={t('result.alt', { name: firstName })}
+                    className="aspect-[4/5] w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="aspect-[4/5] w-full bg-muted blur-sm" aria-hidden="true" />
+                )}
+                <figcaption className="flex items-center justify-between gap-2 bg-navy px-3 py-2 text-background">
+                  <span className="font-display text-lg font-semibold">
+                    {step >= 3 && showName ? firstName : t('result.mystery')}
+                  </span>
+                  <span className="text-xs">{t('result.band')}</span>
+                </figcaption>
+              </figure>
+              {step === 3 && (
+                <div className="grid content-start gap-3">
+                  <p className="font-semibold">{t('result.yours')}</p>
+                  <div className="grid gap-2">
+                    <Button
+                      type="button"
+                      size="lg"
+                      className="w-full bg-[#1a7f45] hover:bg-[#166c3b]"
+                      onClick={() => void share('share')}
+                      disabled={busy}
+                      data-track="free_character_share"
+                    >
+                      <MessageCircle aria-hidden="true" />
+                      {t('result.whatsapp')}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="lg"
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => void share('download')}
+                      disabled={busy}
+                      data-track="free_character_download"
+                    >
+                      <Download aria-hidden="true" />
+                      {t('result.download')}
+                    </Button>
+                  </div>
+                  {shareHint && (
+                    <p role="status" className="rounded-lg bg-mint p-2.5 text-sm leading-snug">
+                      {t('result.desktopHint')}
+                    </p>
+                  )}
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-[var(--navy)]"
+                      checked={showName}
+                      onChange={(event) => {
+                        setShowName(event.target.checked);
+                      }}
+                    />
+                    {t('result.showName')}
+                  </label>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-success">
+                    <span className="inline-flex items-center gap-1">
+                      <Check aria-hidden="true" className="size-4" />
+                      {photoDeleted ? t('result.photoDeleted') : t('result.photoExpires')}
+                    </span>
+                    {!photoDeleted && photoId && (
+                      <button
+                        type="button"
+                        className="font-semibold text-primary underline-offset-4 hover:underline"
+                        onClick={() => void deletePhoto()}
+                        disabled={busy}
+                      >
+                        {t('result.deleteNow')}
+                      </button>
+                    )}
+                  </p>
+                  {!adjusted &&
+                    (adjusting ? (
+                      <div className="grid gap-2">
+                        <label className="grid gap-1 text-sm font-semibold">
+                          {t('result.adjustLabel')}
+                          <input
+                            className={field}
+                            value={note}
+                            maxLength={120}
+                            placeholder={t('result.adjustPlaceholder')}
+                            onChange={(event) => {
+                              setNote(event.target.value);
+                            }}
+                          />
+                        </label>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => void adjust()}
+                          disabled={busy || !note.trim()}
+                        >
+                          {busy && <Loader2 aria-hidden="true" className="animate-spin" />}
+                          {t('result.adjustSend')}
+                        </Button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="justify-self-start text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                        onClick={() => {
+                          setAdjusting(true);
+                        }}
+                      >
+                        {t('result.adjust')}
+                      </button>
+                    ))}
+                  {error && (
+                    <p role="alert" className="text-sm text-destructive">
+                      {error}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
             <Actions show={step === 3}>
               <Button
                 type="button"
@@ -678,6 +758,7 @@ function StepCard({
   step,
   title,
   locked,
+  summary,
   children,
 }: {
   number: Step;
@@ -685,6 +766,8 @@ function StepCard({
   title: string;
   /** Lo que dice el candado mientras no se abre. */
   locked: string;
+  /** Lo que queda a la vista cuando el paso ya está hecho (en lugar de todo el contenido). */
+  summary?: ReactNode;
   children: ReactNode;
 }) {
   const t = useTranslations('FreeCharacter');
@@ -697,7 +780,7 @@ function StepCard({
       className={cn(
         'flex min-w-0 flex-col gap-3 rounded-2xl bg-card p-5',
         active && 'border-2 border-action shadow-[0_8px_24px_rgb(38_50_74/0.10)]',
-        done && 'border border-success/40',
+        done && 'border border-success/40 lg:self-start',
         waiting && 'pointer-events-none border border-dashed border-border',
       )}
     >
@@ -714,22 +797,28 @@ function StepCard({
         </span>
         <h3 className="font-display text-xl font-semibold">{title}</h3>
       </div>
-      {waiting && <p className="sr-only">{t('lockedLabel', { step: locked })}</p>}
-      {/* Solo el contenido se apaga (inerte): el título y el candado se leen con buen contraste. */}
-      <div
-        className={cn(
-          'flex flex-1 flex-col gap-3 transition-[opacity,filter] duration-300',
-          waiting && 'opacity-50 grayscale select-none',
-        )}
-        inert={waiting}
-      >
-        {children}
-      </div>
-      {waiting && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Lock aria-hidden="true" className="size-4" />
-          {t(`unlock.${String(number) as '2' | '3' | '4'}`)}
-        </p>
+      {done && summary ? (
+        summary
+      ) : (
+        <>
+          {waiting && <p className="sr-only">{t('lockedLabel', { step: locked })}</p>}
+          {/* Solo el contenido se apaga (inerte): el título y el candado se leen con buen contraste. */}
+          <div
+            className={cn(
+              'flex flex-1 flex-col gap-3 transition-[opacity,filter] duration-300',
+              waiting && 'opacity-50 grayscale select-none',
+            )}
+            inert={waiting}
+          >
+            {children}
+          </div>
+          {waiting && (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Lock aria-hidden="true" className="size-4" />
+              {t(`unlock.${String(number) as '2' | '3' | '4'}`)}
+            </p>
+          )}
+        </>
       )}
     </li>
   );
@@ -738,7 +827,12 @@ function StepCard({
 /** Los botones de cada tarjeta, siempre al pie y a la misma altura. */
 function Actions({ show, children }: { show: boolean; children: ReactNode }) {
   if (!show) return null;
-  return <div className="mt-auto grid gap-2 pt-2">{children}</div>;
+  // minmax(0,1fr) + texto que puede bajar de línea: un botón largo nunca se sale de la tarjeta.
+  return (
+    <div className="mt-auto grid grid-cols-[minmax(0,1fr)] gap-2 pt-2 [&_a]:h-auto [&_a]:min-h-11 [&_a]:py-2.5 [&_a]:whitespace-normal [&_button]:h-auto [&_button]:min-h-11 [&_button]:py-2.5 [&_button]:whitespace-normal">
+      {children}
+    </div>
+  );
 }
 
 function shareLink(locale: string): string {

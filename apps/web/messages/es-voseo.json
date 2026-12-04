@@ -669,10 +669,14 @@
     },
     "result": {
       "yours": "Es tuyo: descargalo o compartilo gratis",
-      "adjust": "¿No se parece? Decinos qué cambiar"
+      "adjust": "¿No se parece? Decinos qué cambiar",
+      "desktopHint": "Abrimos WhatsApp Web y bajamos la imagen. Adjuntala en el chat con el clip 📎."
     },
     "story": {
-      "login": "Para crear su cuento completo, entrá con tu cuenta."
+      "login": "Creá tu cuenta gratis para empezar su cuento.",
+      "title": "Entrá gratis y empezá",
+      "locked": "Entrá gratis y empezá",
+      "enter": "Entrar gratis y empezar"
     },
     "card": {
       "brand": "Hecho con StoryNido · hacé el tuyo gratis en storynido.com",
