@@ -17,7 +17,6 @@ import {
   storedPanel,
   judgeGate,
   judgeGateMessage,
-  JUDGE_GATE_CODE,
   type StoredJudgePanel,
   ANY_COUNTRY,
   COLLECTIONS,
@@ -1513,14 +1512,30 @@ export function generationHandlers(deps: Deps): PipelineHandlers {
             continue;
           }
           if (!review) {
+            // Solo frena la entrega lo que es de seguridad (DECISIONS 384): una revisión que no
+            // responde deja el dibujo, que ya pasó la moderación al crearse.
+            if (!safetyBlocked && path) {
+              await qaEvent(ctx, 'page_accepted_with_issues', {
+                pageIndex: index,
+                attemptCount: attempts,
+                reason: 'review_unavailable',
+              });
+              finalImages.set(index, path);
+              return;
+            }
             await qaEvent(ctx, 'page_human_review', {
               pageIndex: index,
               attemptCount: attempts,
               repairCostUsdMicros: pageRepairCost,
               finalStatus: 'human_review',
-              reason: 'review_unavailable',
+              reason: safetyBlocked ? 'review_blocked' : 'review_unavailable',
             });
-            blocked.push({ index, reason: 'revisión automática no disponible' });
+            blocked.push({
+              index,
+              reason: safetyBlocked
+                ? 'revisión automática bloqueada por el filtro de seguridad'
+                : 'sin ilustración',
+            });
             return;
           }
           cost += await record(ctx, 'review', review.usage);
@@ -1585,10 +1600,9 @@ export function generationHandlers(deps: Deps): PipelineHandlers {
 
         // Un contacto físico siempre se intenta redibujar, aunque la revisión pida revisión manual.
         const contact = isContactIssue(review);
-        const unfixable =
-          review !== null &&
-          !contact &&
-          (review.status === 'human_review' || review.repairTarget === 'text_only');
+        // «Revisión manual» de la revisión (personaje equivocado) también se intenta redibujar:
+        // ya no hay una persona esperando, el libro sale con el mejor dibujo (DECISIONS 384).
+        const unfixable = review !== null && !contact && review.repairTarget === 'text_only';
         const canRepair =
           !unfixable &&
           attempts < limits.repairsPerPage &&
@@ -1596,6 +1610,20 @@ export function generationHandlers(deps: Deps): PipelineHandlers {
           repairCost < limits.repairBudgetUsdMicros;
         if (!canRepair) {
           const issues = review?.criticalIssues.join('; ') ?? '';
+          // Solo frena la entrega lo que es de seguridad (DECISIONS 384): el filtro de seguridad o
+          // un contacto físico que no se pudo sacar. Continuidad, ropa, colores, un secundario que
+          // falta o letras en el dibujo ya se intentaron reparar: el libro sale con el mejor
+          // dibujo que hay y queda registrado para mejorar el generador.
+          if (path && !isSafeRedraw(review) && !contact) {
+            await qaEvent(ctx, 'page_accepted_with_issues', {
+              pageIndex: index,
+              attemptCount: attempts,
+              repairCostUsdMicros: pageRepairCost,
+              reason: issues.slice(0, 200),
+            });
+            finalImages.set(index, path);
+            return;
+          }
           const reason = isSafeRedraw(review)
             ? 'revisión automática bloqueada por el filtro de seguridad'
             : issues
@@ -2270,13 +2298,19 @@ export function generationHandlers(deps: Deps): PipelineHandlers {
     if (gateOn && approval?.generation !== ctx.generation) {
       const gate = judgeGate(panel);
       if (!gate.pass) {
+        // La mesa opina de calidad, no de seguridad: ya no frena la entrega (DECISIONS 384, Sebas
+        // 4 dic: «eso pasa continuamente»). Queda registrado y avisado para mejorar el generador.
         await qaEvent(ctx, 'judge_gate_blocked', {
           score: panel?.score ?? 0,
           reasons: gate.reasons.join(' · ').slice(0, 200),
+          delivered: true,
         });
-        throw new HumanReviewError(
-          JUDGE_GATE_CODE,
-          judgeGateMessage(gate.reasons, panel?.fixes ?? []),
+        ctx.log.warn(
+          {
+            orderId: ctx.order.id,
+            message: judgeGateMessage(gate.reasons, panel?.fixes ?? []),
+          },
+          'judge panel below bar (delivered anyway)',
         );
       }
     } else if (gateOn && approval) {
