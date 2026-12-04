@@ -77,6 +77,8 @@ export const API_ERROR_CODES = [
   'photo_unreadable',
   /** Hace falta una cuenta (no alcanza la sesión anónima). */
   'account_required',
+  /** Personaje gratis: la conexión ya usó los de hoy (DECISIONS 379). */
+  'free_ip_limit',
   /** El libro no se puede imprimir en este destino (formato, páginas o cantidad). */
   'print_unavailable',
   /** El admin exige sesión con verificación en dos pasos. */

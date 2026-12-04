@@ -2863,7 +2863,7 @@ export class PreviewService {
       if (adjusting ? adjustments >= FREE_ADJUSTMENTS : drawings >= FREE_DRAWINGS) {
         throw freeLimit();
       }
-      if (!adjusting && usedByIp >= limits.freeCharacterPerIpPerDay) throw freeLimit();
+      if (!adjusting && usedByIp >= limits.freeCharacterPerIpPerDay) throw freeIpLimit();
       const expiresAt = new Date(Date.now() + 31 * 24 * 60 * 60 * 1000);
       tx.set(
         session,
@@ -3374,6 +3374,15 @@ function freeLimit() {
     429,
     'account_required',
     'Para seguir con su personaje, guárdalo en tu cuenta: es gratis y lo encuentras siempre.',
+  );
+}
+
+/** Tope por conexión y día: otro aviso, porque esta sesión todavía no tiene personaje. */
+function freeIpLimit() {
+  return new AppError(
+    429,
+    'free_ip_limit',
+    'Hoy ya se dibujaron los personajes gratis desde esta conexión. Crea tu cuenta gratis para dibujar el tuyo.',
   );
 }
 

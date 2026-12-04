@@ -193,6 +193,9 @@ export function FreeCharacter({
     if (cause instanceof ApiError && cause.code === 'account_required') {
       setNeedsAccount(true);
       setError(t('errors.account'));
+    } else if (cause instanceof ApiError && cause.code === 'free_ip_limit') {
+      setNeedsAccount(true);
+      setError(t('errors.ipLimit'));
     } else if (cause instanceof ApiError && cause.code === 'ai_budget_exhausted') {
       setError(t('errors.busy'));
     } else {

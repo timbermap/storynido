@@ -2869,7 +2869,8 @@
       "account": "Já desenhamos o personagem. Para continuar, salve na sua conta: é grátis.",
       "busy": "Hoje estamos desenhando muitos personagens. Tente de novo daqui a pouco.",
       "generic": "Não conseguimos desenhar. Tente de novo em um momento.",
-      "share": "Não conseguimos montar a imagem. Tente de novo."
+      "share": "Não conseguimos montar a imagem. Tente de novo.",
+      "ipLimit": "Os personagens grátis de hoje já foram desenhados nesta conexão. Crie sua conta grátis e desenhe o dele por lá."
     },
     "faqTitle": "Perguntas frequentes",
     "faq": {

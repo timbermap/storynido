@@ -2869,7 +2869,8 @@
       "account": "We already drew their character. To keep going, save it to your account: it's free.",
       "busy": "We're drawing lots of characters today. Try again in a little while.",
       "generic": "We couldn't draw it. Try again in a moment.",
-      "share": "We couldn't build the image. Try again."
+      "share": "We couldn't build the image. Try again.",
+      "ipLimit": "The free characters for today have already been drawn from this connection. Create your free account and draw theirs there."
     },
     "faqTitle": "Frequently asked questions",
     "faq": {
