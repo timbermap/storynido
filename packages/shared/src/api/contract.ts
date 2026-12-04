@@ -1934,6 +1934,15 @@ export const apiRoutes = {
     }),
     response: characterDrawingResponseSchema,
   },
+  getChildDrawing: {
+    method: 'GET',
+    path: '/v1/me/children/:childId/drawing',
+    access: 'user',
+    summary:
+      'El dibujo del personaje y el nuevo por aprobar, sin dibujar nada (el personaje gratis lo usa para volver a mostrarlo)',
+    params: z.object({ childId: z.string().min(1) }),
+    response: characterDrawingResponseSchema,
+  },
   acceptChildDrawing: {
     method: 'POST',
     path: '/v1/me/children/:childId/drawing/accept',

@@ -2503,7 +2503,7 @@ export class PreviewService {
       mustKeep: last?.mustKeep ?? (base.traits ? defaultMustKeep(base.traits) : []),
       canDraw: Boolean(avatar) || photoDoc !== null,
       // Personaje gratis (DECISIONS 379): la franja de marca la pone el navegador.
-      shareImageUrl: options.free ? await url(candidate?.imagePath) : null,
+      shareImageUrl: options.free ? await url(candidate?.imagePath ?? drawing?.imagePath) : null,
     };
   }
 

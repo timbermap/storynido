@@ -29,6 +29,50 @@ import { CHARACTER_CARD_SIZE, cardFileName, drawCharacterCard } from './characte
 
 export const FREE_CHARACTER_ID = 'personaje-gratis';
 
+/** Lo que este navegador recuerda del personaje gratis, para mostrarlo otra vez. */
+interface SavedCharacter {
+  childId: string;
+  name: string;
+  age: number;
+  photoId: string | null;
+}
+
+const SAVED_KEY = 'storynido.freeCharacter';
+
+function readCharacter(): SavedCharacter | null {
+  try {
+    const raw = window.localStorage.getItem(SAVED_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as Partial<SavedCharacter>;
+    return typeof value.childId === 'string' && typeof value.name === 'string'
+      ? {
+          childId: value.childId,
+          name: value.name,
+          age: typeof value.age === 'number' ? value.age : 4,
+          photoId: typeof value.photoId === 'string' ? value.photoId : null,
+        }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberCharacter(value: SavedCharacter) {
+  try {
+    window.localStorage.setItem(SAVED_KEY, JSON.stringify(value));
+  } catch {
+    // Sin almacenamiento (incógnito estricto): no pasa nada, solo no se recuerda.
+  }
+}
+
+function forgetCharacter() {
+  try {
+    window.localStorage.removeItem(SAVED_KEY);
+  } catch {
+    // idem
+  }
+}
+
 /** En escritorio, la tarjeta del paso activo es la más ancha (Sebas, 4 dic). */
 const STEP_COLUMNS: Record<Step, string> = {
   1: 'lg:grid-cols-[1.25fr_1fr_1fr_1fr]',
@@ -91,6 +135,21 @@ export function FreeCharacter({
   const input = useRef<HTMLInputElement>(null);
   const firstName = name.trim().split(/\s+/)[0] ?? '';
 
+  // Al volver a la página, su personaje sigue ahí (solo la sesión que lo dibujó puede verlo).
+  useEffect(() => {
+    const saved = readCharacter();
+    if (!saved) return;
+    const mounted = { current: true };
+    void (async () => {
+      const auth = getFirebaseAuth();
+      await auth.authStateReady();
+      if (mounted.current && auth.currentUser) await restore(saved);
+    })();
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   const photoUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(
     () => () => {
@@ -137,6 +196,29 @@ export function FreeCharacter({
       setError(t('errors.busy'));
     } else {
       setError(t('errors.generic'));
+    }
+  }
+
+  /** Vuelve a mostrar el personaje que este navegador ya dibujó (recargó o volvió más tarde). */
+  async function restore(saved: SavedCharacter): Promise<boolean> {
+    try {
+      const drawing = await api('getChildDrawing', { params: { childId: saved.childId } });
+      const url = drawing.shareImageUrl ?? drawing.candidateUrl ?? drawing.imageUrl;
+      if (!url) return false;
+      setName(saved.name);
+      setAge(saved.age);
+      setChildId(saved.childId);
+      setPhotoId(saved.photoId);
+      setImageUrl(url);
+      setShareUrl(url);
+      setConsent(true);
+      setError(null);
+      setNeedsAccount(false);
+      setStep(3);
+      return true;
+    } catch {
+      forgetCharacter();
+      return false;
     }
   }
 
@@ -190,8 +272,19 @@ export function FreeCharacter({
       const drawing = await api('generateChildDrawing', { params: { childId: id }, body: {} });
       setImageUrl(drawing.shareImageUrl ?? drawing.candidateUrl);
       setShareUrl(drawing.shareImageUrl ?? drawing.candidateUrl);
+      rememberCharacter({ childId: id, name: firstName, age, photoId: photo.id });
       setStep(3);
     } catch (cause) {
+      // Ya dibujó uno con este navegador: se lo mostramos en vez del aviso.
+      const saved = readCharacter();
+      if (
+        cause instanceof ApiError &&
+        cause.code === 'account_required' &&
+        saved &&
+        (await restore(saved))
+      ) {
+        return;
+      }
       explain(cause);
       setStep(1);
     }
