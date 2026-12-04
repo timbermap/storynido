@@ -2808,7 +2808,9 @@
       "consent": "I'm their parent or guardian. The photo is only used to draw them and is deleted in 24 h if I don't create an account.",
       "consentMore": "How we protect photos",
       "draw": "Draw {name}",
-      "drawNoName": "Type their name"
+      "drawNoName": "Type their name",
+      "summary": "{name}, {age} years old",
+      "consentGiven": "With your permission"
     },
     "drawing": {
       "title": "Creating their character",
@@ -2816,7 +2818,8 @@
       "photo": "Looking at their photo",
       "drawing": "Drawing them in watercolor",
       "likeness": "Checking the likeness",
-      "wait": "It takes about 30 seconds. Don't close this page."
+      "wait": "It takes about 30 seconds. Don't close this page.",
+      "summary": "Drawn and checked"
     },
     "result": {
       "title": "Their character",
@@ -2835,17 +2838,18 @@
       "adjustLabel": "What should we change?",
       "adjustPlaceholder": "For example: shorter hair",
       "adjustSend": "Adjust the drawing",
-      "story": "Create a story with {name}"
+      "story": "Create a story with {name}",
+      "desktopHint": "We opened WhatsApp Web and downloaded the image. Attach it in the chat with the clip 📎."
     },
     "story": {
-      "title": "Their story",
-      "locked": "Their story",
-      "login": "To create their full story, sign in to your account.",
+      "title": "Sign in free and start",
+      "locked": "Sign in free and start",
+      "login": "Create your free account to start their story.",
       "saved": "{name} and their drawing are saved there.",
       "yourChild": "Your little one",
       "price": "You see a free preview of their story before you pay.",
       "continue": "Continue with {name}'s story",
-      "enter": "Sign in and create their story",
+      "enter": "Sign in free and start",
       "back": "Back to their character"
     },
     "card": {

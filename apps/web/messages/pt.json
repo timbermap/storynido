@@ -2808,7 +2808,9 @@
       "consent": "Sou mãe, pai ou responsável. A foto é usada só para desenhá-lo e é apagada em 24 h se eu não criar uma conta.",
       "consentMore": "Como cuidamos das fotos",
       "draw": "Desenhar {name}",
-      "drawNoName": "Escreva o nome"
+      "drawNoName": "Escreva o nome",
+      "summary": "{name}, {age} anos",
+      "consentGiven": "Com a sua permissão"
     },
     "drawing": {
       "title": "Criando o personagem",
@@ -2816,7 +2818,8 @@
       "photo": "Olhamos a foto",
       "drawing": "Desenhamos em aquarela",
       "likeness": "Conferimos se parece",
-      "wait": "Leva uns 30 segundos. Não feche esta página."
+      "wait": "Leva uns 30 segundos. Não feche esta página.",
+      "summary": "Desenhado e revisado"
     },
     "result": {
       "title": "O personagem",
@@ -2835,17 +2838,18 @@
       "adjustLabel": "O que mudamos?",
       "adjustPlaceholder": "Por exemplo: cabelo mais curto",
       "adjustSend": "Ajustar o desenho",
-      "story": "Criar a história de {name}"
+      "story": "Criar a história de {name}",
+      "desktopHint": "Abrimos o WhatsApp Web e baixamos a imagem. Anexe no chat com o clipe 📎."
     },
     "story": {
-      "title": "A história",
-      "locked": "A história",
-      "login": "Para criar a história completa, entre na sua conta.",
+      "title": "Entre grátis e comece",
+      "locked": "Entre grátis e comece",
+      "login": "Crie sua conta grátis para começar a história.",
       "saved": "{name} e o desenho ficam salvos lá.",
       "yourChild": "Seu pequeno",
       "price": "Antes de pagar você vê uma prévia grátis da história.",
       "continue": "Seguir com a história de {name}",
-      "enter": "Entrar e criar a história",
+      "enter": "Entrar grátis e começar",
       "back": "Voltar ao personagem"
     },
     "card": {
