@@ -1015,6 +1015,11 @@ export type CharacterDrawing = z.infer<typeof characterDrawingSchema>;
 export const characterDrawingResponseSchema = characterDrawingSchema.extend({
   /** El dibujo actual del personaje (URL firmada, 30 min). */
   imageUrl: z.string().nullable(),
+  /**
+   * Personaje gratis sin cuenta (DECISIONS 379): el dibujo nuevo sin la marca de agua en mosaico,
+   * para armar en el navegador la imagen con la franja de StoryNido. Null con cuenta.
+   */
+  shareImageUrl: z.string().nullable().default(null),
 });
 
 export const signedUploadSchema = z.object({

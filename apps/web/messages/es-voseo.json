@@ -655,5 +655,46 @@
   },
   "Reader": {
     "failed": "No pudimos abrir el cuento. Revisá tu conexión e intentá de nuevo."
+  },
+  "FreeCharacter": {
+    "metaDescription": "Subí una foto y en unos 30 segundos ves a tu hijo dibujado como personaje de cuento. Gratis, sin crear cuenta, y la foto se borra sola.",
+    "title": "Mirá a tu peque como <hl>personaje de cuento</hl>",
+    "lead": "Subí una foto y en unos 30 segundos lo ves dibujado. Cada paso se abre cuando terminás el anterior.",
+    "photo": {
+      "drawNoName": "Escribí su nombre"
+    },
+    "drawing": {
+      "wait": "Tarda unos 30 segundos. No cierres esta página."
+    },
+    "result": {
+      "yours": "Es tuyo: descargalo o compartilo gratis",
+      "adjust": "¿No se parece? Decinos qué cambiar"
+    },
+    "story": {
+      "login": "Para crear su cuento completo, entrá con tu cuenta."
+    },
+    "card": {
+      "brand": "Hecho con StoryNido · hacé el tuyo gratis en storynido.com",
+      "message": "Mirá a mi peque como personaje de cuento. Hacé el del tuyo gratis: {url}"
+    },
+    "errors": {
+      "badType": "Ese formato no sirve. Usá una foto JPG, PNG o WebP.",
+      "account": "Ya dibujamos su personaje. Para seguir, guardalo en tu cuenta: es gratis.",
+      "busy": "Hoy dibujamos muchos personajes. Probá de nuevo en un rato.",
+      "generic": "No pudimos dibujarlo. Probá de nuevo en un momento.",
+      "share": "No pudimos armar la imagen. Probá de nuevo."
+    },
+    "faq": {
+      "photo": {
+        "a": "La usa solo la IA que lo dibuja; nadie más la ve. Usamos modelos que no entrenan con las fotos. Si no creás una cuenta, se borra sola a las 24 horas, y podés borrarla antes con «Borrarla ya». Nunca aparece en el cuento ni en la imagen que compartís."
+      },
+      "share": {
+        "a": "Solo el dibujo, con una franja de StoryNido abajo. Podés ocultar su nombre. La foto real nunca sale de nuestro servidor."
+      },
+      "story": {
+        "a": "Tocá «Crear su cuento», entrá con Google o con tu correo y seguí: su personaje ya queda guardado en tu cuenta."
+      }
+    },
+    "heroLink": "Dibujá a tu peque gratis"
   }
 }

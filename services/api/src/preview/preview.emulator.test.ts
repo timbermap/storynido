@@ -879,7 +879,12 @@ describe('vista previa', () => {
     expect(off.json<{ error: { code: string } }>().error.code).toBe('ai_budget_exhausted');
     // Encendido: su dibujo y un ajuste; después pide guardarlo en una cuenta.
     await setAiConfig({ freeCharacterDailyBudgetUsd: 3 });
-    expect((await call({})).statusCode).toBe(200);
+    const drawn = await call({});
+    expect(drawn.statusCode).toBe(200);
+    // Sin la marca en mosaico: la franja de StoryNido la pone el navegador.
+    expect(drawn.json<{ shareImageUrl: string | null }>().shareImageUrl).toEqual(
+      expect.any(String),
+    );
     expect((await call({ note: 'que se vea más chico' })).statusCode).toBe(200);
     const more = await call({});
     expect(more.statusCode).toBe(429);

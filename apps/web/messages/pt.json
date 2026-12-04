@@ -2781,5 +2781,103 @@
       "late": "Demorando mais do que o normal, seguimos",
       "leave": "Não precisa esperar aqui: avisamos por e-mail assim que estiver pronto."
     }
+  },
+  "FreeCharacter": {
+    "metaTitle": "Seu filho como personagem de história, grátis",
+    "metaDescription": "Envie uma foto e em uns 30 segundos veja seu filho desenhado como personagem de história. Grátis, sem criar conta, e a foto se apaga sozinha.",
+    "kicker": "Grátis · sem criar conta",
+    "title": "Veja seu pequeno como <hl>personagem de história</hl>",
+    "lead": "Envie uma foto e em uns 30 segundos você o vê desenhado. Cada passo abre quando você termina o anterior.",
+    "restart": "Começar de novo",
+    "lockedLabel": "Ainda não: {step}",
+    "unlock": {
+      "2": "Começa ao tocar em «Desenhar»",
+      "3": "Você vai ver em alguns segundos",
+      "4": "Abre quando você vir o personagem"
+    },
+    "photo": {
+      "title": "A foto",
+      "name": "Nome",
+      "age": "Idade",
+      "choose": "Escolher uma foto",
+      "hint": "De frente, com boa luz e só a criança",
+      "change": "Trocar foto",
+      "onlyAi": "Só a IA que desenha usa a foto",
+      "consent": "Sou mãe, pai ou responsável. A foto é usada só para desenhá-lo e é apagada em 24 h se eu não criar uma conta.",
+      "consentMore": "Como cuidamos das fotos",
+      "draw": "Desenhar {name}",
+      "drawNoName": "Escreva o nome"
+    },
+    "drawing": {
+      "title": "Criando o personagem",
+      "locked": "Criando o personagem",
+      "photo": "Olhamos a foto",
+      "drawing": "Desenhamos em aquarela",
+      "likeness": "Conferimos se parece",
+      "wait": "Leva uns 30 segundos. Não feche esta página."
+    },
+    "result": {
+      "title": "O personagem",
+      "locked": "O personagem",
+      "alt": "{name} desenhado como personagem de história",
+      "mystery": "Como vai ficar?",
+      "band": "Feito com StoryNido",
+      "yours": "É seu: baixe ou compartilhe grátis",
+      "whatsapp": "WhatsApp",
+      "download": "Baixar",
+      "showName": "Mostrar o nome na imagem",
+      "photoExpires": "A foto é apagada em 24 h",
+      "photoDeleted": "A foto já foi apagada",
+      "deleteNow": "Apagar agora",
+      "adjust": "Não ficou parecido? Diga o que mudar",
+      "adjustLabel": "O que mudamos?",
+      "adjustPlaceholder": "Por exemplo: cabelo mais curto",
+      "adjustSend": "Ajustar o desenho",
+      "story": "Criar a história de {name}"
+    },
+    "story": {
+      "title": "A história",
+      "locked": "A história",
+      "login": "Para criar a história completa, entre na sua conta.",
+      "saved": "{name} e o desenho ficam salvos lá.",
+      "yourChild": "Seu pequeno",
+      "price": "Antes de pagar você vê uma prévia grátis da história.",
+      "continue": "Seguir com a história de {name}",
+      "enter": "Entrar e criar a história",
+      "back": "Voltar ao personagem"
+    },
+    "card": {
+      "tagline": "já é personagem de história",
+      "brand": "Feito com StoryNido · faça o seu grátis em storynido.com",
+      "message": "Olha meu pequeno como personagem de história. Faça o do seu grátis: {url}"
+    },
+    "errors": {
+      "badType": "Esse formato não serve. Use uma foto JPG, PNG ou WebP.",
+      "tooLarge": "A foto passa de 15 MB.",
+      "account": "Já desenhamos o personagem. Para continuar, salve na sua conta: é grátis.",
+      "busy": "Hoje estamos desenhando muitos personagens. Tente de novo daqui a pouco.",
+      "generic": "Não conseguimos desenhar. Tente de novo em um momento.",
+      "share": "Não conseguimos montar a imagem. Tente de novo."
+    },
+    "faqTitle": "Perguntas frequentes",
+    "faq": {
+      "free": {
+        "q": "É grátis mesmo?",
+        "a": "Sim. O personagem, o download e o envio pelo WhatsApp são grátis e não precisa criar conta. Só a história completa tem preço, e antes de pagar você vê uma prévia grátis."
+      },
+      "photo": {
+        "q": "O que acontece com a foto do meu filho?",
+        "a": "Só a IA que desenha usa a foto; ninguém mais vê. Usamos modelos que não treinam com as fotos. Sem conta, ela se apaga sozinha em 24 horas, e você pode apagar antes com «Apagar agora». Nunca aparece na história nem na imagem que você compartilha."
+      },
+      "share": {
+        "q": "O que é compartilhado?",
+        "a": "Só o desenho, com uma faixa do StoryNido embaixo. Você pode esconder o nome. A foto real nunca sai do nosso servidor."
+      },
+      "story": {
+        "q": "E se eu quiser a história?",
+        "a": "Toque em «Criar a história», entre com Google ou e-mail e siga: o personagem já fica salvo na sua conta."
+      }
+    },
+    "heroLink": "Desenhe seu filho grátis"
   }
 }

@@ -2477,7 +2477,7 @@ export class PreviewService {
   }
 
   /** Estado del dibujo del personaje: el actual, uno nuevo por aprobar y si se puede crear. */
-  async childDrawing(uid: string, childId: string) {
+  async childDrawing(uid: string, childId: string, options: { free?: boolean } = {}) {
     const { child } = await this.ownedChild(uid, childId);
     const storage = this.providers.storage();
     const url = async (path: unknown) =>
@@ -2502,6 +2502,8 @@ export class PreviewService {
       traits: last?.traits ?? base.traits,
       mustKeep: last?.mustKeep ?? (base.traits ? defaultMustKeep(base.traits) : []),
       canDraw: Boolean(avatar) || photoDoc !== null,
+      // Personaje gratis (DECISIONS 379): la franja de marca la pone el navegador.
+      shareImageUrl: options.free ? await url(candidate?.imagePath) : null,
     };
   }
 
@@ -2712,7 +2714,7 @@ export class PreviewService {
       await this.auditAiError('character_drawing', childId, error);
       throw error instanceof AppError ? error : generationFailed(error);
     }
-    return this.childDrawing(uid, childId);
+    return this.childDrawing(uid, childId, { free });
   }
 
   /** «Usar este dibujo»: pasa a ser el del personaje y la referencia de sus próximos cuentos. */

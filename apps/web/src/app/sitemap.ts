@@ -50,6 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entry(() => '/stories', 0.9),
     ...entry(() => '/families/stories', 0.9),
     ...entry(() => '/how-it-works', 0.8),
+    ...entry(() => '/free-character', 0.8),
     ...entry(() => '/events/themes', 0.8),
     ...OCCASION_KEYS.flatMap((key) =>
       entry(

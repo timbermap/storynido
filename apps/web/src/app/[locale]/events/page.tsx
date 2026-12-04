@@ -1,3 +1,4 @@
+import { FreeCharacter } from '@/components/free-character/free-character';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -127,6 +128,7 @@ export default async function EventsPage({ params }: Props) {
           </HeroArt>
         }
       />
+      <FreeCharacter />
       <PartyValue coverImage={heroStory?.coverImage} />
       <section className="bg-white py-20 lg:py-24">
         <div className="container-page">

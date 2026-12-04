@@ -17,6 +17,15 @@ describe('volver al creador después de entrar', () => {
     expect(creatorReturn('/es/ingresar')).toBeNull();
   });
 
+  it('vuelve a «Crear su cuento con…» del personaje gratis', () => {
+    expect(creatorReturn('/es/nuevo?personaje=abc_123')).toBe('/es/nuevo?personaje=abc_123');
+    expect(creatorReturn('/es/ingresar?next=%2Fpt%2Fnovo%3Fpersonaje%3Dx1')).toBe(
+      '/pt/novo?personaje=x1',
+    );
+    expect(creatorReturn('/es/nuevo')).toBeNull();
+    expect(creatorReturn('/es/nuevo?personaje=a%2Fb')).toBeNull();
+  });
+
   it('nunca sale del sitio', () => {
     expect(creatorReturn('//otro.com/es/crear')).toBeNull();
     expect(creatorReturn('https://otro.com/es/crear')).toBeNull();
