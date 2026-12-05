@@ -74,7 +74,7 @@ export function CharacterProfile({ childId }: { childId: string }) {
     if (!loading && !signedIn) router.replace('/login');
   }, [loading, signedIn, router]);
 
-  // Viene de «Agregar a otro chico» con fotos que no sirvieron: se avisa con sus motivos.
+  // Viene de «Agregar otro personaje» con fotos que no sirvieron: se avisa con sus motivos.
   const searchParams = useSearchParams();
   const rejectedFromForm = searchParams.get('rechazadas');
   // Viene de «Ajustar el parecido» en una muestra: al terminar, se vuelve a esa muestra.

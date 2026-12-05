@@ -600,7 +600,7 @@
       "loadFailed": "No pudimos cargar tus cuentos en proceso. Recarga la página para intentarlo de nuevo.",
       "start": "Comenzar",
       "tabCharacters": "Personajes",
-      "charactersNote": "Tus chicos y sus personajes. Puedes cambiar su nombre y edad, crear su dibujo o borrar sus datos.",
+      "charactersNote": "Las personas de tus cuentos y sus personajes. Puedes cambiar su nombre y edad, crear su dibujo o borrar sus datos.",
       "charactersEmpty": "Todavía no creaste ningún personaje.",
       "charactersAge": "{age} años",
       "characterEdit": "Editar",
@@ -709,7 +709,7 @@
           "stories": "{count, plural, =0 {Sin cuentos todavía} one {# cuento} other {# cuentos}}",
           "likes": "Lo que le gusta",
           "delete": "Borrar a {name}",
-          "add": "Agregar a otro chico",
+          "add": "Agregar otro personaje",
           "addText": "Guarda sus datos y su foto; después decides si crear un cuento."
         },
         "ideas": {
@@ -754,7 +754,7 @@
           },
           "characters": {
             "title": "Personajes",
-            "text": "Los chicos de tus cuentos, para crearles otra aventura."
+            "text": "Las personas de tus cuentos, para crearles otra aventura."
           },
           "cta": "Crear una vista previa gratis",
           "kit": "Diseñar un kit de celebración",
@@ -806,7 +806,7 @@
       },
       "newCharacter": {
         "back": "Volver a Personajes",
-        "title": "Agregar a otro chico",
+        "title": "Agregar otro personaje",
         "text": "Guarda sus datos y su foto (o sus rasgos). Después creas su dibujo o un cuento con su personaje cuando quieras.",
         "likesPlaceholder": "Por ejemplo: dinosaurios, pintar, el mar",
         "looks": "¿Cómo lo dibujamos?",

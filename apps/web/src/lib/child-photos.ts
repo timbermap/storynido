@@ -4,7 +4,7 @@ import { api } from '@/lib/api';
 
 /**
  * Sube una foto solo para el personaje (sin cuento): consentimiento, URL firmada, subida y
- * validación. La usan «Agregar a otro chico» y el perfil del personaje.
+ * validación. La usan «Agregar otro personaje» y el perfil del personaje.
  */
 export async function uploadChildPhoto(childId: string, photo: File, locale: Locale) {
   const { consentId } = await api('createConsent', {

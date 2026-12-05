@@ -20,7 +20,7 @@ export interface PhotoTile {
 /**
  * Fotos del personaje como miniaturas cuadradas con su X, y una baldosa «+ Agregar foto» mientras
  * haya lugar. El consentimiento se pide al tocar la baldosa (una vez), en un diálogo chico: la
- * tarjeta no muestra el checkbox si no se va a subir nada. Lo usan el perfil y «Agregar a otro chico».
+ * tarjeta no muestra el checkbox si no se va a subir nada. Lo usan el perfil y «Agregar otro personaje».
  */
 export function PhotoTiles({
   inputId,
