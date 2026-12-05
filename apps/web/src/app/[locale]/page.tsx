@@ -127,6 +127,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               photoAlt={t('hero.scenePhotoAlt')}
               photoLabel={t('hero.scenePhotoLabel')}
               characterLabel={t('hero.sceneCharacterLabel')}
+              coverTitles={{
+                main: t('hero.coverTitleMain'),
+                left: t('hero.coverTitleLeft'),
+                right: t('hero.coverTitleRight'),
+              }}
               caption={t('formats.caption')}
             />{' '}
           </div>

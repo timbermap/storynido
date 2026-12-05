@@ -879,14 +879,15 @@ export function FreeCharacter({
               </figure>
             </StepCard>
 
-            {/* 4 · Su cuento: el cuento completo pide cuenta. */}
+            {/* 4 · Su libro: pide cuenta. La foto del libro va nítida aunque el paso esté cerrado: es
+                lo que deja claro que el personaje es para un libro (mesa, 5 dic). */}
             <StepCard number={4} step={step} title={t('story.title')} locked={t('story.locked')}>
               <figure className="overflow-hidden rounded-xl">
                 {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
                 <img
                   src="/brand/hero-libro.webp"
                   alt=""
-                  className="aspect-[16/10] w-full object-cover blur-[3px]"
+                  className="aspect-[16/10] w-full object-cover"
                 />
               </figure>
               <p className="text-sm leading-relaxed">

@@ -145,7 +145,7 @@
       "choose": "Choose who it is for",
       "digitalNote": "Instantly, to read on screen",
       "printedNote": "Shipped by country",
-      "homeHeadline": "Every child, the hero of <hl>a one-of-a-kind story</hl>.",
+      "homeHeadline": "Every child, the hero of <hl>their own book</hl>.",
       "script": "Stories that inspire, teach and stay with you forever.",
       "exploreStories": "Browse stories",
       "homeKicker": "From their photo to their book",
@@ -158,12 +158,15 @@
       "photoAlt": "On a wooden kitchen table, a polaroid of five-year-old Tomás laughing in his red glasses, and next to it the printed book open to the page where the same Tomás flies a cardboard rocket.",
       "pageAlt": "Illustration of a girl with bangs standing on a hill with her arms wide open, shouting with joy.",
       "familiasPhotoAlt": "A 6-year-old girl laughs and points toward the book.",
-      "sceneBookAlt": "Covers of three sample stories; on the front one, a boy with glasses rides a cardboard rocket.",
+      "sceneBookAlt": "Three sample books with their titles on the cover; on the front one, a boy with glasses rides a cardboard rocket.",
       "scenePhotoAlt": "Sample photo of a laughing 5-year-old boy with red glasses.",
       "sceneCharacterAlt": "The same boy drawn as the story’s character.",
       "scenePhotoLabel": "their photo",
-      "sceneCharacterLabel": "their character",
-      "homeLeadDigital": "Upload a photo, pick the adventure together and in minutes you see their illustrated story. If you love it, you get it as a digital book instantly. The printed book is coming soon."
+      "sceneCharacterLabel": "their book",
+      "homeLeadDigital": "Upload a photo, pick the adventure together and in minutes you see their illustrated story. If you love it, you get it as a digital book instantly. The printed book is coming soon.",
+      "coverTitleMain": "Max and the Cardboard Rocket",
+      "coverTitleLeft": "Leo in Dinosaur Valley",
+      "coverTitleRight": "Sophie and the Enchanted Kingdom"
     },
     "trust": {
       "preview": "Free preview before you pay",
@@ -2790,9 +2793,9 @@
   "FreeCharacter": {
     "metaTitle": "Your child as a storybook character, free",
     "metaDescription": "Upload a photo and in about 30 seconds see your child drawn as a storybook character. Free, no account needed, and the photo deletes itself.",
-    "kicker": "Free · no account needed",
-    "title": "See your little one as a <hl>storybook character</hl>",
-    "lead": "Upload a photo and see them drawn in about 30 seconds. Each step opens when you finish the one before.",
+    "kicker": "Step 1 of their book · free · no account needed",
+    "title": "Their book starts with <hl>their character</hl>",
+    "lead": "Upload a photo and see them drawn in about 30 seconds. That character becomes the hero of their illustrated book.",
     "restart": "Start over",
     "lockedLabel": "Not yet: {step}",
     "unlock": {
@@ -2841,24 +2844,24 @@
       "adjustLabel": "What should we change?",
       "adjustPlaceholder": "For example: shorter hair",
       "adjustSend": "Adjust the drawing",
-      "story": "Create a story with {name}",
+      "story": "Create their book with {name}",
       "desktopHint": "We opened WhatsApp Web and downloaded the image. Attach it in the chat with the clip 📎.",
       "heading": "Here’s {name}!"
     },
     "story": {
-      "title": "Sign in free and start",
-      "locked": "Sign in free and start",
-      "login": "Create your free account to start their story.",
+      "title": "Their book",
+      "locked": "Their book",
+      "login": "Create your free account and we make their illustrated book, with their character on every page.",
       "saved": "{name} and their drawing are saved there.",
       "yourChild": "Your little one",
-      "price": "You see a free preview of their story before you pay.",
-      "continue": "Continue with {name}'s story",
-      "enter": "Sign in free and start",
+      "price": "You see a free preview of their book before you pay.",
+      "continue": "Continue with {name}'s book",
+      "enter": "Create their book free",
       "back": "Back to their character",
       "seqPhoto": "Their photo",
       "seqCharacter": "Their character",
-      "seqStory": "Their story",
-      "next": "Next: their story"
+      "seqStory": "Their book",
+      "next": "Next: their book"
     },
     "card": {
       "tagline": "is now a storybook character",
@@ -2890,10 +2893,10 @@
       },
       "story": {
         "q": "What if I want the story?",
-        "a": "Tap «Create a story», sign in with Google or your email and keep going: their character is already saved in your account."
+        "a": "Tap «Create their book», sign in with Google or your email and keep going: their character is already saved in your account."
       }
     },
-    "heroLink": "Draw your child for free",
+    "heroLink": "Start with their character, free",
     "progress": "Your progress"
   }
 }

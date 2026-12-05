@@ -224,14 +224,20 @@ export function HeroCovers({
   photoAlt,
   photoLabel,
   characterLabel,
+  coverTitles,
   caption,
 }: {
   bookAlt: string;
   photoAlt: string;
   photoLabel: string;
   characterLabel: string;
+  /** Títulos en la franja de arriba de cada tapa, para que se lean como libros y no como dibujos sueltos. */
+  coverTitles?: { main: string; left: string; right: string };
   caption?: string;
 }) {
+  // Las tapas de muestra traen la franja del título vacía (el título se compone aparte): acá lo ponemos.
+  const title =
+    'pointer-events-none absolute inset-x-0 top-0 flex h-[21%] items-center justify-center px-[9%] text-center font-display leading-[1.08] font-semibold text-balance';
   const cover =
     'absolute overflow-hidden rounded-[3px_10px_10px_3px] shadow-[0_1px_0_rgb(0_0_0/0.06),0_30px_60px_-22px_rgb(29_39_64/0.45),inset_6px_0_0_rgb(0_0_0/0.08)]';
   return (
@@ -246,6 +252,14 @@ export function HeroCovers({
           sizes="(min-width: 1024px) 240px, 40vw"
           tone="bg-[#bfe3d3]"
         />
+        {coverTitles && (
+          <span
+            aria-hidden="true"
+            className={`${title} text-[clamp(0.6rem,1.15vw,0.85rem)] text-navy`}
+          >
+            {coverTitles.left}
+          </span>
+        )}
       </div>
       <div className={`${cover} top-[24%] right-0 z-[1] w-[40%] rotate-[8deg]`}>
         <ImageSlot
@@ -257,6 +271,14 @@ export function HeroCovers({
           sizes="(min-width: 1024px) 220px, 36vw"
           tone="bg-[#d9d3ef]"
         />
+        {coverTitles && (
+          <span
+            aria-hidden="true"
+            className={`${title} text-[clamp(0.58rem,1.05vw,0.8rem)] text-navy`}
+          >
+            {coverTitles.right}
+          </span>
+        )}
       </div>
       <div className={`${cover} top-0 left-[25%] z-[3] w-[54%] rotate-[2deg]`}>
         <ImageSlot
@@ -268,6 +290,14 @@ export function HeroCovers({
           sizes="(min-width: 1024px) 300px, 50vw"
           tone="bg-[#26324a]"
         />
+        {coverTitles && (
+          <span
+            aria-hidden="true"
+            className={`${title} text-[clamp(0.85rem,1.7vw,1.3rem)] text-white`}
+          >
+            {coverTitles.main}
+          </span>
+        )}
       </div>
       <div className="absolute bottom-0 left-[4%] z-[4] w-[27%] -rotate-[4deg] bg-white p-[2.4%] pb-[8%] shadow-[0_18px_40px_-16px_rgb(29_39_64/0.5)]">
         <ImageSlot
