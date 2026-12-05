@@ -14,6 +14,8 @@ import {
   hasTouch,
   touchPages,
   unnamedFriendPages,
+  oddSynonyms,
+  outfitListPages,
 } from './story-checks';
 
 const pages = (...texts: string[]) => texts.map((text) => ({ text }));
@@ -244,5 +246,33 @@ describe('nombres de otros chicos de la cuenta', () => {
     expect(
       craft.issues.some((issue) => issue.includes('«Renata» (página 1) no es de este pedido')),
     ).toBe(true);
+  });
+});
+
+describe('libro de Sebas (4 dic 2026): ficha copiada y sinónimos de la pelota', () => {
+  const book = pages(
+    'Twelve-year-old Sebas kicked his soccer ball. He wore his dark baseball cap with a patch, a charcoal crew-neck t-shirt, a dark beaded necklace, and a silver chain.',
+    'He tried to flick the sphere sideways, but he held onto the leather for too long.',
+    'Sebas put on the team jersey and ran onto the field.',
+  );
+
+  it('marca la página que enumera la ropa y no la que solo dice que se cambió', () => {
+    expect(outfitListPages(book, 'en')).toEqual([1]);
+    expect(
+      outfitListPages(pages('Se puso la gorra, la remera gris, el collar y la cadena.'), 'es'),
+    ).toEqual([1]);
+    expect(outfitListPages(pages('Jugaba al tenis con su gorra nueva.'), 'es')).toEqual([]);
+  });
+
+  it('encuentra los sinónimos rebuscados', () => {
+    expect(oddSynonyms(book, 'en')).toEqual(['the sphere', 'the leather']);
+    expect(oddSynonyms(pages('Pateó el esférico con fuerza.'), 'es')).toEqual(['el esferico']);
+    expect(oddSynonyms(pages('La pelota rodó hasta el arco.'), 'es')).toEqual([]);
+  });
+
+  it('los suma a la lista de la revisión', () => {
+    const found = storyCraftIssues({ pages: book, age: 12, language: 'en' });
+    expect(found.issues.some((issue) => issue.includes('the sphere'))).toBe(true);
+    expect(found.issues.some((issue) => issue.includes('enumera la ropa'))).toBe(true);
   });
 });

@@ -407,6 +407,134 @@ export function adultWords(pages: readonly CraftPage[], language: Locale): strin
 }
 
 /**
+ * Sinónimos rebuscados para no repetir (libro de Sebas, 4 dic 2026: «the sphere», «the leather»
+ * por la pelota). Frases en minúsculas y sin tildes.
+ */
+const ODD_SYNONYMS: Record<Locale, readonly string[]> = {
+  es: ['el esferico', 'la esfera', 'el cuero', 'la redonda', 'el balompie'],
+  en: ['the sphere', 'the leather', 'the orb', 'the spherical'],
+  pt: ['o esferico', 'a esfera', 'o couro', 'a redonda', 'a gorduchinha'],
+};
+
+export function oddSynonyms(pages: readonly CraftPage[], language: Locale): string[] {
+  const text = pages.map((page) => words(fold(page.text)).join(' ')).join(' | ');
+  return ODD_SYNONYMS[language].filter((phrase) =>
+    new RegExp(`(?:^|[^\\p{L}])${phrase}(?![\\p{L}])`, 'u').test(text),
+  );
+}
+
+/**
+ * Ropa contada como una ficha (libro de Sebas, 4 dic 2026: «gorra oscura con un parche, remera
+ * gris, collar de cuentas y cadena plateada» en tres páginas). Una página que nombra 3 prendas o
+ * accesorios distintos enumera ropa: eso lo muestra el dibujo.
+ */
+const GARMENTS: Record<Locale, readonly string[]> = {
+  es: [
+    'gorra',
+    'gorro',
+    'sombrero',
+    'remera',
+    'camiseta',
+    'camisa',
+    'buzo',
+    'sudadera',
+    'campera',
+    'chaqueta',
+    'chamarra',
+    'sueter',
+    'pantalon',
+    'pantalones',
+    'short',
+    'shorts',
+    'bermuda',
+    'falda',
+    'pollera',
+    'vestido',
+    'medias',
+    'calcetines',
+    'zapatillas',
+    'zapatos',
+    'botas',
+    'collar',
+    'cadena',
+    'pulsera',
+    'anillo',
+    'aros',
+    'aretes',
+    'mochila',
+    'jean',
+    'jeans',
+    'overol',
+  ],
+  en: [
+    'cap',
+    'hat',
+    't-shirt',
+    'tshirt',
+    'shirt',
+    'hoodie',
+    'sweater',
+    'sweatshirt',
+    'jacket',
+    'trousers',
+    'pants',
+    'jeans',
+    'shorts',
+    'skirt',
+    'dress',
+    'socks',
+    'sneakers',
+    'trainers',
+    'shoes',
+    'boots',
+    'necklace',
+    'chain',
+    'bracelet',
+    'earrings',
+    'backpack',
+    'overalls',
+  ],
+  pt: [
+    'bone',
+    'chapeu',
+    'camiseta',
+    'camisa',
+    'moletom',
+    'casaco',
+    'jaqueta',
+    'calca',
+    'bermuda',
+    'shorts',
+    'saia',
+    'vestido',
+    'meias',
+    'sapatos',
+    'botas',
+    'colar',
+    'corrente',
+    'pulseira',
+    'anel',
+    'brincos',
+    'mochila',
+    'jeans',
+    'macacao',
+  ],
+};
+export const OUTFIT_LIST_MIN = 3;
+
+export function outfitListPages(pages: readonly CraftPage[], language: Locale): number[] {
+  const garments = new Set(GARMENTS[language]);
+  const found: number[] = [];
+  pages.forEach((page, index) => {
+    const seen = new Set(
+      (fold(page.text).match(/[\p{L}-]+/gu) ?? []).filter((word) => garments.has(word)),
+    );
+    if (seen.size >= OUTFIT_LIST_MIN) found.push(index + 1);
+  });
+  return found;
+}
+
+/**
  * Un amigo que vuelve sin nombre (DECISIONS 329): «mi compañero» o «el amigo» en dos páginas o más.
  */
 const UNNAMED_FRIEND: Record<Locale, RegExp> = {
@@ -497,7 +625,7 @@ export function storyCraftIssues(input: {
   for (const item of repeated) {
     issues.push(
       item.page === null
-        ? `La palabra «${item.word}» aparece ${String(item.count)} veces en el libro: cambia algunas por sinónimos o reescribe la frase.`
+        ? `La palabra «${item.word}» aparece ${String(item.count)} veces en el libro: reescribe algunas frases o usa un pronombre; si es un objeto o un lugar del cuento, se sigue llamando igual (nunca un sinónimo rebuscado como «el esférico» por la pelota).`
         : `La palabra «${item.word}» aparece ${String(item.count)} veces en la página ${String(item.page)}: reescribe esa página para no repetirla.`,
     );
   }
@@ -544,6 +672,18 @@ export function storyCraftIssues(input: {
       `Palabras de adulto (${adult.map((word) => `«${word}…»`).join(', ')}): cámbialas por palabras que usa un chico de ${String(input.age)} años.`,
     );
   }
+  const odd = oddSynonyms(input.pages, input.language);
+  if (odd.length > 0) {
+    issues.push(
+      `Sinónimos rebuscados (${odd.map((phrase) => `«${phrase}»`).join(', ')}): cada objeto se llama siempre igual («la pelota», «the ball»); si se repite, usa un pronombre o reescribe la frase.`,
+    );
+  }
+  const outfits = outfitListPages(input.pages, input.language);
+  if (outfits.length > 0) {
+    issues.push(
+      `La página ${outfits.join(', ')} enumera la ropa o los accesorios del protagonista como una ficha: sácalo (el dibujo ya lo muestra). Si se cambia de ropa, alcanza con decirlo en pocas palabras («se puso la camiseta del equipo»), sin contar dónde deja la otra.`,
+    );
+  }
   const unnamed = unnamedFriendPages(input.pages, input.language);
   if (unnamed.length > 0) {
     issues.push(
@@ -572,6 +712,8 @@ export function storyCraftIssues(input: {
       (refrain && withRefrain.length < neededRefrain ? 1 : 0) +
       phrases.length +
       adult.length +
+      odd.length +
+      outfits.length +
       unnamed.length +
       headings.missing.length +
       headings.repeated.length,

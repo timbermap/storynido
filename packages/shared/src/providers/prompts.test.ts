@@ -89,6 +89,18 @@ describe('plantillas de prompts', () => {
     const prompt = buildStoryPrompt({ ...base, protagonistOutfit: 'pale blue pajamas' });
     expect(prompt).toContain('es la de su dibujo: pale blue pajamas');
     expect(prompt).toContain('nunca inventes otra prenda, color ni estampado');
+    // Libro de Sebas (4 dic 2026): la ropa es para el dibujo, el texto no la enumera.
+    expect(prompt).toContain(
+      'el cuento no describe su ropa ni su aspecto y nunca enumera sus prendas',
+    );
+    expect(prompt).toContain('sin contar dónde deja la otra ropa');
+  });
+
+  it('gustos como parte de quién es y sin sinónimos rebuscados (libro de Sebas, 4 dic 2026)', () => {
+    const prompt = buildStoryPrompt(base);
+    expect(prompt).toContain('nunca son la técnica que explica una jugada de otra cosa');
+    expect(prompt).toContain('nunca «el esférico», «la esfera», «el cuero»');
+    expect(prompt).not.toContain('el texto lo dice en cada página donde la lleva');
   });
 
   it('agrega los recuerdos de la familia solo si hay alguno', () => {
