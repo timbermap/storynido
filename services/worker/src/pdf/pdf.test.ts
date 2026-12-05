@@ -193,6 +193,18 @@ describe.skipIf(!chromePath())('PDF', () => {
     expect(html.match(/class="cover-name"/g)).toHaveLength(1);
   });
 
+  it('la coma del título queda pegada al nombre, nunca al principio de la línea (libro de Sebas)', () => {
+    const html = digitalHtml(
+      book({ title: "Sebas, Champion's Goal!", childName: 'Sebas' }),
+      FORMAT_SPECS.digital,
+    );
+    expect(html).toContain('<span class="l" style="text-transform:none">,</span></span>');
+    expect(html).toMatch(
+      /<span class="cover-small" style="font-size:\d+pt">Champion&#39;s Goal!<\/span>/,
+    );
+    expect(html).not.toMatch(/class="cover-small"[^>]*>,/);
+  });
+
   it('mini cuento: la tapa con la letra a mano de la muestra, letra más grande y panel más liviano', () => {
     const regular = digitalHtml(book(), FORMAT_SPECS.digital);
     const mini = digitalHtml(book({ mini: true }), FORMAT_SPECS.digital);

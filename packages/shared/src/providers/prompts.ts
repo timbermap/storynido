@@ -329,7 +329,7 @@ ${narrativeRules(input)}
 - Escribe el nombre del protagonista exactamente así: "${input.childName}" (con sus tildes y mayúsculas).${
     input.protagonistOutfit?.trim()
       ? `
-- La ropa de ${input.childName} es la de su dibujo: ${input.protagonistOutfit.trim()} (en inglés). Si el texto la nombra, usa esas mismas prendas y colores; nunca inventes otra prenda, color ni estampado. Solo cambia de ropa si la historia lo pide (bañarse, nadar, disfrazarse) y dilo con palabras simples.`
+- La ropa de ${input.childName} es la de su dibujo: ${input.protagonistOutfit.trim()} (en inglés). Es para el dibujo, no para el texto: el cuento no describe su ropa ni su aspecto y nunca enumera sus prendas (el dibujo ya lo muestra). Si una prenda importa en la escena, nómbrala una vez, con esa misma prenda y color; nunca inventes otra prenda, color ni estampado. Solo cambia de ropa si la historia lo pide (bañarse, nadar, un uniforme del equipo, disfrazarse) y dilo en pocas palabras («se puso la camiseta del equipo»), sin contar dónde deja la otra ropa ni cuándo se la vuelve a poner.`
       : ''
   }
 - El título incluye el nombre del protagonista (por ejemplo, "La aventura espacial de ${input.childName}"): es la tapa del libro.
@@ -422,7 +422,7 @@ export function narrativeRules(
     '- Calidez: el libro tiene un vínculo (la familia que nombra el pedido, la mascota o el amigo) y un objeto o un gesto querido que aparece al principio y vuelve al final. El final cierra con calidez concreta (lo que siente el protagonista y un momento tierno con quien lo acompaña), no con un resumen, y deja ganas de releerlo.',
     '- Lógica: todo lo que pasa tiene sentido físico y un motivo (un castillo enorme no llega a las rodillas; nada aparece sin explicación) y cada persona se nombra siempre con el mismo género («la doctora» en todas las páginas si es mujer).',
     TOUCH_STORY_RULE,
-    '- Cada objeto o lugar importante se llama siempre igual y es el mismo en todas las páginas: una sola metáfora central, no varias. Lo mismo con lo que lleva el protagonista: si son anteojos, siempre «anteojos» (o «glasses»), sin sinónimos para no repetir.',
+    '- Cada objeto o lugar importante se llama siempre igual y es el mismo en todas las páginas: una sola metáfora central, no varias. Lo mismo con lo que lleva el protagonista: si son anteojos, siempre «anteojos» (o «glasses»), sin sinónimos para no repetir. Nada de sinónimos rebuscados para no repetir una palabra: la pelota es «la pelota» (o «ball»), nunca «el esférico», «la esfera», «el cuero» ni «the sphere», «the leather»; si se repite mucho, usa un pronombre o reescribe la frase.',
     '- El protagonista nunca hace como algo bueno lo que un chico podría imitar y lastimarse (saltar en la cama para alcanzar algo, pararse sobre una silla o un sillón, trepar muebles o estantes, hacer la vertical, el puente, la voltereta o cualquier pose invertida o de arqueo, meterse en terrenos ajenos, saltar o lanzarse hacia una ventana, un balcón o una altura). Si el cuento lo muestra, es para que un adulto ayude o para buscar otra forma.',
     POSE_STORY_RULE,
     FANTASY_STORY_RULE,
@@ -474,7 +474,11 @@ export function craftRules(childName: string, age: number | undefined, baby = fa
     '- Todo personaje que aparece solo, por su cuenta, en más de una página tiene nombre propio y se lo llama por su nombre (nunca «mi compañero», «él» o «el amigo» en lugar del nombre); usa los nombres del plan. Un grupo («sus amigos», «los invitados») puede ir sin nombres.',
     '- Ninguna expresión se repite en el libro: cada emoción se cuenta con palabras distintas, y con el vocabulario de un chico de la edad del lector (nada de «vulnerabilidad», «euforia» ni «experimenté»).',
     '- Si el cuento avanza por días o momentos, cada página es un momento nuevo: no se repite el mismo día ni la misma escena en dos páginas seguidas.',
-    '- Si el protagonista se pone ropa especial (una malla, un disfraz, un uniforme), el texto lo dice en cada página donde la lleva.',
+    // Libro de Sebas (4 dic 2026): «en cada página» hacía que el texto repitiera la ropa como una
+    // ficha («gorra oscura, remera gris, collar de cuentas, cadena plateada») y contara el locker.
+    '- Si el protagonista se pone ropa especial (una malla, un disfraz, un uniforme), el texto lo dice en pocas palabras la primera vez que se la pone; nunca enumera prendas ni describe la ropa de todos los días.',
+    // Gustos (Sebas, 4 dic 2026: «si los puse»): van, pero como parte de quién es el chico.
+    '- Los gustos del pedido dicen quién es el protagonista (algo que recuerda, lo que tiene en su cuarto, cómo habla de eso, un plan para después): nunca son la técnica que explica una jugada de otra cosa («la coordinación que aprendió en el squash», «la inclinación que domina por el kitesurf»).',
   ];
   rules.push(
     `- Nunca narres en segunda persona: el narrador no le habla al lector ni a ${childName} (nada de «tú», «vos», «you», «mirá» ni imperativos fuera de un diálogo). Aunque el cuento sea para un bebé, narra en tercera persona o, si le queda bien, en primera con la voz de ${childName}.`,

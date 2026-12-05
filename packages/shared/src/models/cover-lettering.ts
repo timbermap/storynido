@@ -55,6 +55,25 @@ export function letterJitter(name: string): LetterJitter[] {
 }
 
 /**
+ * Dónde está el nombre en el título como palabra entera («Lu» en «La luna de Lu» es el final, no
+ * «luna»); si no aparece entero, la primera vez que aparece.
+ */
+function nameIndex(title: string, name: string): number {
+  const lower = title.toLocaleLowerCase();
+  const target = name.toLocaleLowerCase();
+  const letter = /[\p{L}\p{N}]/u;
+  let from = 0;
+  for (;;) {
+    const at = lower.indexOf(target, from);
+    if (at < 0) return lower.indexOf(target);
+    const prev = lower.slice(0, at).slice(-1);
+    const next = lower.slice(at + target.length, at + target.length + 1);
+    if (!letter.test(prev) && !letter.test(next)) return at;
+    from = at + 1;
+  }
+}
+
+/**
  * El título partido alrededor del nombre ("La gran aventura espacial de" + "Tomás"). Sin el nombre
  * en el título, todo va en `before` y `name` queda vacío.
  */
@@ -63,11 +82,44 @@ export function splitCoverTitle(
   name: string,
 ): { before: string; name: string; after: string } {
   const clean = name.trim();
-  const at = clean ? title.toLocaleLowerCase().indexOf(clean.toLocaleLowerCase()) : -1;
+  const at = clean ? nameIndex(title, clean) : -1;
   if (at < 0) return { before: title.trim(), name: '', after: '' };
   return {
     before: title.slice(0, at).trim(),
     name: title.slice(at, at + clean.length),
     after: title.slice(at + clean.length).trim(),
+  };
+}
+
+/**
+ * Lo pegado al nombre viaja con él en la tapa y nunca queda suelto al principio de su línea: la
+ * puntuación de antes («¡», «¿», comillas) y la de después («,», «!», el posesivo «'s» del inglés).
+ * Libro de Sebas (4 dic 2026): la tapa del PDF decía «SEBAS» y abajo «, Champion's Goal!». La web
+ * ya lo hacía; ahora la web y el PDF usan la misma regla.
+ */
+export function coverTitleParts(
+  title: string,
+  name: string,
+): { before: string; lead: string; name: string; suffix: string; after: string } {
+  const parts = splitCoverTitle(title, name);
+  if (!parts.name) return { before: parts.before, lead: '', name: '', suffix: '', after: '' };
+  let { before } = parts;
+  let lead = '';
+  if (/^[\s¡¿"«“]*$/u.test(before)) {
+    lead = before.replace(/\s+/gu, '');
+    before = '';
+  } else {
+    // «Las aventuras de ¡Sebas!»: el signo de apertura pegado al nombre también viaja con él.
+    const open = /[¡¿"«“]+$/u.exec(before)?.[0] ?? '';
+    lead = open;
+    before = before.slice(0, before.length - open.length).trim();
+  }
+  const suffix = /^(?:['’]s\b)?[,.;:!?»"”…]*/iu.exec(parts.after)?.[0] ?? '';
+  return {
+    before,
+    lead,
+    name: parts.name,
+    suffix,
+    after: parts.after.slice(suffix.length).trim(),
   };
 }

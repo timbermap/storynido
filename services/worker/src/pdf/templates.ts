@@ -6,7 +6,7 @@ import {
   bandArtRatio,
   stripFontScale,
   letterJitter,
-  splitCoverTitle,
+  coverTitleParts,
   type ActivitySpec,
   type AgeBand,
   type PageLayout,
@@ -464,8 +464,11 @@ function coverFront(book: LayoutBook, spec: FormatSpec): string {
   // Letra a mano (Amatic SC), igual que en la web: lo de antes del nombre, el nombre grande con
   // cada letra levemente girada (misma semilla que la muestra) y lo de después. Solo el giro: el
   // filtro de crayón de la web rasterizaría el texto en la imprenta.
-  const parts = splitCoverTitle(book.title, book.childName);
-  const name = parts.name || book.childName;
+  // La puntuación pegada al nombre viaja con él (coverTitleParts): «SEBAS,» y abajo «Champion's
+  // Goal!», nunca una línea que empieza con coma.
+  const parts = coverTitleParts(book.title, book.childName);
+  const name = parts.name ? `${parts.lead}${parts.name}` : book.childName;
+  const suffix = parts.name ? parts.suffix : '';
   const before = parts.name ? parts.before : book.title;
   const after = parts.name ? parts.after : '';
   // Amatic es angosta: el nombre va grande y baja con los nombres largos para que entre. Se ve
@@ -473,8 +476,10 @@ function coverFront(book: LayoutBook, spec: FormatSpec): string {
   // más chica que 21 cm (el grapado A5) baja en proporción al ancho.
   const coverScale = Math.min(1, trimOf(spec).width / 210);
   const nameSize = Math.round(
-    Math.min(COVER_NAME_MAX_PT, COVER_NAME_WIDTH_PT / Math.max(Array.from(name).length, 4)) *
-      coverScale,
+    Math.min(
+      COVER_NAME_MAX_PT,
+      COVER_NAME_WIDTH_PT / Math.max(Array.from(`${name}${suffix}`).length, 4),
+    ) * coverScale,
   );
   const smallSize = Math.round(COVER_SMALL_PT * coverScale);
   const letters = letterJitter(name)
@@ -483,6 +488,10 @@ function coverFront(book: LayoutBook, spec: FormatSpec): string {
         `<span class="l" style="transform:translateY(${String(letter.shift)}em) rotate(${String(letter.rotate)}deg)">${escapeHtml(letter.char)}</span>`,
     )
     .join('');
+  // El posesivo del inglés va en minúscula («TOM's»), como en la web.
+  const tail = suffix
+    ? `<span class="l" style="text-transform:none">${escapeHtml(suffix)}</span>`
+    : '';
   const small = (text: string) =>
     text
       ? `<span class="cover-small" style="font-size:${String(smallSize)}pt">${escapeHtml(text)}</span>`
@@ -494,7 +503,7 @@ function coverFront(book: LayoutBook, spec: FormatSpec): string {
       ? `<span class="seal" style="font-size:${String(Math.round(20 * coverScale))}pt">${escapeHtml(text(book, 'coloringSeal'))}</span>`
       : '';
   return `<img class="art" src="${book.cover}" alt="">${seal}
-  <div class="title-band" style="padding-top:${String(spec.bleedMm + spec.safeMm)}mm"><h1 class="title" aria-label="${escapeHtml(book.title)}">${small(before)}<span class="cover-name" style="font-size:${String(nameSize)}pt">${letters}</span>${small(after)}</h1></div>`;
+  <div class="title-band" style="padding-top:${String(spec.bleedMm + spec.safeMm)}mm"><h1 class="title" aria-label="${escapeHtml(book.title)}">${small(before)}<span class="cover-name" style="font-size:${String(nameSize)}pt">${letters}${tail}</span>${small(after)}</h1></div>`;
 }
 
 /**

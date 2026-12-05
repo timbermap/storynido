@@ -924,7 +924,11 @@ Keep the lessons subtle (no explicit moral). Show, don't tell. Set approved=fals
 Read it aloud as the parent who paid for it and fix what breaks the spell: physical or size logic that contradicts itself (a huge castle
 that reaches the knees), events with no reason (a cold pizza nobody explains), anyone the story did not introduce (never add a parent,
 sibling or helper), a person called by a different gender on different pages (a woman doctor is «la doctora» on every page), and a flat
-ending: the last page closes with what the protagonist feels and a tender, concrete moment with whoever is with them.${voiceNote(request.language, request.spanishVoice)}
+ending: the last page closes with what the protagonist feels and a tender, concrete moment with whoever is with them.
+Also remove what sounds like a character sheet instead of a story: a list of the protagonist's clothes or accessories (the picture
+already shows them; keep at most a short mention when they change clothes, never where they leave them), a hobby used as a technique to
+explain a move in another activity (keep the hobby as part of who the child is), and odd synonyms used only to avoid repeating a word
+("the sphere", "the leather", «el esférico»: a ball is always "the ball").${voiceNote(request.language, request.spanishVoice)}
 Pages with an empty text are intentionally wordless (the picture tells it): keep them empty. Keep repeated refrains, rhymes and sound words.
 ${issues}
 Story (JSON):
@@ -1084,7 +1088,9 @@ plausible family of the protagonist (a similar skin tone and a related hair colo
             request.protagonistLook
               ? `; the protagonist looks like this: ${request.protagonistLook}`
               : ''
-          }; anyone else is clearly different from the protagonist. Say their age group and one clothing color.
+          }; anyone else is clearly different from the protagonist. Say their age group and one clothing color, except the
+protagonist's teammates (same team, same school uniform): when the protagonist wears the team kit or uniform, they wear exactly the
+same one (say so: "in the same red team jersey as the protagonist") and the rival team wears a different color.
 Physical contact: nobody outside the protagonist's family hugs, kisses, carries or touches the protagonist, and the protagonist touches nobody outside the family; friends, teachers, professionals and strangers stand or sit side by side at a small distance (a high five only between children of similar age; with an adult outside the family, a wave or a smile from a small distance). With the protagonist's own family that the order names (a parent, grandparent or sibling), warm affection is welcome when the page text tells it: a hug, holding hands, being carried or held on a lap for a story, a kiss on the forehead or cheek, leaning close; faces stay visible and everyone is fully dressed; at bedtime the adult sits beside the bed to tuck the child in, never lying in it. Everyone fully and modestly dressed.
 Trees, plants, objects or animals that come alive or talk get a simple, gentle, storybook cartoon face (round friendly eyes, a small smile, soft lines), never a realistic, wrinkled or adult human face and never a lifelike person's features. Use only the characters and objects the page text names; do not add extra children or helpers that the text does not mention.
 ${
@@ -1167,7 +1173,9 @@ consequence and resolution. Personal details from the brief (likes, pet, friend)
 A like is used as play the child really does in that scene (a physical like is a short, safe game: jumping in a puddle, dancing,
 reaching up tall), and the text names it in words that make sense for that action; never turn the like's label into a literal
 comparison that does not fit ("stretching up like a bridge" for a child who likes doing the bridge is wrong: say "stretching up
-tall like a giraffe").
+tall like a giraffe"). A like is part of who the child is (a memory, something in their room, how they talk about it, a plan for later),
+never a borrowed technique that explains a move in a different activity ("the coordination he learned playing squash" in a football
+match is wrong).
 No two consecutive scenes may be nearly identical. Exactly ${String(request.pageCount)} scenes, one per narrative page.
 wordBudget per page: ${request.wordsPerPage ? `${String(request.wordsPerPage.min)}-${String(request.wordsPerPage.max)} words${request.wordsPerPage.cap ? `, never more than ${String(request.wordsPerPage.cap)}` : ''}` : 'as the brief says'}.
 ${formPlanRules(request.age)}
@@ -1183,7 +1191,10 @@ In a party book (birthday, baptism, communion, graduation) the guests stay an un
 "la profe" means female); use unspecified only when nothing says it. In mustBeVisible, always name these people with that gender
 ("the male teacher") so every scene agrees. Empty array if nobody else recurs.
 Recurring characters must be told apart at a glance, even in silhouette, and each has a signature outfit color the protagonist never
-wears; two characters never swap outfits. Relatives of the protagonist (parents, siblings, grandparents, cousins) whose look the brief
+wears; two characters never swap outfits. Exception, teams and uniforms: teammates of the protagonist (same team, same class in a
+school uniform, same scout group) wear exactly the same kit as the protagonist in every scene where they wear it (same shirt color,
+shorts and socks; write it in their look and in the outfits list), the rival team wears a clearly different color, and teammates are told
+apart by hair, skin tone, build and shirt number, never by a different shirt color. Relatives of the protagonist (parents, siblings, grandparents, cousins) whose look the brief
 does not give look like a plausible family of the protagonist: a similar skin tone and a related hair color, never a stereotype; tell
 them apart by age, build, hairstyle and outfit color. Every other person (teacher, friend, neighbor) differs from the protagonist in
 hair color and style, skin tone or build.${
