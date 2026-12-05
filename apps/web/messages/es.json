@@ -145,7 +145,7 @@
       "choose": "Elegir para quién es",
       "digitalNote": "Al instante, para leer en pantalla",
       "printedNote": "Con envío según tu país",
-      "homeHeadline": "Cada niño, protagonista de <hl>una historia única</hl>.",
+      "homeHeadline": "Cada niño, protagonista de <hl>su propio libro</hl>.",
       "script": "Historias que inspiran, enseñan y quedan para siempre.",
       "exploreStories": "Ver historias",
       "homeKicker": "De su foto a su libro",
@@ -158,12 +158,15 @@
       "photoAlt": "Sobre una mesa de cocina de madera, una polaroid de Tomás, de 5 años, riéndose con sus anteojos rojos, y a su lado el libro impreso abierto en la página donde el mismo Tomás vuela en un cohete de cartón.",
       "pageAlt": "Ilustración de una nena con flequillo parada sobre una colina, con los brazos abiertos y gritando de alegría.",
       "familiasPhotoAlt": "Una nena de 6 años se ríe y señala hacia el libro.",
-      "sceneBookAlt": "Tapas de tres cuentos de muestra; en la del frente, un niño con anteojos viaja en un cohete de cartón.",
+      "sceneBookAlt": "Tres libros de muestra con su título en la tapa; en el del frente, un niño con anteojos viaja en un cohete de cartón.",
       "scenePhotoAlt": "Foto de muestra de un niño de 5 años riéndose, con anteojos rojos.",
       "sceneCharacterAlt": "El mismo niño dibujado como personaje del cuento.",
       "scenePhotoLabel": "su foto",
-      "sceneCharacterLabel": "su personaje",
-      "homeLeadDigital": "Subes una foto, eligen juntos la aventura y en minutos ves su cuento ilustrado. Si te encanta, lo recibes en digital al instante. El libro impreso llega muy pronto."
+      "sceneCharacterLabel": "su libro",
+      "homeLeadDigital": "Subes una foto, eligen juntos la aventura y en minutos ves su cuento ilustrado. Si te encanta, lo recibes en digital al instante. El libro impreso llega muy pronto.",
+      "coverTitleMain": "Mateo y el cohete de cartón",
+      "coverTitleLeft": "Lucas en el valle de los dinosaurios",
+      "coverTitleRight": "Sofía y el reino encantado"
     },
     "trust": {
       "preview": "Vista previa gratis antes de pagar",
@@ -2790,9 +2793,9 @@
   "FreeCharacter": {
     "metaTitle": "Tu hijo como personaje de cuento, gratis",
     "metaDescription": "Sube una foto y en unos 30 segundos ves a tu hijo dibujado como personaje de cuento. Gratis, sin crear cuenta, y la foto se borra sola.",
-    "kicker": "Gratis · sin crear cuenta",
-    "title": "Mira a tu peque como <hl>personaje de cuento</hl>",
-    "lead": "Sube una foto y en unos 30 segundos lo ves dibujado. Cada paso se abre cuando terminas el anterior.",
+    "kicker": "Paso 1 de su libro · gratis · sin crear cuenta",
+    "title": "Su libro empieza por <hl>su personaje</hl>",
+    "lead": "Sube una foto y en unos 30 segundos lo ves dibujado. Ese personaje es el protagonista de su libro ilustrado.",
     "restart": "Volver a empezar",
     "lockedLabel": "Todavía no: {step}",
     "unlock": {
@@ -2841,24 +2844,24 @@
       "adjustLabel": "¿Qué cambiamos?",
       "adjustPlaceholder": "Por ejemplo: el pelo más corto",
       "adjustSend": "Ajustar el dibujo",
-      "story": "Crear su cuento con {name}",
+      "story": "Crear su libro con {name}",
       "desktopHint": "Abrimos WhatsApp Web y bajamos la imagen. Adjúntala en el chat con el clip 📎.",
       "heading": "¡Aquí está {name}!"
     },
     "story": {
-      "title": "Entra gratis y empieza",
-      "locked": "Entra gratis y empieza",
-      "login": "Crea tu cuenta gratis para empezar su cuento.",
+      "title": "Su libro",
+      "locked": "Su libro",
+      "login": "Crea tu cuenta gratis y armamos su libro ilustrado, con su personaje en cada página.",
       "saved": "{name} y su dibujo quedan guardados ahí.",
       "yourChild": "Tu peque",
-      "price": "Antes de pagar ves una vista previa gratis de su cuento.",
-      "continue": "Seguir con el cuento de {name}",
-      "enter": "Entrar gratis y empezar",
+      "price": "Antes de pagar ves una vista previa gratis de su libro.",
+      "continue": "Seguir con el libro de {name}",
+      "enter": "Crear su libro gratis",
       "back": "Volver a su personaje",
       "seqPhoto": "Su foto",
       "seqCharacter": "Su personaje",
-      "seqStory": "Su cuento",
-      "next": "Lo que sigue: su cuento"
+      "seqStory": "Su libro",
+      "next": "Lo que sigue: su libro"
     },
     "card": {
       "tagline": "ya es personaje de cuento",
@@ -2890,10 +2893,10 @@
       },
       "story": {
         "q": "¿Y si quiero el cuento?",
-        "a": "Toca «Crear su cuento», entra con Google o con tu correo y sigue: su personaje ya queda guardado en tu cuenta."
+        "a": "Toca «Crear su libro», entra con Google o con tu correo y sigue: su personaje ya queda guardado en tu cuenta."
       }
     },
-    "heroLink": "Dibuja a tu peque gratis",
+    "heroLink": "Empieza por su personaje, gratis",
     "progress": "Tu recorrido"
   }
 }
