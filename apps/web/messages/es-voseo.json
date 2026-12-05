@@ -659,8 +659,8 @@
   },
   "FreeCharacter": {
     "metaDescription": "Subí una foto y en unos 30 segundos ves a tu hijo dibujado como personaje de cuento. Gratis, sin crear cuenta, y la foto se borra sola.",
-    "title": "Mirá a tu peque como <hl>personaje de cuento</hl>",
-    "lead": "Subí una foto y en unos 30 segundos lo ves dibujado. Cada paso se abre cuando terminás el anterior.",
+    "title": "Su libro empieza por <hl>su personaje</hl>",
+    "lead": "Subí una foto y en unos 30 segundos lo ves dibujado. Ese personaje es el protagonista de su libro ilustrado.",
     "photo": {
       "drawNoName": "Escribí su nombre"
     },
@@ -674,10 +674,7 @@
       "heading": "¡Acá está {name}!"
     },
     "story": {
-      "login": "Creá tu cuenta gratis para empezar su cuento.",
-      "title": "Entrá gratis y empezá",
-      "locked": "Entrá gratis y empezá",
-      "enter": "Entrar gratis y empezar"
+      "login": "Creá tu cuenta gratis y armamos su libro ilustrado, con su personaje en cada página."
     },
     "card": {
       "brand": "Hecho con StoryNido · hacé el tuyo gratis en storynido.com",
@@ -699,9 +696,9 @@
         "a": "Solo el dibujo, con una franja de StoryNido abajo. Podés ocultar su nombre. La foto real nunca sale de nuestro servidor."
       },
       "story": {
-        "a": "Tocá «Crear su cuento», entrá con Google o con tu correo y seguí: su personaje ya queda guardado en tu cuenta."
+        "a": "Tocá «Crear su libro», entrá con Google o con tu correo y seguí: su personaje ya queda guardado en tu cuenta."
       }
     },
-    "heroLink": "Dibujá a tu peque gratis"
+    "heroLink": "Empezá por su personaje, gratis"
   }
 }
