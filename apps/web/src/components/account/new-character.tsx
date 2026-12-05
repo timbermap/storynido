@@ -33,7 +33,7 @@ const AGES = Array.from(
 );
 
 /**
- * «Agregar a otro chico»: guarda solo el personaje (sin cuento), con su foto (y el consentimiento)
+ * «Agregar otro personaje»: guarda solo el personaje (sin cuento), con su foto (y el consentimiento)
  * o sus rasgos. Después, en su perfil, se crea su dibujo o un cuento con él.
  */
 export function NewCharacter() {

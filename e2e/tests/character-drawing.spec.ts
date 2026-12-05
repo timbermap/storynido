@@ -15,10 +15,10 @@ test('agregar a un chico sin cuento y crear, usar, ajustar y descartar su dibujo
   await page.getByRole('button', { name: 'Solo las necesarias' }).click();
   await signInAtGate(page, uniqueEmail('dibujo'));
 
-  // «Agregar a otro chico» desde Personajes: solo el personaje, sin cuento.
+  // «Agregar otro personaje» desde Personajes: solo el personaje, sin cuento.
   await page.goto('/es/mis-cuentos?estado=personajes');
-  await page.getByRole('link', { name: /Agregar a otro chico/ }).click();
-  await heading(page, 'Agregar a otro chico');
+  await page.getByRole('link', { name: /Agregar otro personaje/ }).click();
+  await heading(page, 'Agregar otro personaje');
   await page.locator('#new-child-name').fill('Lu');
   await page.locator('#new-child-age').selectOption('4');
   // «¿Qué le gusta?» como en el creador: Enter agrega un chip; lo que queda escrito se guarda igual.

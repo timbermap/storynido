@@ -15,7 +15,7 @@ export async function generateMetadata({
   return { title: t('title'), robots: { index: false } };
 }
 
-/** «Agregar a otro chico»: el personaje solo, sin cuento. */
+/** «Agregar otro personaje»: el personaje solo, sin cuento. */
 export default function NewCharacterPage() {
   return <NewCharacter />;
 }

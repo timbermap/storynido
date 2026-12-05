@@ -17,7 +17,7 @@ export function withPendingLike(likes: string[], like: string): string[] {
 
 /**
  * «¿Qué le gusta?»: chips que se agregan con Enter, coma o «Agregar» y se quitan con la cruz
- * (hasta CHILD_LIMITS.maxLikes). Lo mismo en el creador y en «Agregar a otro chico».
+ * (hasta CHILD_LIMITS.maxLikes). Lo mismo en el creador y en «Agregar otro personaje».
  */
 export function LikesInput({
   id,

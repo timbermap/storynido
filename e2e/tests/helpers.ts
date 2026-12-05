@@ -195,7 +195,7 @@ export function testPhoto(): string {
 }
 
 /**
- * Agrega una foto desde la baldosa «Agregar foto» (perfil y «Agregar a otro chico»): la primera vez
+ * Agrega una foto desde la baldosa «Agregar foto» (perfil y «Agregar otro personaje»): la primera vez
  * pide el consentimiento en un diálogo y «Aceptar y elegir foto» abre el selector.
  */
 export async function addPhotoFromTile(page: Page, { consent }: { consent: boolean }) {
