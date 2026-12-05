@@ -597,7 +597,7 @@
       "loadFailed": "We couldn't load your stories in progress. Reload the page to try again.",
       "start": "Get started",
       "tabCharacters": "Characters",
-      "charactersNote": "Your kids and their characters. You can change their name and age, create their drawing or delete their data.",
+      "charactersNote": "The people in your stories and their characters. You can change their name and age, create their drawing or delete their data.",
       "charactersEmpty": "You have not created any characters yet.",
       "charactersAge": "{age} years old",
       "characterEdit": "Edit",
@@ -706,7 +706,7 @@
           "stories": "{count, plural, =0 {No stories yet} one {# story} other {# stories}}",
           "likes": "What they like",
           "delete": "Delete {name}",
-          "add": "Add another child",
+          "add": "Add another character",
           "addText": "Save their details and photo; then decide whether to create a story."
         },
         "ideas": {
@@ -751,7 +751,7 @@
           },
           "characters": {
             "title": "Characters",
-            "text": "The children in your stories, to create another adventure for them."
+            "text": "The people in your stories, to create another adventure for them."
           },
           "cta": "Create a free preview",
           "kit": "Design a celebration kit",
@@ -803,7 +803,7 @@
       },
       "newCharacter": {
         "back": "Back to Characters",
-        "title": "Add another child",
+        "title": "Add another character",
         "text": "Save their details and photo (or their traits). Then create their drawing or a story with their character whenever you like.",
         "likesPlaceholder": "For example: dinosaurs, painting, the sea",
         "looks": "How should we draw them?",

@@ -597,7 +597,7 @@
       "loadFailed": "Não conseguimos carregar suas histórias em andamento. Recarregue a página para tentar de novo.",
       "start": "Começar",
       "tabCharacters": "Personagens",
-      "charactersNote": "Suas crianças e os personagens. Você pode mudar o nome e a idade, criar o desenho ou apagar os dados.",
+      "charactersNote": "As pessoas das suas histórias e os personagens. Você pode mudar o nome e a idade, criar o desenho ou apagar os dados.",
       "charactersEmpty": "Você ainda não criou nenhum personagem.",
       "charactersAge": "{age} anos",
       "characterEdit": "Editar",
@@ -706,7 +706,7 @@
           "stories": "{count, plural, =0 {Nenhuma história ainda} one {# história} other {# histórias}}",
           "likes": "Do que gosta",
           "delete": "Apagar {name}",
-          "add": "Adicionar outra criança",
+          "add": "Adicionar outro personagem",
           "addText": "Salve os dados e a foto; depois você decide se cria uma história."
         },
         "ideas": {
@@ -751,7 +751,7 @@
           },
           "characters": {
             "title": "Personagens",
-            "text": "As crianças das suas histórias, para criar outra aventura."
+            "text": "As pessoas das suas histórias, para criar outra aventura."
           },
           "cta": "Criar uma prévia grátis",
           "kit": "Criar um kit de celebração",
@@ -803,7 +803,7 @@
       },
       "newCharacter": {
         "back": "Voltar para Personagens",
-        "title": "Adicionar outra criança",
+        "title": "Adicionar outro personagem",
         "text": "Salve os dados e a foto (ou os traços). Depois você cria o desenho ou uma história com o personagem quando quiser.",
         "likesPlaceholder": "Por exemplo: dinossauros, pintar, o mar",
         "looks": "Como vamos desenhar?",
