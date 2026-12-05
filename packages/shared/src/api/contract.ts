@@ -608,9 +608,16 @@ export const cardsOrderBodySchema = z.object({
   shippingAddress: addressSchema.nullable().default(null),
   couponCode: z.string().trim().toUpperCase().max(32).nullable().default(null),
   analyticsConsent: z.boolean().default(false),
+  /** Idioma de la página (DECISIONS 383): la vuelta del pago sigue en ese idioma. */
+  siteLocale: localeSchema.nullable().default(null),
 });
 
 export const createCheckoutBodySchema = checkoutItemBodySchema.extend({
+  /**
+   * Idioma de la página desde la que se paga: la vuelta del pago (y la página del pedido) siguen en
+   * ese idioma aunque el libro esté en otro (DECISIONS 383). Sin él, el del libro.
+   */
+  siteLocale: localeSchema.nullable().default(null),
   shippingAddress: addressSchema.nullable().default(null),
   gift: z
     .object({ isGift: z.boolean(), message: z.string().trim().max(500).nullable() })

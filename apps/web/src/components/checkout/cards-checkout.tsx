@@ -164,6 +164,7 @@ export function CardsCheckout({
           shippingAddress,
           couponCode: null,
           analyticsConsent: choice?.analytics ?? false,
+          siteLocale: locale,
         },
       });
       handoff.start(result);

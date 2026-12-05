@@ -945,22 +945,22 @@ describe('generación del libro (fase 09)', () => {
     });
   });
 
-  it('si la reparación no alcanza, la página va a una persona y el libro queda en revisión', async () => {
+  it('si la reparación no alcanza, la página sale con el mejor dibujo y el libro se entrega (DECISIONS 384)', async () => {
     const providers = registry();
     await seedBook(providers);
     scriptReviews(providers, { 2: ['repair', 'repair', 'repair'] });
     await setup(providers).run();
 
-    const failed = await order();
-    expect(failed.status).toBe('qa_failed');
-    expect((failed.pipeline as { error: string }).error).toContain('página 2');
-    const human = (await qaCodes()).find((event) => event.code === 'page_human_review');
-    expect(human?.detail).toMatchObject({
-      pageIndex: 2,
-      attemptCount: 2,
-      finalStatus: 'human_review',
-    });
-    // No reintenta el paso entero: una falla de QA no se arregla repitiendo.
+    expect((await order()).status).toBe('ready');
+    const codes = await qaCodes();
+    expect(codes.some((event) => event.code === 'page_human_review')).toBe(false);
+    expect(codes.find((event) => event.code === 'page_accepted_with_issues')?.detail).toMatchObject(
+      {
+        pageIndex: 2,
+        attemptCount: 2,
+      },
+    );
+    // No reintenta el paso entero.
     expect((await step('quality_check')).attempts).toBe(1);
     expect(STEP_POLICIES.quality_check.maxAttempts).toBeGreaterThan(1);
   });
@@ -968,9 +968,20 @@ describe('generación del libro (fase 09)', () => {
   it('revisión manual: el admin aprueba las páginas y el libro termina entregado sin más IA', async () => {
     const providers = registry();
     await seedBook(providers);
-    scriptReviews(providers, { 2: ['repair', 'repair', 'repair'] });
+    // Solo un bloqueo de seguridad frena la entrega (DECISIONS 384): el filtro bloquea la revisión
+    // de la página 2 también después de redibujarla.
+    const text = providers.ai().text;
+    const original = text.reviewPage.bind(text);
+    let blocking = true;
+    vi.spyOn(text, 'reviewPage').mockImplementation(async (request) => {
+      if (blocking && request.pageIndex === 2) {
+        throw new ContentBlockedError('vertex', 'revisión de página: bloqueado por seguridad');
+      }
+      return original(request);
+    });
     const { run } = setup(providers);
     await run();
+    blocking = false;
     const failed = await order();
     expect(failed.status).toBe('qa_failed');
     expect((failed.pipeline as { failedStep: string }).failedStep).toBe('quality_check');
@@ -980,7 +991,7 @@ describe('generación del libro (fase 09)', () => {
     await db.doc('orders/o1').update({
       'pipeline.humanApproval': { generation, by: 'admin@storynido.test' },
     });
-    // reviewPage ya está espiado por scriptReviews: se cuentan las llamadas nuevas.
+    // reviewPage ya está espiado: se cuentan las llamadas nuevas.
     const review = vi.spyOn(providers.ai().text, 'reviewPage');
     const generate = vi.spyOn(providers.ai().image, 'generateIllustration');
     const [reviewsBefore, imagesBefore] = [review.mock.calls.length, generate.mock.calls.length];
@@ -992,15 +1003,16 @@ describe('generación del libro (fase 09)', () => {
     expect((await qaCodes()).some((event) => event.code === 'human_approved')).toBe(true);
   });
 
-  it('personaje equivocado: a revisión humana sin gastar reparaciones', async () => {
+  it('personaje equivocado: se intenta redibujar y el libro se entrega igual (DECISIONS 384)', async () => {
     const providers = registry();
     await seedBook(providers);
-    scriptReviews(providers, { 1: ['human_review'] });
+    scriptReviews(providers, { 1: ['human_review', 'pass'] });
     const generate = vi.spyOn(providers.ai().image, 'generateIllustration');
     await setup(providers).run();
 
-    expect((await order()).status).toBe('qa_failed');
-    expect(generate).toHaveBeenCalledTimes(2);
+    expect((await order()).status).toBe('ready');
+    // Las 2 páginas nuevas y una reparación de la página 1.
+    expect(generate).toHaveBeenCalledTimes(3);
   });
 
   it('una imagen que no pasa la moderación se vuelve a pedir', async () => {
@@ -1089,15 +1101,13 @@ describe('generación del libro (fase 09)', () => {
     });
     await setup(providers).run();
 
-    const failed = await order();
-    expect(failed.status).toBe('qa_failed');
-    expect((failed.pipeline as { error: string }).error).toContain('página 3');
-    // Sin reintentar el paso entero: las demás páginas se revisaron una sola vez.
+    // Una revisión que no responde no frena la entrega: el dibujo ya pasó la moderación.
+    expect((await order()).status).toBe('ready');
     expect((await step('quality_check')).attempts).toBe(1);
     expect(reviews.mock.calls.filter(([request]) => request.pageIndex === 0)).toHaveLength(1);
     expect(reviews.mock.calls.filter(([request]) => request.pageIndex === 1)).toHaveLength(2);
-    const human = (await qaCodes()).find((event) => event.code === 'page_human_review');
-    expect(human?.detail).toMatchObject({ pageIndex: 3, reason: 'review_unavailable' });
+    const accepted = (await qaCodes()).find((event) => event.code === 'page_accepted_with_issues');
+    expect(accepted?.detail).toMatchObject({ pageIndex: 3, reason: 'review_unavailable' });
   });
 
   it('el filtro de seguridad bloquea la revisión de una página: se redibuja más pudorosa y el libro termina solo', async () => {
@@ -1164,7 +1174,7 @@ describe('generación del libro (fase 09)', () => {
     expect(reviews.mock.calls.filter(([request]) => request.pageIndex === 3)).toHaveLength(2);
     expect(
       (await qaCodes()).find((event) => event.code === 'page_human_review')?.detail,
-    ).toMatchObject({ pageIndex: 3, reason: 'review_unavailable' });
+    ).toMatchObject({ pageIndex: 3, reason: 'review_blocked' });
   });
 
   it('una reparación que la moderación rechaza es un intento fallido de esa página, no del QA', async () => {
@@ -1181,16 +1191,17 @@ describe('generación del libro (fase 09)', () => {
     });
     await setup(providers).run();
 
-    const failed = await order();
-    expect(failed.status).toBe('qa_failed');
-    expect((failed.pipeline as { error: string }).error).toContain('página 2');
+    // Queda el dibujo original (que pasó la moderación) y el libro se entrega (DECISIONS 384).
+    expect((await order()).status).toBe('ready');
     expect((await step('quality_check')).attempts).toBe(1);
     const codes = await qaCodes();
     expect(codes.filter((event) => event.code === 'moderation_image')).toHaveLength(4);
-    expect(codes.find((event) => event.code === 'page_human_review')?.detail).toMatchObject({
-      pageIndex: 2,
-      attemptCount: 2,
-    });
+    expect(codes.find((event) => event.code === 'page_accepted_with_issues')?.detail).toMatchObject(
+      {
+        pageIndex: 2,
+        attemptCount: 2,
+      },
+    );
   });
 
   it('si el modelo no devuelve imagen al reparar, es un intento fallido de esa página, no un error del paso', async () => {
@@ -1208,16 +1219,16 @@ describe('generación del libro (fase 09)', () => {
     });
     await setup(providers).run();
 
-    const failed = await order();
-    expect(failed.status).toBe('qa_failed');
-    expect((failed.pipeline as { error: string }).error).toContain('página 2');
+    expect((await order()).status).toBe('ready');
     expect((await step('quality_check')).attempts).toBe(1);
     const codes = await qaCodes();
     expect(codes.filter((event) => event.code === 'image_not_returned')).toHaveLength(4);
-    expect(codes.find((event) => event.code === 'page_human_review')?.detail).toMatchObject({
-      pageIndex: 2,
-      attemptCount: 2,
-    });
+    expect(codes.find((event) => event.code === 'page_accepted_with_issues')?.detail).toMatchObject(
+      {
+        pageIndex: 2,
+        attemptCount: 2,
+      },
+    );
   });
 
   it('la recompra reutiliza el libro ya generado: ninguna llamada a la IA', async () => {

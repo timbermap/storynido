@@ -25,6 +25,9 @@ export const QA_CODES = [
   'page_missing',
   'page_repair',
   'page_human_review',
+  // La revisión no quedó conforme con la página después de las reparaciones, pero no era de
+  // seguridad: se entrega con el mejor dibujo (DECISIONS 384). detail.reason dice qué marcó.
+  'page_accepted_with_issues',
   'page_needs_reference',
   // El filtro de seguridad no dejó revisar la página: se redibuja más pudorosa y simple.
   'page_review_blocked',

@@ -2,17 +2,41 @@
 
 import type { PublicOrder } from '@storynido/shared';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import { ProgressBar } from '@/components/ui/generation-progress';
 
 type Progress = NonNullable<PublicOrder['progress']>;
 
 /**
- * Avance del libro completo mientras se crea (DECISIONS 262): en qué etapa va, cuántas páginas
- * ya están ilustradas y cuánto suele faltar, con los tiempos reales de los últimos libros.
+ * Avance del libro completo mientras se crea (DECISIONS 262): en qué etapa va, cuántos dibujos
+ * ya están listos y cuánto suele faltar, con los tiempos reales de los últimos libros.
+ * Nunca va para atrás (DECISIONS 383): si un dibujo se rehace en la revisión, el contador y la
+ * barra se quedan donde estaban en vez de bajar.
  */
-export function BookProgressView({ progress }: { progress: Progress }) {
+export function BookProgressView({ progress: latest }: { progress: Progress }) {
   const t = useTranslations('Generation.book');
+  // Lo mostrado hasta ahora (patrón de React: ajustar el estado durante el render).
+  const [shown, setShown] = useState({ fraction: 0, pagesDone: 0, pagesTotal: latest.pagesTotal });
+  // Otro total (otra generación del libro) arranca el contador de nuevo.
+  const sameTotal = latest.pagesTotal === null || latest.pagesTotal === shown.pagesTotal;
+  const next = {
+    fraction: Math.max(shown.fraction, latest.fraction),
+    pagesDone: Math.max(sameTotal ? shown.pagesDone : 0, latest.pagesDone ?? 0),
+    pagesTotal: latest.pagesTotal ?? shown.pagesTotal,
+  };
+  if (
+    next.fraction !== shown.fraction ||
+    next.pagesDone !== shown.pagesDone ||
+    next.pagesTotal !== shown.pagesTotal
+  ) {
+    setShown(next);
+  }
+  const progress: Progress = {
+    ...latest,
+    fraction: next.fraction,
+    pagesDone: latest.pagesDone === null ? null : next.pagesDone,
+  };
   const minutes = Math.ceil(progress.remainingSeconds / 60);
   const stage =
     progress.stage === 'illustrations' && progress.pagesTotal

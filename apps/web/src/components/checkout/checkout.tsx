@@ -336,8 +336,11 @@ export function Checkout({
       };
       handoff.start(
         reorderOf
-          ? await api('reorder', { params: { orderId: reorderOf }, body })
-          : await api('createCheckout', { body: { ...body, bookId } }),
+          ? await api('reorder', {
+              params: { orderId: reorderOf },
+              body: { ...body, siteLocale: locale },
+            })
+          : await api('createCheckout', { body: { ...body, bookId, siteLocale: locale } }),
       );
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : t('errors.generic'));
