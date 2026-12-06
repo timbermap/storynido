@@ -12,23 +12,24 @@ import { Link } from '@/i18n/navigation';
  */
 export async function AudienceSelector() {
   const t = await getTranslations('Home.audience');
+  const photoLabel = (await getTranslations('Home.hero'))('scenePhotoLabel');
   const audiences = [
     {
       key: 'families',
       href: '/families',
-      art: <FamiliesArt />,
+      art: <FamiliesArt photoLabel={photoLabel} />,
       ring: 'border-[#2f6f66]/30 text-[#2f6f66]',
     },
     {
       key: 'events',
       href: '/events',
-      art: <EventsArt invite={t('events.artInvite')} />,
+      art: <EventsArt invite={t('events.artInvite')} photoLabel={photoLabel} />,
       ring: 'border-[#a33f33]/30 text-[#a33f33]',
     },
     {
       key: 'professionals',
       href: '/professionals',
-      art: <ProfessionalsArt />,
+      art: <ProfessionalsArt photoLabel={photoLabel} />,
       ring: 'border-[#5b4a99]/30 text-[#5b4a99]',
     },
   ] as const;
@@ -79,6 +80,7 @@ export async function AudienceSelector() {
               </li>
             ))}
           </ul>
+          <p className="mt-6 text-center text-xs text-muted-foreground">{t('illustrative')}</p>
         </div>
       </div>
     </section>
