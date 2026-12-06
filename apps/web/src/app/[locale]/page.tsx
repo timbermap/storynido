@@ -144,7 +144,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <AudienceSelector />
 
       {/* El libro impreso como objeto, «Muy pronto», sin venderlo (DECISIONS 386). */}
-      <PrintSoon printAvailable={printAvailable} country={display.country} />
+      {/* Celeste (Sebas, 6 dic): crema, menta, blanco, celeste, beige y noche; antes este crema y el
+          beige de las preguntas casi no se distinguían. */}
+      <PrintSoon printAvailable={printAvailable} country={display.country} tone="bg-sky" />
 
       {/* «Así de fácil» y «Así lo recibes» salieron de la portada (Sebas, 4 dic): las cuatro
           tarjetas del personaje gratis ya cuentan los pasos y el detalle está en /how-it-works. */}

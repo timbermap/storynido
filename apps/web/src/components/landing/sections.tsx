@@ -1,4 +1,5 @@
 import { ArrowRight, Check, Clock } from 'lucide-react';
+import Image from 'next/image';
 import type { ReactNode } from 'react';
 
 import type { Channel, EventType, PublicStory } from '@storynido/shared';
@@ -460,6 +461,32 @@ export function LandingFaq({
  * Cierre de las cuatro landings (home, Familias, Celebraciones y Profesionales): la misma banda con
  * el mismo botón, y un título y un texto propios de cada una.
  */
+// Tres tapas de muestra para el cierre (nunca libros de clientes): una de noche, una con el nene de
+// anteojos del hero y otra de aventura. Con el bloque de hojas, para que se lean como libros.
+const FINAL_BOOKS = [
+  {
+    src: '/samples/secreto-del-fondo-del-mar.webp',
+    className: 'left-0 top-[16%] z-[1] w-[38%] -rotate-[9deg]',
+  },
+  {
+    src: '/samples/el-tesoro-de-la-isla.webp',
+    className: 'right-0 top-[14%] z-[1] w-[38%] rotate-[8deg]',
+  },
+  { src: '/samples/buenas-noches.webp', className: 'left-[25%] top-0 z-[2] w-[50%] rotate-[1deg]' },
+] as const;
+
+const finalBook =
+  'absolute aspect-[3/4] overflow-hidden rounded-[3px_8px_8px_3px] shadow-[1.5px_1.5px_0_#fffdf8,3px_3px_0_#e9dfcf,4.5px_4.5px_0_#fffdf8,6px_6px_0_#d9ccb8,0_30px_50px_-18px_rgb(0_0_0/0.6),inset_6px_0_0_rgb(0_0_0/0.12)]';
+
+/** Estrellita de cuatro puntas (las del cielo del cierre). */
+function Sparkle({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={`absolute fill-current ${className}`}>
+      <path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z" />
+    </svg>
+  );
+}
+
 export function LandingFinalCta({
   title,
   text,
@@ -469,22 +496,55 @@ export function LandingFinalCta({
   text?: string;
   cta: ReactNode;
 }) {
-  // Cierre de noche (marca v4, DECISIONS 374): azul noche con estrellas y el botón terracota de
-  // siempre, el mismo fondo que las piezas de redes.
+  // Cierre de noche (marca v4, DECISIONS 374), rehecho el 6 dic (Sebas: «se ve raro»): antes era una
+  // banda vacía con estrellas de 2 px que no se veían, una luna cortada en la esquina y una franja
+  // crema entre la banda y el pie. Ahora: cielo con estrellas que se ven y luna entera, tres libros
+  // de muestra al lado del texto, y el azul baja en degradé hasta el color del pie, sin franja.
   return (
-    <section className="relative overflow-hidden bg-night text-white">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(2px_2px_at_12%_24%,rgb(255_255_255/0.7)_50%,transparent_51%),radial-gradient(1.5px_1.5px_at_28%_72%,rgb(255_255_255/0.5)_50%,transparent_51%),radial-gradient(2px_2px_at_46%_14%,rgb(255_255_255/0.6)_50%,transparent_51%),radial-gradient(1.5px_1.5px_at_64%_80%,rgb(255_255_255/0.5)_50%,transparent_51%),radial-gradient(2px_2px_at_82%_30%,rgb(255_255_255/0.7)_50%,transparent_51%),radial-gradient(1.5px_1.5px_at_92%_66%,rgb(255_255_255/0.5)_50%,transparent_51%)]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-[#ffe7a8]/90 shadow-[0_0_90px_rgb(255_231_168/0.3)] sm:-top-12 sm:right-[7%] sm:size-36"
-      />
-      <div className="container-page relative py-20 text-center lg:py-24">
-        <h2 className="text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08] text-white">{title}</h2>
-        {text && <p className="mx-auto mt-4 max-w-xl text-lg text-white/80">{text}</p>}
-        <div className="mt-9 flex justify-center">{cta}</div>
+    <section
+      data-final-cta
+      className="relative overflow-hidden bg-[linear-gradient(180deg,var(--color-night)_0%,var(--color-night)_55%,#26324a_100%)] text-white"
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-[#ffe7a8]">
+        <Sparkle className="top-[14%] left-[6%] size-4 opacity-80" />
+        <Sparkle className="top-[62%] left-[3%] size-2.5 opacity-60 max-lg:hidden" />
+        <Sparkle className="top-[6%] left-[40%] size-3 opacity-70 max-lg:hidden" />
+        <Sparkle className="top-[88%] left-[46%] size-2.5 opacity-50 max-lg:hidden" />
+        <Sparkle className="top-[10%] right-[30%] size-3.5 opacity-80" />
+        <Sparkle className="top-[70%] right-[5%] size-3 opacity-60 max-lg:hidden" />
+        <span className="absolute top-[9%] left-[22%] size-1 rounded-full bg-white/70" />
+        <span className="absolute top-[40%] left-[2%] size-1 rounded-full bg-white/60" />
+        <span className="absolute top-[86%] left-[20%] size-1 rounded-full bg-white/50" />
+        <span className="absolute top-[22%] right-[12%] size-1 rounded-full bg-white/70" />
+        <span className="absolute top-[92%] right-[30%] size-1 rounded-full bg-white/50" />
+        {/* Luna en cuarto creciente, entera y dentro de la banda. */}
+        <span className="absolute top-[8%] right-[6%] size-14 rounded-full shadow-[inset_-12px_6px_0_0_#ffe7a8] drop-shadow-[0_0_24px_rgb(255_231_168/0.45)] sm:size-16 lg:right-[4%]" />
+      </div>
+      <div className="container-page relative grid items-center gap-10 py-16 text-center lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-24 lg:text-left">
+        <div className="lg:order-2">
+          <div
+            aria-hidden="true"
+            className="relative mx-auto aspect-[10/7] w-full max-w-[22rem] lg:max-w-[26rem]"
+          >
+            {FINAL_BOOKS.map((book) => (
+              <span key={book.src} className={`${finalBook} ${book.className}`}>
+                <Image
+                  src={book.src}
+                  alt=""
+                  fill
+                  unoptimized
+                  sizes="(min-width: 1024px) 220px, 180px"
+                  className="object-cover"
+                />
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="lg:order-1">
+          <h2 className="text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08] text-white">{title}</h2>
+          {text && <p className="mx-auto mt-4 max-w-xl text-lg text-white/80 lg:mx-0">{text}</p>}
+          <div className="mt-9 flex justify-center lg:justify-start">{cta}</div>
+        </div>
       </div>
     </section>
   );
