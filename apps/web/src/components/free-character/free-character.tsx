@@ -881,7 +881,13 @@ export function FreeCharacter({
 
             {/* 4 · Su libro: pide cuenta. La foto del libro va nítida aunque el paso esté cerrado: es
                 lo que deja claro que el personaje es para un libro (mesa, 5 dic). */}
-            <StepCard number={4} step={step} title={t('story.title')} locked={t('story.locked')}>
+            <StepCard
+              number={4}
+              step={step}
+              title={t('story.title')}
+              locked={t('story.locked')}
+              peek
+            >
               <figure className="overflow-hidden rounded-xl">
                 {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
                 <img
@@ -922,6 +928,7 @@ function StepCard({
   title,
   locked,
   summary,
+  peek = false,
   children,
 }: {
   number: Step;
@@ -931,6 +938,8 @@ function StepCard({
   locked: string;
   /** Lo que queda a la vista cuando el paso ya está hecho (en lugar de todo el contenido). */
   summary?: ReactNode;
+  /** En el celular, el paso cerrado igual muestra su contenido (el 4: la foto del libro). */
+  peek?: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations('FreeCharacter');
@@ -970,6 +979,10 @@ function StepCard({
             className={cn(
               'flex flex-1 flex-col gap-3 transition-[opacity,filter] duration-300',
               waiting && 'opacity-50 grayscale select-none',
+              // Orden de la home (mesa, 6 dic): en el celular los pasos que todavía no se abren
+              // quedan en una línea (número, título y candado). Sus cajas vacías ocupaban más de
+              // una pantalla y alejaban «¿Para quién es?». En escritorio van en columnas, igual.
+              waiting && !peek && 'max-lg:hidden',
             )}
             inert={waiting}
           >
