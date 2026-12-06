@@ -32,6 +32,8 @@ export const COLLECTIONS = {
   contactMessages: 'contactMessages',
   /** contactLimits/{huella de IP y día}: tope de mensajes de contacto por conexión. */
   contactLimits: 'contactLimits',
+  /** printWaitlist/{huella del correo}: quien pidió que le avisemos cuando salga el libro impreso. */
+  printWaitlist: 'printWaitlist',
   /** printQuoteRequests/{id}: pedidos de cotización de piezas impresas (Eventos). */
   printQuoteRequests: 'printQuoteRequests',
   /** reviews/{pedido}: opiniones de los clientes (privadas; solo el admin las lee). */

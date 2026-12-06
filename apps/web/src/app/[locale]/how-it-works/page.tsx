@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { BOOK_LENGTHS, type Locale } from '@storynido/shared';
 
+import { PrintSoon } from '@/components/home/print-soon';
 import { FormatImage } from '@/components/formats/format-showcase';
 import { LANDING_FORMAT_ART, LANDING_FORMAT_IMAGES } from '@/components/home/format-gallery';
 import { StartFreeLink } from '@/components/how-it-works/start-free-link';
@@ -315,6 +316,9 @@ export default async function HowItWorksPage({ params }: Props) {
           )}
         </div>
       </section>
+
+      {/* El impreso que viene, sin venderlo (DECISIONS 386). */}
+      <PrintSoon printAvailable={printAvailable} country={display.country} tone="bg-white" />
 
       {/* Entrega, precios y fotos: lo que se pregunta antes de pagar, en cuatro respuestas. */}
       <section aria-labelledby="entrega-title" className="bg-mint-soft">

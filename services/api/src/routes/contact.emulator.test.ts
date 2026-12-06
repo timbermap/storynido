@@ -128,3 +128,52 @@ describe('formulario de contacto', () => {
     ).toBe(400);
   });
 });
+
+describe('aviso del libro impreso', () => {
+  let created: Created;
+
+  beforeAll(async () => {
+    created = await createTestApp();
+  });
+
+  afterAll(async () => {
+    await created.app.close();
+  });
+
+  beforeEach(async () => {
+    for (const name of [COLLECTIONS.printWaitlist, COLLECTIONS.contactLimits]) {
+      await db.recursiveDelete(db.collection(name));
+    }
+  });
+
+  const post = (payload: Record<string, unknown>) =>
+    created.app.inject({ method: 'POST', url: '/v1/print-waitlist', payload });
+
+  it('guarda el correo una sola vez, sin mandar mails', async () => {
+    const send = vi.spyOn(created.providers.email(), 'send');
+    const first = await post({
+      email: 'Laura@Example.com',
+      locale: 'es',
+      country: 'MX',
+      page: '/es',
+    });
+    expect(first.statusCode).toBe(200);
+    expect(first.json()).toEqual({ saved: true });
+    await post({ email: 'laura@example.com', locale: 'es', country: 'MX', page: '/es/familias' });
+    const saved = await db.collection(COLLECTIONS.printWaitlist).get();
+    expect(saved.size).toBe(1);
+    expect(saved.docs[0]?.data()).toMatchObject({
+      email: 'laura@example.com',
+      country: 'MX',
+      page: '/es/familias',
+      notifiedAt: null,
+    });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('un bot que llena el campo oculto no queda guardado', async () => {
+    const res = await post({ email: 'bot@example.com', locale: 'es', website: 'http://spam' });
+    expect(res.statusCode).toBe(200);
+    expect((await db.collection(COLLECTIONS.printWaitlist).get()).size).toBe(0);
+  });
+});

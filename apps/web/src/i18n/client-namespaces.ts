@@ -15,6 +15,7 @@ export const CLIENT_NAMESPACES = [
   'Lessons',
   'Wizard',
   'HomeSession',
+  'PrintSoon',
   'Pager',
   'Viewer',
   'Error',

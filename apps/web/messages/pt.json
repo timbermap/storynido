@@ -2898,5 +2898,21 @@
     },
     "heroLink": "Comece pelo personagem, grátis",
     "progress": "Seu caminho"
+  },
+  "PrintSoon": {
+    "badge": "Livro impresso",
+    "title": "Em breve, também no papel",
+    "text": "Estamos preparando a história impressa em capa dura, com o nome e o personagem em cada página, para ter nas mãos e guardar. Ainda não dá para pedir: quando estiver pronto, avisamos você.",
+    "today": "Hoje você recebe em digital na hora, em um PDF que também pode imprimir em casa.",
+    "label": "Avisamos quando sair",
+    "placeholder": "seu@email.com",
+    "submit": "Me avise",
+    "privacy": "Só escrevemos para avisar quando o impresso sair. Não é uma compra nem uma reserva.",
+    "sent": "Pronto! Escrevemos quando o livro impresso estiver à venda.",
+    "error": "Não conseguimos salvar seu e-mail. Tente de novo daqui a pouco.",
+    "limited": "Recebemos vários pedidos da sua conexão hoje. Tente de novo amanhã.",
+    "coverTitle": "Martim, gol de campeão!",
+    "alt": "Um livro de capa dura em pé, mostrando a espessura das páginas, ao lado de uma pilha de livros deitados.",
+    "caption": "Imagem ilustrativa"
   }
 }

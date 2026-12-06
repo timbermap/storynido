@@ -3809,3 +3809,12 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
   4. Un objeto se llama siempre igual: nada de sinónimos rebuscados para no repetir («the sphere», «el esférico», «el cuero»); si se repite, pronombre o reescribir la frase.
   5. Compañeros de equipo o de uniforme escolar: el mismo equipo que el protagonista (camiseta, short y medias), el rival de otro color; se distinguen por pelo, piel, contextura y número.
   6. Controles deterministas nuevos en el texto (van a la reescritura de la revisión): página que nombra 3 prendas o accesorios distintos y sinónimos rebuscados de la lista. La revisión editorial también los saca.
+
+## 386 — El libro impreso se muestra como objeto, «Muy pronto», sin venderlo (6 dic)
+
+- **Fecha:** 2026-12-06. Sebas preguntó si sumar imágenes de libro físico en todo el sitio, con «próximamente», para que StoryNido se asocie a libros. La mesa completa (negocio, crecimiento y usuarios) dijo sí al objetivo y no a «en todos lados»: un rótulo en cada imagen ensucia la marca v4, confunde en el creador y el pago (DECISIONS 256) y vuelve a prometer lo que DECISIONS 297 sacó.
+- **Decisión:**
+  1. Una sola franja por página, `PrintSoon` (`components/home/print-soon.tsx`), en la home, Familias y Cómo funciona, y solo mientras el país no pueda pedir impresos: «Muy pronto, también en papel», el libro de tapa dura como composición de producto (`PrintedBookArt`, tapas del catálogo de muestra, sin foto de escena, DECISIONS 376), sin precio, sin fecha y sin reserva, y lo que hoy sí se recibe (el PDF, que se puede imprimir en casa). Nunca en el creador, el pago ni Celebraciones (100 % digital).
+  2. «Avisame cuando salga»: solo el correo, `POST /v1/print-waitlist`, colección `printWaitlist` (un documento por correo, mismo tope diario por conexión que el contacto, sin mails). Se usa una sola vez, cuando el impreso salga en el país, y después se borra.
+  3. Las tapas del hero de la home llevan el bloque de hojas (grosor) para leerse como libros y no como dibujos sueltos.
+- **Pendiente:** cuando exista la muestra física (paso 4 de `IMPRESO-ACTIVACION.md`), fotos reales en vez de la composición; una línea en la política de privacidad sobre la lista de aviso (texto legal en Firestore); ver el conteo de la lista en el admin.

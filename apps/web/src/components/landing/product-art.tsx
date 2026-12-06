@@ -400,3 +400,56 @@ export function ProAliasArt() {
     </Canvas>
   );
 }
+
+/* ——— Libro impreso (muy pronto) ——— */
+
+/**
+ * Bloque de hojas de un libro de tapa dura: capas blancas y crema corridas hacia abajo a la derecha,
+ * con `box-shadow` para que no las corte el `overflow-hidden` de la tapa.
+ */
+export const pageBlockShadow =
+  'shadow-[1.5px_1.5px_0_#fffdf8,3px_3px_0_#e9dfcf,4.5px_4.5px_0_#fffdf8,6px_6px_0_#e9dfcf,7.5px_7.5px_0_#fffdf8,9px_9px_0_#d9ccb8,0_34px_44px_-18px_rgb(29_39_64/0.55)]';
+
+/** Lomo visto de frente, en una pila de libros acostados. */
+function Spine({ color, className }: { color: string; className: string }) {
+  return (
+    <span
+      className={`absolute block rounded-[3px] ${shadow} ${className}`}
+      style={{
+        background: `linear-gradient(180deg, rgb(255 255 255/0.14), transparent 30%, rgb(0 0 0/0.12)), ${color}`,
+      }}
+    >
+      <span className="absolute inset-y-[28%] left-[14%] w-[30%] rounded-full bg-white/70" />
+      <span className="absolute inset-y-[28%] right-[10%] w-[6%] rounded-full bg-white/50" />
+    </span>
+  );
+}
+
+/**
+ * El libro impreso que viene (Sebas, 6 dic): una tapa dura parada con el grosor de sus hojas y una
+ * pila de libros acostados, armada con tapas del catálogo de muestra (DECISIONS 376, sin foto de
+ * escena). El título va en la franja de arriba de la tapa, para que se lea como libro.
+ */
+export function PrintedBookArt({ title }: { title: string }) {
+  return (
+    <Canvas bg="#efe3d0">
+      <span className="absolute inset-x-0 bottom-0 h-[24%] bg-[#e4d3bb]" />
+      <Spine color="#26324a" className="right-[8%] bottom-[24%] h-[7.5%] w-[40%]" />
+      <Spine color="#c4553b" className="right-[11%] bottom-[31.5%] h-[6.5%] w-[36%]" />
+      <Spine color="#7fae9a" className="right-[9%] bottom-[38%] h-[6.5%] w-[38%]" />
+      <span
+        className={`absolute bottom-[17%] left-[14%] block aspect-[3/4] w-[40%] -rotate-[3deg] overflow-hidden rounded-[2px_6px_6px_2px] ${pageBlockShadow} after:absolute after:inset-y-0 after:left-0 after:w-[5%] after:bg-black/[0.12]`}
+      >
+        <Pic src="/samples/gol-de-campeon.webp" />
+        <span className="absolute inset-x-0 top-0 flex h-[21%] items-center justify-center px-[10%] text-center font-display text-[clamp(0.55rem,1.25vw,0.95rem)] leading-[1.08] font-semibold text-balance text-navy">
+          {title}
+        </span>
+      </span>
+      <span
+        className={`absolute right-[16%] bottom-[44.5%] block aspect-[3/4] w-[24%] rotate-[5deg] overflow-hidden rounded-[2px_5px_5px_2px] ${pageBlockShadow} after:absolute after:inset-y-0 after:left-0 after:w-[5%] after:bg-black/[0.12]`}
+      >
+        <Pic src="/samples/el-tesoro-de-la-isla.webp" />
+      </span>
+    </Canvas>
+  );
+}

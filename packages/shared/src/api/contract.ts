@@ -2261,6 +2261,26 @@ export const apiRoutes = {
     }),
     response: z.object({ sent: z.literal(true) }),
   },
+  printWaitlist: {
+    method: 'POST',
+    path: '/v1/print-waitlist',
+    access: 'public',
+    summary:
+      'Aviso del libro impreso: guarda el correo (una vez) para escribirle cuando el impreso salga a la venta. No es una compra ni una reserva',
+    body: z.object({
+      email: z.email().max(200),
+      locale: localeSchema,
+      country: z
+        .string()
+        .regex(/^[A-Z]{2}$/)
+        .nullable()
+        .default(null),
+      page: z.string().max(200).nullable().default(null),
+      /** Trampa para bots: un campo oculto que una persona deja vacío. */
+      website: z.string().max(200).optional(),
+    }),
+    response: z.object({ saved: z.literal(true) }),
+  },
   eventPrintQuote: {
     method: 'POST',
     path: '/v1/events/print-quote',

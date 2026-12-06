@@ -2898,5 +2898,21 @@
     },
     "heroLink": "Empieza por su personaje, gratis",
     "progress": "Tu recorrido"
+  },
+  "PrintSoon": {
+    "badge": "Libro impreso",
+    "title": "Muy pronto, también en papel",
+    "text": "Estamos preparando su cuento impreso en tapa dura, con su nombre y su personaje en cada página, para tener en las manos y guardar. Todavía no se puede pedir: cuando esté listo, te avisamos.",
+    "today": "Hoy lo recibes en digital al instante, en un PDF que también puedes imprimir en casa.",
+    "label": "Te avisamos cuando salga",
+    "placeholder": "tu@correo.com",
+    "submit": "Avísame",
+    "privacy": "Solo te escribimos para avisarte cuando salga el impreso. No es una compra ni una reserva.",
+    "sent": "¡Listo! Te escribimos cuando el libro impreso salga a la venta.",
+    "error": "No pudimos guardar tu correo. Inténtalo de nuevo en un rato.",
+    "limited": "Recibimos varios pedidos desde tu conexión hoy. Inténtalo de nuevo mañana.",
+    "coverTitle": "¡Martín, gol de campeón!",
+    "alt": "Un libro de tapa dura parado, con el grosor de sus hojas, y una pila de libros acostados al lado.",
+    "caption": "Imagen ilustrativa"
   }
 }

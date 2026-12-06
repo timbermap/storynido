@@ -6,6 +6,7 @@ import type { Locale } from '@storynido/shared';
 import { ChristmasDeadline } from '@/components/stories/christmas-deadline';
 import { HeroCovers } from '@/components/home/hero-photo';
 import { HeroFacts } from '@/components/home/hero-facts';
+import { PrintSoon } from '@/components/home/print-soon';
 import { FaqList, faqHighlights, parseFaqGroups } from '@/components/home/faq-list';
 import { FreeCharacter } from '@/components/free-character/free-character';
 import { AudienceSelector } from '@/components/landing/audience-selector';
@@ -141,6 +142,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <FreeCharacter />
 
       <AudienceSelector />
+
+      {/* El libro impreso como objeto, «Muy pronto», sin venderlo (DECISIONS 386). */}
+      <PrintSoon printAvailable={printAvailable} country={display.country} />
 
       {/* «Así de fácil» y «Así lo recibes» salieron de la portada (Sebas, 4 dic): las cuatro
           tarjetas del personaje gratis ya cuentan los pasos y el detalle está en /how-it-works. */}

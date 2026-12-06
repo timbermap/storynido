@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { AGE_STAGES, stageOf, type Locale } from '@storynido/shared';
 
+import { PrintSoon } from '@/components/home/print-soon';
 import { HeroFamilias } from '@/components/home/hero-photo';
 import { HeroFacts } from '@/components/home/hero-facts';
 import { NameCoverDemo } from '@/components/home/name-cover-demo';
@@ -300,6 +301,8 @@ export default async function FamiliesPage({ params }: { params: Promise<{ local
           </div>
         </section>
       )}
+
+      <PrintSoon printAvailable={printAvailable} country={display.country} />
 
       <PhotoPromise tone="white" />
 
