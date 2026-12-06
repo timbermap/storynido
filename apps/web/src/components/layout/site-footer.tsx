@@ -87,7 +87,7 @@ export async function SiteFooter() {
   ];
 
   return (
-    <footer className="mt-24 bg-[#26324a] text-[0.95rem] text-white/70">
+    <footer className="mt-24 bg-[#26324a] text-[0.95rem] text-white/70 [main:has([data-final-cta])+&]:mt-0">
       <div className="container-page grid gap-12 py-16 lg:grid-cols-[1.25fr_2fr] lg:gap-16">
         <div className="max-w-sm">
           <Logo tone="light" />
