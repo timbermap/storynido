@@ -12,6 +12,7 @@ import { addRoute } from '../plugins/route';
 export const CONTACT_DAILY_LIMIT = 5;
 
 type ContactBody = z.output<(typeof apiRoutes)['contact']['body']>;
+type PrintWaitlistBody = z.output<(typeof apiRoutes)['printWaitlist']['body']>;
 type LoginEventBody = z.output<(typeof apiRoutes)['loginEvent']['body']>;
 type ClientErrorBody = z.output<(typeof apiRoutes)['clientError']['body']>;
 
@@ -97,5 +98,47 @@ export function registerContactRoutes(app: FastifyInstance): void {
       page: message.page,
     });
     return { sent: true as const };
+  });
+
+  // «Avisame cuando salga el impreso» (DECISIONS 386): un documento por correo (repetir no duplica),
+  // con el mismo tope diario por conexión que el contacto. No manda mails: la lista se usa una sola
+  // vez, cuando el impreso salga a la venta en el país.
+  addRoute(app, apiRoutes.printWaitlist, {}, async (request) => {
+    const body = request.body as PrintWaitlistBody;
+    if (body.website) return { saved: true as const };
+
+    const day = new Date().toISOString().slice(0, 10);
+    const ipHash = createHash('sha256').update(`${request.ip}|${day}`).digest('hex').slice(0, 32);
+    const limitRef = deps.db.collection(COLLECTIONS.contactLimits).doc(`${day}_${ipHash}`);
+    const email = body.email.toLowerCase();
+    const ref = deps.db
+      .collection(COLLECTIONS.printWaitlist)
+      .doc(createHash('sha256').update(email).digest('hex').slice(0, 32));
+    await deps.db.runTransaction(async (tx) => {
+      const count = Number((await tx.get(limitRef)).get('count') ?? 0);
+      if (count >= CONTACT_DAILY_LIMIT) {
+        throw new AppError(
+          429,
+          'rate_limited',
+          'Recibimos varios pedidos desde tu conexión hoy. Inténtalo de nuevo mañana.',
+        );
+      }
+      const existing = await tx.get(ref);
+      tx.set(limitRef, { count: count + 1, day, updatedAt: new Date() }, { merge: true });
+      tx.set(
+        ref,
+        {
+          email,
+          locale: body.locale,
+          country: body.country,
+          page: body.page,
+          uid: request.user?.uid ?? null,
+          updatedAt: new Date(),
+          ...(existing.exists ? {} : { createdAt: new Date(), notifiedAt: null }),
+        },
+        { merge: true },
+      );
+    });
+    return { saved: true as const };
   });
 }

@@ -2898,5 +2898,21 @@
     },
     "heroLink": "Start with their character, free",
     "progress": "Your progress"
+  },
+  "PrintSoon": {
+    "badge": "Printed book",
+    "title": "Coming soon, on paper too",
+    "text": "We're preparing their story as a printed hardcover, with their name and their character on every page, to hold and keep. It can't be ordered yet: when it's ready, we'll let you know.",
+    "today": "Today you get it digitally, instantly, as a PDF you can also print at home.",
+    "label": "We'll let you know when it's out",
+    "placeholder": "you@email.com",
+    "submit": "Notify me",
+    "privacy": "We'll only write to tell you when the printed book is out. This isn't a purchase or a reservation.",
+    "sent": "Done! We'll write to you when the printed book goes on sale.",
+    "error": "We couldn't save your email. Please try again in a while.",
+    "limited": "We've received several requests from your connection today. Please try again tomorrow.",
+    "coverTitle": "Martin, Champion's Goal!",
+    "alt": "A standing hardcover book showing the thickness of its pages, next to a stack of books lying down.",
+    "caption": "Illustrative image"
   }
 }

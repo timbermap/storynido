@@ -238,8 +238,10 @@ export function HeroCovers({
   // Las tapas de muestra traen la franja del título vacía (el título se compone aparte): acá lo ponemos.
   const title =
     'pointer-events-none absolute inset-x-0 top-0 flex h-[21%] items-center justify-center px-[9%] text-center font-display leading-[1.08] font-semibold text-balance';
+  // Con el bloque de hojas a la derecha y abajo, cada tapa se lee como un libro y no como un dibujo
+  // suelto (Sebas, 6 dic: que StoryNido se asocie a libros).
   const cover =
-    'absolute overflow-hidden rounded-[3px_10px_10px_3px] shadow-[0_1px_0_rgb(0_0_0/0.06),0_30px_60px_-22px_rgb(29_39_64/0.45),inset_6px_0_0_rgb(0_0_0/0.08)]';
+    'absolute overflow-hidden rounded-[3px_8px_8px_3px] shadow-[1.5px_1.5px_0_#fffdf8,3px_3px_0_#e9dfcf,4.5px_4.5px_0_#fffdf8,6px_6px_0_#e9dfcf,7.5px_7.5px_0_#fffdf8,9px_9px_0_#d9ccb8,0_30px_60px_-22px_rgb(29_39_64/0.5),inset_7px_0_0_rgb(0_0_0/0.1)]';
   return (
     <figure className="relative mx-auto aspect-[10/9] w-full max-w-[36rem] lg:max-w-none">
       <div className={`${cover} top-[14%] left-0 z-[2] w-[44%] -rotate-[7deg]`}>

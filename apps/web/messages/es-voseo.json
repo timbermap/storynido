@@ -700,5 +700,12 @@
       }
     },
     "heroLink": "Empezá por su personaje, gratis"
+  },
+  "PrintSoon": {
+    "text": "Estamos preparando su cuento impreso en tapa dura, con su nombre y su personaje en cada página, para tener en las manos y guardar. Todavía no se puede pedir: cuando esté listo, te avisamos.",
+    "today": "Hoy lo recibís en digital al instante, en un PDF que también podés imprimir en casa.",
+    "submit": "Avisame",
+    "error": "No pudimos guardar tu correo. Probá de nuevo en un rato.",
+    "limited": "Recibimos varios pedidos desde tu conexión hoy. Probá de nuevo mañana."
   }
 }
