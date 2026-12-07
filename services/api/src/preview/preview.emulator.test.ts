@@ -370,7 +370,9 @@ describe('vista previa', () => {
     expect(castSheet?.prompt).toContain('Character reference sheet of the teacher');
     const cover = rest.find((request) => request.prompt.includes('Book cover'));
     const pages = rest.filter((request) => request !== cover);
-    expect(cover?.references).toHaveLength(1);
+    // La tapa lleva la lámina del secundario como referencia opcional (DECISIONS 387).
+    expect(cover?.references).toHaveLength(2);
+    expect(cover?.prompt).toContain('If the teacher appears on the cover');
     expect(pages).toHaveLength(2);
     for (const request of pages) {
       expect(request.references).toHaveLength(2);

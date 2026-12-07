@@ -31,6 +31,8 @@ import {
   mainCastMember,
   sceneIncludes,
   secondaryCheck,
+  coverCastNote,
+  coverSecondaryCheck,
   sceneOutfit,
   varyShots,
   visualBibleCheck,
@@ -421,6 +423,25 @@ describe('revisión del libro entero', () => {
     expect(both).not.toContain('classmate');
     expect(secondaryCheck({ companion: dog, cast: [dentist], scene: scene(1, ['Sofi']) })).toBe('');
     expect(secondaryCheck({ companion: dog, cast: [dentist], scene: null })).toBe('');
+  });
+
+  it('la tapa puede llevar al secundario con su lámina y la revisión lo controla si aparece (DECISIONS 387)', () => {
+    const dentist = {
+      role: 'the dentist',
+      name: 'Clara',
+      gender: 'female' as const,
+      look: 'curly brown hair, yellow scrubs',
+    };
+    expect(coverCastNote(dentist)).toContain('If the dentist appears on the cover');
+    expect(coverCastNote(dentist)).toContain('optional');
+    const check = coverSecondaryCheck({
+      companion: { name: 'Tino', look: 'brown terrier, yellow collar' },
+      cast: [dentist],
+    });
+    expect(check.startsWith('only if shown on the cover:')).toBe(true);
+    expect(check).toContain('Tino (recurring companion): brown terrier');
+    expect(check).toContain('Clara, the dentist: female, curly brown hair, yellow scrubs');
+    expect(coverSecondaryCheck({ companion: null, cast: [] })).toBe('');
   });
 
   it('resume la biblia visual y qué tiene cada página', () => {
