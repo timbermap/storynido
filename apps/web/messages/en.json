@@ -1621,6 +1621,10 @@
       "differencesEdit": "You can edit the text and change the theme or the photo again.",
       "keepsakeText": "The same story for every guest.",
       "free": {
+        "desktopPaste": "We copied the invitation and opened WhatsApp Web. Pick the chat and paste it with {keys}.",
+        "desktopPasteBlocked": "We copied the invitation. Open WhatsApp Web, pick the chat and paste it with {keys}:",
+        "openWhatsApp": "open WhatsApp Web",
+        "desktopDownload": "We downloaded the image. Attach it in WhatsApp with the clip 📎.",
         "lead": "Send it free on WhatsApp: it has a StoryNido band at the bottom. With the kit it comes without the band, as a printable PDF and with everything included.",
         "share": "Send on WhatsApp",
         "download": "Download image",
@@ -2847,6 +2851,15 @@
       "adjustSend": "Adjust the drawing",
       "story": "Create their book with {name}",
       "desktopHint": "We opened WhatsApp Web and downloaded the image. Attach it in the chat with the clip 📎.",
+      "desktopPaste": "We copied the image and opened WhatsApp Web with the message. Pick the chat and paste the image with {keys}.",
+      "desktopPasteBlocked": "We copied the image. Open WhatsApp Web, pick the chat and paste it with {keys}:",
+      "openWhatsApp": "open WhatsApp Web",
+      "moreWays": "Or share it this way:",
+      "copyImage": "Copy image",
+      "imageCopied": "Image copied",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "otherApps": "Other apps",
       "heading": "Here’s {name}!"
     },
     "story": {
@@ -2876,6 +2889,7 @@
       "busy": "We're drawing lots of characters today. Try again in a little while.",
       "generic": "We couldn't draw it. Try again in a moment.",
       "share": "We couldn't build the image. Try again.",
+      "copy": "We couldn't copy the image. Use «Download».",
       "ipLimit": "The free characters for today have already been drawn from this connection. Create your free account and draw theirs there."
     },
     "faqTitle": "Frequently asked questions",

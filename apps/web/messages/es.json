@@ -1621,6 +1621,10 @@
       "differencesEdit": "Puedes editar los textos y volver a cambiar la temática o la foto.",
       "keepsakeText": "El mismo cuento para cada invitado.",
       "free": {
+        "desktopPaste": "Copiamos la invitación y abrimos WhatsApp Web. Elige el chat y pégala con {keys}.",
+        "desktopPasteBlocked": "Copiamos la invitación. Abre WhatsApp Web, elige el chat y pégala con {keys}:",
+        "openWhatsApp": "abrir WhatsApp Web",
+        "desktopDownload": "Bajamos la imagen. Adjúntala en WhatsApp con el clip 📎.",
         "lead": "Mándala gratis por WhatsApp: va con la franja de StoryNido abajo. Con el kit sale sin franja, en PDF para imprimir y con todo lo que trae.",
         "share": "Mandar por WhatsApp",
         "download": "Descargar imagen",
@@ -2847,6 +2851,15 @@
       "adjustSend": "Ajustar el dibujo",
       "story": "Crear su libro con {name}",
       "desktopHint": "Abrimos WhatsApp Web y bajamos la imagen. Adjúntala en el chat con el clip 📎.",
+      "desktopPaste": "Copiamos la imagen y abrimos WhatsApp Web con el mensaje. Elige el chat y pega la imagen con {keys}.",
+      "desktopPasteBlocked": "Copiamos la imagen. Abre WhatsApp Web, elige el chat y pégala con {keys}:",
+      "openWhatsApp": "abrir WhatsApp Web",
+      "moreWays": "O compártelo así:",
+      "copyImage": "Copiar imagen",
+      "imageCopied": "Imagen copiada",
+      "copyLink": "Copiar enlace",
+      "linkCopied": "Enlace copiado",
+      "otherApps": "Otras apps",
       "heading": "¡Aquí está {name}!"
     },
     "story": {
@@ -2876,6 +2889,7 @@
       "busy": "Hoy dibujamos muchos personajes. Prueba de nuevo en un rato.",
       "generic": "No pudimos dibujarlo. Prueba de nuevo en un momento.",
       "share": "No pudimos armar la imagen. Prueba de nuevo.",
+      "copy": "No pudimos copiar la imagen. Usa «Descargar».",
       "ipLimit": "Hoy ya se dibujaron los personajes gratis desde esta conexión. Crea tu cuenta gratis y dibuja el suyo desde ahí."
     },
     "faqTitle": "Preguntas frecuentes",

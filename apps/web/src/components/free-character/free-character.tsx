@@ -8,13 +8,16 @@ import {
   BookOpen,
   Check,
   Download,
+  Image as ImageIcon,
   ImagePlus,
+  Link2,
   Loader2,
   MessageCircle,
+  Share2,
   Sparkles,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { useAuth } from '@/components/auth/auth-provider';
 import { Button } from '@/components/ui/button';
@@ -23,6 +26,17 @@ import { api } from '@/lib/api';
 import { uploadChildPhoto } from '@/lib/child-photos';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase/client';
 import { LEGAL_SLUGS } from '@/lib/legal';
+import {
+  canShareFile,
+  canShareFiles,
+  copyImage,
+  copyText,
+  downloadFile,
+  isTouchDevice,
+  openWhatsApp,
+  pasteShortcut,
+  whatsAppUrl,
+} from '@/lib/share-image';
 import { cn } from '@/lib/utils';
 
 import { CHARACTER_CARD_SIZE, cardFileName, drawCharacterCard } from './character-card';
@@ -124,7 +138,15 @@ export function FreeCharacter({
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [showName, setShowName] = useState(true);
-  const [shareHint, setShareHint] = useState(false);
+  const [shareHint, setShareHint] = useState<'paste' | 'pasteBlocked' | 'download' | null>(null);
+  const [copied, setCopied] = useState<'image' | 'link' | null>(null);
+  // Solo en el navegador: en el servidor no hay pantalla ni menú de compartir.
+  const touch = useSyncExternalStore(noSubscribe, isTouchDevice, () => false);
+  const systemShare = useSyncExternalStore(
+    noSubscribe,
+    () => !isTouchDevice() && canShareFiles(),
+    () => false,
+  );
   const input = useRef<HTMLInputElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const consentInput = useRef<HTMLInputElement>(null);
@@ -378,34 +400,61 @@ export function FreeCharacter({
     return new File([blob], cardFileName(showName ? firstName : null), { type: 'image/png' });
   }
 
-  async function share(mode: 'share' | 'download') {
-    // En la compu el menú de compartir del sistema no trae WhatsApp: abrimos WhatsApp Web con el
-    // mensaje y bajamos la imagen para adjuntarla. Se abre antes de esperar, así no lo bloquea el
-    // navegador como ventana emergente.
-    const phone = window.matchMedia('(pointer: coarse)').matches;
-    if (mode === 'share' && !phone) {
-      window.open(
-        `https://wa.me/?text=${encodeURIComponent(t('card.message', { url: shareLink(locale) }))}`,
-        '_blank',
-        'noopener',
-      );
-      setShareHint(true);
+  /** La tarjeta ya dibujada, por si se toca otra vez (copiar, compartir) sin cambiar nada. */
+  const cardCache = useRef<{ key: string; card: Promise<File> } | null>(null);
+  function card(): Promise<File> {
+    const key = `${shareUrl ?? ''}|${showName ? firstName : ''}`;
+    if (cardCache.current?.key !== key) {
+      const promise = renderCard();
+      promise.catch(() => {
+        if (cardCache.current?.key === key) cardCache.current = null;
+      });
+      cardCache.current = { key, card: promise };
+    }
+    return cardCache.current.card;
+  }
+
+  // En la compu, la tarjeta se dibuja apenas aparece su personaje: copiarla al tocar es inmediato.
+  useEffect(() => {
+    if (step === 3 && shareUrl && !isTouchDevice()) void card().catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, shareUrl, showName, firstName]);
+
+  function flash(kind: 'image' | 'link') {
+    setCopied(kind);
+    window.setTimeout(() => {
+      setCopied((current) => (current === kind ? null : current));
+    }, 2500);
+  }
+
+  async function share(mode: 'share' | 'download' | 'system') {
+    setError(null);
+    const message = t('card.message', { url: shareLink(locale) });
+    // En la compu (DECISIONS 390): el menú del sistema no trae WhatsApp Web y un enlace de WhatsApp
+    // no lleva imagen. Copiamos la tarjeta (dentro del clic) y abrimos WhatsApp Web con el mensaje:
+    // se elige el chat y se pega. Si no se puede copiar, recién ahí la bajamos.
+    if (mode === 'share' && !isTouchDevice()) {
+      setBusy(true);
+      const copiedImage = await copyImage(card());
+      const opened = openWhatsApp(message);
+      if (!copiedImage) {
+        try {
+          downloadFile(await card());
+        } catch {
+          setError(t('errors.share'));
+        }
+      }
+      setShareHint(copiedImage ? (opened ? 'paste' : 'pasteBlocked') : 'download');
+      setBusy(false);
+      return;
     }
     setBusy(true);
-    setError(null);
     try {
-      const card = await renderCard();
-      const canShare =
-        mode === 'share' &&
-        phone &&
-        typeof navigator.canShare === 'function' &&
-        navigator.canShare({ files: [card] });
-      if (canShare) {
-        await navigator
-          .share({ files: [card], text: t('card.message', { url: shareLink(locale) }) })
-          .catch(() => undefined);
+      const file = await card();
+      if ((mode === 'share' || mode === 'system') && canShareFile(file)) {
+        await navigator.share({ files: [file], text: message }).catch(() => undefined);
       } else {
-        download(card);
+        downloadFile(file);
       }
     } catch {
       setError(t('errors.share'));
@@ -414,8 +463,19 @@ export function FreeCharacter({
     }
   }
 
+  async function copyCard() {
+    setError(null);
+    if (await copyImage(card())) flash('image');
+    else setError(t('errors.copy'));
+  }
+
+  async function copyLink() {
+    if (await copyText(t('card.message', { url: shareLink(locale) }))) flash('link');
+  }
+
   function restart() {
     setStep(1);
+    setShareHint(null);
     setFile(null);
     setConsent(false);
     setError(null);
@@ -577,8 +637,67 @@ export function FreeCharacter({
                     </div>
                     {shareHint && (
                       <p role="status" className="rounded-lg bg-mint p-2.5 text-sm leading-snug">
-                        {t('result.desktopHint')}
+                        {shareHint === 'paste' &&
+                          t('result.desktopPaste', { keys: pasteShortcut() })}
+                        {shareHint === 'pasteBlocked' && (
+                          <>
+                            {t('result.desktopPasteBlocked', { keys: pasteShortcut() })}{' '}
+                            <a
+                              href={whatsAppUrl(t('card.message', { url: shareLink(locale) }))}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-semibold underline underline-offset-4"
+                            >
+                              {t('result.openWhatsApp')}
+                            </a>
+                          </>
+                        )}
+                        {shareHint === 'download' && t('result.desktopHint')}
                       </p>
+                    )}
+                    {!touch && (
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                        <span className="text-muted-foreground">{t('result.moreWays')}</span>
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline"
+                          onClick={() => void copyCard()}
+                          disabled={busy}
+                          data-track="free_character_copy_image"
+                        >
+                          {copied === 'image' ? (
+                            <Check aria-hidden="true" className="size-4" />
+                          ) : (
+                            <ImageIcon aria-hidden="true" className="size-4" />
+                          )}
+                          {copied === 'image' ? t('result.imageCopied') : t('result.copyImage')}
+                        </button>
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline"
+                          onClick={() => void copyLink()}
+                          data-track="free_character_copy_link"
+                        >
+                          {copied === 'link' ? (
+                            <Check aria-hidden="true" className="size-4" />
+                          ) : (
+                            <Link2 aria-hidden="true" className="size-4" />
+                          )}
+                          {copied === 'link' ? t('result.linkCopied') : t('result.copyLink')}
+                        </button>
+                        {systemShare && (
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline"
+                            onClick={() => void share('system')}
+                            disabled={busy}
+                            data-track="free_character_share_system"
+                          >
+                            <Share2 aria-hidden="true" className="size-4" />
+                            {t('result.otherApps')}
+                          </button>
+                        )}
+                      </div>
                     )}
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
                       <label className="inline-flex items-center gap-2">
@@ -1021,6 +1140,10 @@ function ExampleStrip({ photoUrl, drawing }: { photoUrl: string | null; drawing:
   );
 }
 
+function noSubscribe(): () => void {
+  return () => undefined;
+}
+
 function shareLink(locale: string): string {
   const origin = typeof window === 'undefined' ? 'https://storynido.com' : window.location.origin;
   const path = getPathname({ locale, href: '/free-character' });
@@ -1050,17 +1173,4 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     };
     image.src = src;
   });
-}
-
-function download(file: File) {
-  const href = URL.createObjectURL(file);
-  const link = document.createElement('a');
-  link.href = href;
-  link.download = file.name;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => {
-    URL.revokeObjectURL(href);
-  }, 10_000);
 }
