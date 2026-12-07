@@ -2794,30 +2794,30 @@
   "FreeCharacter": {
     "metaTitle": "Your child as a storybook character, free",
     "metaDescription": "Upload a photo and in about 30 seconds see your child drawn as a storybook character. Free, no account needed, and the photo deletes itself.",
-    "kicker": "Step 1 of their book · free · no account needed",
-    "title": "Their book starts with <hl>their character</hl>",
+    "kicker": "Free · no account needed · in 30 seconds",
+    "title": "Your child's book starts with <hl>their character</hl>",
     "lead": "Upload a photo and see them drawn in about 30 seconds. That character becomes the hero of their illustrated book.",
     "restart": "Start over",
-    "lockedLabel": "Not yet: {step}",
-    "unlock": {
-      "2": "Starts when you tap «Draw»",
-      "3": "You'll see it in a few seconds",
-      "4": "Opens once you see their character"
-    },
     "photo": {
       "title": "Their photo",
       "name": "Name",
       "age": "Age",
       "choose": "Choose a photo",
-      "hint": "Facing the camera, good light, just them",
+      "hint": "Facing the camera, good light, nobody else",
       "change": "Change photo",
       "onlyAi": "Only the AI that draws them uses it",
       "consent": "I'm their parent or guardian. The photo is only used to draw them and is deleted in 24 h if I don't create an account.",
       "consentMore": "How we protect photos",
       "draw": "Draw {name}",
-      "drawNoName": "Type their name",
+      "drawNoName": "Draw their character for free",
       "summary": "{name}, {age} years old",
-      "consentGiven": "With your permission"
+      "consentGiven": "With your permission",
+      "namePlaceholder": "E.g. Tomás",
+      "missingName": "Type their name to draw them.",
+      "missingPhoto": "Choose a photo of them.",
+      "missingConsent": "Tick the photo permission to continue.",
+      "private": "Only the AI that draws them sees it",
+      "expires": "Deleted in 24 h"
     },
     "drawing": {
       "title": "Creating their character",
@@ -2898,7 +2898,24 @@
       }
     },
     "heroLink": "Start with their character, free",
-    "progress": "Your progress"
+    "progress": "Your progress",
+    "steps": {
+      "photo": "Upload a photo",
+      "draw": "We draw them",
+      "book": "Make their book"
+    },
+    "example": {
+      "label": "Here's how it looks · example",
+      "caption": "Tomás, age 5",
+      "time": "in 30 seconds",
+      "book": "…and they star in their book",
+      "photo": "Their photo",
+      "character": "Their character",
+      "page": "Their book",
+      "mobile": "Example: Tomás, age 5",
+      "drawing": "Drawing {name}…",
+      "alt": "Example: a child's photo, their drawn character and a page of their book"
+    }
   },
   "PrintSoon": {
     "badge": "Printed book",

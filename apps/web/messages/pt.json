@@ -2794,30 +2794,30 @@
   "FreeCharacter": {
     "metaTitle": "Seu filho como personagem de história, grátis",
     "metaDescription": "Envie uma foto e em uns 30 segundos veja seu filho desenhado como personagem de história. Grátis, sem criar conta, e a foto se apaga sozinha.",
-    "kicker": "Passo 1 do livro · grátis · sem criar conta",
-    "title": "O livro começa pelo <hl>personagem</hl>",
+    "kicker": "Grátis · sem criar conta · em 30 segundos",
+    "title": "O livro da criança começa pelo <hl>personagem</hl>",
     "lead": "Envie uma foto e em uns 30 segundos você o vê desenhado. Esse personagem é o protagonista do livro ilustrado.",
     "restart": "Começar de novo",
-    "lockedLabel": "Ainda não: {step}",
-    "unlock": {
-      "2": "Começa ao tocar em «Desenhar»",
-      "3": "Você vai ver em alguns segundos",
-      "4": "Abre quando você vir o personagem"
-    },
     "photo": {
       "title": "A foto",
       "name": "Nome",
       "age": "Idade",
       "choose": "Escolher uma foto",
-      "hint": "De frente, com boa luz e só a criança",
+      "hint": "De frente, com boa luz e sem mais ninguém",
       "change": "Trocar foto",
       "onlyAi": "Só a IA que desenha usa a foto",
       "consent": "Sou mãe, pai ou responsável. A foto é usada só para desenhá-lo e é apagada em 24 h se eu não criar uma conta.",
       "consentMore": "Como cuidamos das fotos",
       "draw": "Desenhar {name}",
-      "drawNoName": "Escreva o nome",
+      "drawNoName": "Desenhar o personagem grátis",
       "summary": "{name}, {age} anos",
-      "consentGiven": "Com a sua permissão"
+      "consentGiven": "Com a sua permissão",
+      "namePlaceholder": "Ex.: Tomás",
+      "missingName": "Escreva o nome para desenhar.",
+      "missingPhoto": "Escolha uma foto da criança.",
+      "missingConsent": "Marque a permissão da foto para continuar.",
+      "private": "Só a IA que desenha vê a foto",
+      "expires": "Apagada em 24 h"
     },
     "drawing": {
       "title": "Criando o personagem",
@@ -2898,7 +2898,24 @@
       }
     },
     "heroLink": "Comece pelo personagem, grátis",
-    "progress": "Seu caminho"
+    "progress": "Seu caminho",
+    "steps": {
+      "photo": "Você envia a foto",
+      "draw": "Nós desenhamos",
+      "book": "Você monta o livro"
+    },
+    "example": {
+      "label": "Fica assim · exemplo",
+      "caption": "Tomás, 5 anos",
+      "time": "em 30 segundos",
+      "book": "…e protagoniza o livro",
+      "photo": "A foto",
+      "character": "O personagem",
+      "page": "O livro",
+      "mobile": "Exemplo: Tomás, 5 anos",
+      "drawing": "Desenhando {name}…",
+      "alt": "Exemplo: foto de uma criança, o personagem desenhado e uma página do livro"
+    }
   },
   "PrintSoon": {
     "badge": "Livro impresso",
