@@ -69,6 +69,13 @@ import {
   imageContractNote,
   spanishVoiceFor,
   secondaryCheck,
+  castMemberSheet,
+  castSheetNote,
+  companionReferenceScene,
+  coverCastNote,
+  coverSecondaryCheck,
+  mainCastMember,
+  sceneIncludes,
   visualBibleCheck,
   withChildName,
   type ContractClauseId,
@@ -177,8 +184,12 @@ const perCase =
     : 0);
 // Ronda 4 (26 nov): con las reglas 344 cada vuelta costó ~0,69 contra 0,60 estimados: +15 %.
 // El texto y la lámina se comparten entre brazos; cada brazo extra suma tapa, páginas y mesa.
+// Láminas del acompañante y del secundario (DECISIONS 387): hasta dos dibujos más por pedido.
 const shared =
-  0.06 + (withImages && !laminasDir ? perImage : 0) + (arms.includes('ficha') ? 0.003 : 0);
+  0.06 +
+  (withImages && !laminasDir ? perImage : 0) +
+  (withImages ? 2 * perImage : 0) +
+  (arms.includes('ficha') ? 0.003 : 0);
 const perArm = Math.max(0, perCase - 0.06 - (withImages ? perImage : 0));
 const estimate = cases.length * runs * (shared + arms.length * perArm) * 1.15;
 const budget = Number(values.budget);
@@ -272,6 +283,9 @@ interface Written {
   notes: string[];
   lamina?: ImageData;
   look?: CharacterLook | null;
+  /** Láminas de los secundarios, una por pedido para los dos brazos (DECISIONS 387). */
+  companionSheet?: ImageData;
+  castSheet?: ImageData;
 }
 const written = new Map<string, Written>();
 
@@ -506,6 +520,7 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
         references: ImageData[],
         seed: number,
         aspect: ArtAspect = '3:4',
+        who: string = description,
       ) => {
         // Un dibujo que se cuelga o que la moderación bloquea no tumba el caso: un reintento, como el
         // worker, que en el segundo intento saca los objetos con letras (Diario, 25 nov:
@@ -515,12 +530,12 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
             prompt: buildIllustrationPrompt({
               template: story.imagePromptTemplate,
               scene: `${scene}${hint}`,
-              character: description,
+              character: who,
               style: style.promptModifier,
               direction,
             }),
             stylePrompt: style.promptModifier,
-            character: { description, photo: null },
+            character: { description: who, photo: null },
             references,
             traitReferences: [],
             aspectRatio: aspect,
@@ -593,6 +608,43 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
             `glasses: ${testCase.traits.glasses ? 'present' : 'absent'}`,
             `outfit: ${testCase.sheet.clothing} (unless the page text says the character changes clothes)`,
           ];
+      // Láminas de los secundarios, como el pedido (DECISIONS 387): el acompañante y la persona del
+      // elenco que más se repite tienen su lámina y van como referencia en sus páginas y en la
+      // tapa. Antes el examen dibujaba solo con la del protagonista y medía otro proceso.
+      const companionSheet = storyPlan.companion
+        ? (shared.companionSheet ??= await draw(
+            'acompanante',
+            companionReferenceScene(storyPlan.companion),
+            [lamina],
+            3,
+            '3:4',
+            storyPlan.companion.look,
+          ))
+        : null;
+      const castMember = mainCastMember(storyPlan);
+      const castSheet = castMember
+        ? (shared.castSheet ??= await draw(
+            'elenco',
+            companionReferenceScene(castMemberSheet(castMember)),
+            [lamina],
+            4,
+            '3:4',
+            castMemberSheet(castMember).look,
+          ))
+        : null;
+      const castIn = (index: number) =>
+        castMember !== null &&
+        castSheet !== null &&
+        (index === 0 ||
+          sceneIncludes(
+            storyPlan.scenes.find((item) => item.pageIndex === index - 1),
+            castMember.role,
+          ));
+      const refsFor = (index: number): ImageData[] => [
+        lamina,
+        ...(companionSheet ? [companionSheet] : []),
+        ...(castSheet && castIn(index) ? [castSheet] : []),
+      ];
       const FICHA_TRAITS = /hair|outfit|cloth|glasses|freckle|mark|shoe|shirt|dress/i;
       // Armado de cada página igual que la muestra y el worker: zona calma o papel fundido según la
       // edad y lo que mide el texto (Benicio, 25 nov: el examen dibujaba sin armado y no lo vio).
@@ -636,11 +688,14 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
             visualBible: index === 0 ? '' : visualBibleCheck(storyPlan, scene),
             contract: note,
             // Igual que el worker (DECISIONS 361).
-            secondaries: secondaryCheck({
-              companion: storyPlan.companion,
-              cast: storyPlan.cast,
-              scene,
-            }),
+            secondaries:
+              index === 0
+                ? coverSecondaryCheck({ companion: storyPlan.companion, cast: storyPlan.cast })
+                : secondaryCheck({
+                    companion: storyPlan.companion,
+                    cast: storyPlan.cast,
+                    scene,
+                  }),
           });
         } catch (error) {
           // El worker redibuja la página más pudorosa si el filtro bloquea la revisión; acá queda
@@ -685,7 +740,7 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
         pageText: string | null,
         aspect: ArtAspect = '3:4',
       ) => {
-        let finalImage = await draw(file, scene, [lamina], seed, aspect);
+        let finalImage = await draw(file, scene, refsFor(index), seed, aspect);
         const first = await review(label, finalImage, index, pageText);
         if (!first) return finalImage;
         const images = row.images ?? { reviewed: 0, cleanFirst: 0, cleanFinal: 0 };
@@ -703,7 +758,7 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
           const redrawn = await draw(
             `${file}-redibujo`,
             `${scene} Repair: ${fix.join('; ')}.`,
-            [lamina],
+            refsFor(index),
             seed + 100,
             aspect,
           );
@@ -744,6 +799,7 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
         seed: number,
         img: ImageData,
         zone: ReturnType<typeof textZoneOf>,
+        refs: ImageData[] = [lamina],
       ): Promise<ImageData> => {
         if (!('textZone' in zone)) return img;
         const check = async (candidate: ImageData) => {
@@ -756,7 +812,7 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
         const redrawn = await draw(
           `${file}-zona`,
           `${scene} Repair: keep the ${where} of the image completely empty plain background; move every person, animal, hand and key object out of it.`,
-          [lamina],
+          refs,
           seed + 200,
         );
         if (await check(redrawn)) {
@@ -773,7 +829,7 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
       const cover = await drawChecked(
         'tapa',
         'tapa',
-        coverScene(draft.pages[0]?.illustrationPrompt, draft.title, coverSetting(storyPlan)),
+        `${coverScene(draft.pages[0]?.illustrationPrompt, draft.title, coverSetting(storyPlan))}${castMember && castSheet ? coverCastNote(castMember) : ''}`,
         1,
         0,
         null,
@@ -793,7 +849,7 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
           arm === 'ficha' && look && !sceneOutfit(storyPlan, scene)
             ? pageOutfitNote(storyPlan, scene, look)
             : '';
-        const sceneText = `${page.illustrationPrompt}${bible ? ` ${bible}` : ''}${outfit}${castNote(storyPlan.cast)}${sceneNoteFor(layout, pageText)}`;
+        const sceneText = `${page.illustrationPrompt}${bible ? ` ${bible}` : ''}${outfit}${castNote(storyPlan.cast)}${castMember && castIn(page.index + 1) ? castSheetNote(castMember) : ''}${sceneNoteFor(layout, pageText)}`;
         const drawn = await drawChecked(
           label,
           file,
@@ -810,6 +866,7 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
           page.index + 2,
           drawn,
           textZoneOf(layout, pageText),
+          refsFor(page.index + 1),
         );
         // La página como la ve el cliente: dibujo, papel fundido y texto con la misma geometría.
         const bytes = await composePage(img.bytes, layout, pageText, typography);

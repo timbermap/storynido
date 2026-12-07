@@ -73,6 +73,8 @@ import {
   bookBibleSummary,
   castMemberSheet,
   castSheetNote,
+  coverCastNote,
+  coverSecondaryCheck,
   companionReferenceScene,
   mainCastMember,
   sceneIncludes,
@@ -712,14 +714,21 @@ export function generationHandlers(deps: Deps): PipelineHandlers {
       index > 0 &&
       castSheet !== null &&
       sceneIncludes(snapshot.scenes?.[index - 1], castSheet.role);
-    if (castSheet && withCast) references.push(await load(castSheet.sheetPath));
+    // La tapa no tiene escena del plan: si hay lámina del secundario, va como referencia opcional
+    // (DECISIONS 387), así la tapa y las páginas muestran a la misma persona.
+    const castOnCover = index === 0 && castSheet !== null;
+    if (castSheet && (withCast || castOnCover)) references.push(await load(castSheet.sheetPath));
     let cost = 0;
     for (let attempt = 0; attempt < 2; attempt += 1) {
       // Si la moderación rechaza, cada nuevo intento pide algo más simple, hasta que salga una
       // imagen aprobada: un libro no se entrega con páginas sin ilustrar.
       const escalation = Math.min(level + attempt, 4);
       const scene = escalateScene(
-        castSheet && withCast ? `${baseScene}${castSheetNote(castSheet)}` : baseScene,
+        castSheet && withCast
+          ? `${baseScene}${castSheetNote(castSheet)}`
+          : castSheet && castOnCover
+            ? `${baseScene}${coverCastNote(castSheet)}`
+            : baseScene,
         escalation,
       );
       let image: Awaited<ReturnType<typeof provider.image.generateIllustration>>;
@@ -1467,7 +1476,7 @@ export function generationHandlers(deps: Deps): PipelineHandlers {
       contract,
       secondaries:
         index === 0
-          ? ''
+          ? coverSecondaryCheck({ companion: snapshot.companion, cast: snapshot.cast })
           : secondaryCheck({
               companion: snapshot.companion,
               cast: snapshot.cast,
