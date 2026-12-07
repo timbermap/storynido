@@ -347,6 +347,9 @@
       "differencesEdit": "Podés editar los textos y volver a cambiar la temática o la foto.",
       "priceNote": "Listo en minutos después de pagar · sin marca de agua · editás los textos antes de pagar",
       "free": {
+        "desktopPaste": "Copiamos la invitación y abrimos WhatsApp Web. Elegí el chat y pegala con {keys}.",
+        "desktopPasteBlocked": "Copiamos la invitación. Abrí WhatsApp Web, elegí el chat y pegala con {keys}:",
+        "desktopDownload": "Bajamos la imagen. Adjuntala en WhatsApp con el clip 📎.",
         "lead": "Mandala gratis por WhatsApp: va con la franja de StoryNido abajo. Con el kit sale sin franja, en PDF para imprimir y con todo lo que trae.",
         "error": "No pudimos armar la imagen. Probá de nuevo en un momento.",
         "brand": "Invitación gratis · hacé la tuya en storynido.com"
@@ -673,6 +676,9 @@
       "yours": "Es tuyo: descargalo o compartilo gratis",
       "adjust": "¿No se parece? Decinos qué cambiar",
       "desktopHint": "Abrimos WhatsApp Web y bajamos la imagen. Adjuntala en el chat con el clip 📎.",
+      "desktopPaste": "Copiamos la imagen y abrimos WhatsApp Web con el mensaje. Elegí el chat y pegá la imagen con {keys}.",
+      "desktopPasteBlocked": "Copiamos la imagen. Abrí WhatsApp Web, elegí el chat y pegala con {keys}:",
+      "moreWays": "O compartilo así:",
       "heading": "¡Acá está {name}!"
     },
     "story": {
@@ -688,6 +694,7 @@
       "busy": "Hoy dibujamos muchos personajes. Probá de nuevo en un rato.",
       "generic": "No pudimos dibujarlo. Probá de nuevo en un momento.",
       "share": "No pudimos armar la imagen. Probá de nuevo.",
+      "copy": "No pudimos copiar la imagen. Usá «Descargar».",
       "ipLimit": "Hoy ya se dibujaron los personajes gratis desde esta conexión. Creá tu cuenta gratis y dibujá el suyo desde ahí."
     },
     "faq": {

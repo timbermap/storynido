@@ -19,6 +19,15 @@ import { getPathname } from '@/i18n/navigation';
 import { getFirebaseDb } from '@/lib/firebase/client';
 import { updateBook } from '@/lib/firebase/drafts';
 import { formatPrice } from '@/lib/format';
+import {
+  canShareFile,
+  copyImage,
+  downloadFile,
+  isTouchDevice,
+  openWhatsApp,
+  pasteShortcut,
+  whatsAppUrl,
+} from '@/lib/share-image';
 import { cn } from '@/lib/utils';
 
 import { drawFreeInvitation, FREE_INVITATION_SIZE } from './free-invitation';
@@ -149,6 +158,7 @@ export function FreeInvitationShare({
   const t = useTranslations('Wizard.partyPreview');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [hint, setHint] = useState<'paste' | 'pasteBlocked' | 'download' | null>(null);
   const event = book.event;
   const language = book.language;
   const copy = invitationCopy(language, event?.type, event?.tone);
@@ -202,32 +212,34 @@ export function FreeInvitationShare({
     return new File([blob], `invitacion-${slug || 'fiesta'}.png`, { type: 'image/png' });
   }
 
-  function download(file: File) {
-    const href = URL.createObjectURL(file);
-    const link = document.createElement('a');
-    link.href = href;
-    link.download = file.name;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => {
-      URL.revokeObjectURL(href);
-    }, 10_000);
-  }
-
   async function run(mode: 'share' | 'download') {
-    setBusy(true);
     setFailed(false);
+    setHint(null);
+    // En la compu, el menú del sistema no trae WhatsApp Web (DECISIONS 390): copiamos la
+    // invitación dentro del clic y abrimos WhatsApp Web para pegarla en el chat.
+    if (mode === 'share' && !isTouchDevice()) {
+      setBusy(true);
+      const file = render();
+      const copied = await copyImage(file);
+      const opened = copied && openWhatsApp();
+      if (!copied) {
+        try {
+          downloadFile(await file);
+        } catch {
+          setFailed(true);
+        }
+      }
+      setHint(copied ? (opened ? 'paste' : 'pasteBlocked') : 'download');
+      setBusy(false);
+      return;
+    }
+    setBusy(true);
     try {
       const file = await render();
-      const canShareFile =
-        mode === 'share' &&
-        typeof navigator.canShare === 'function' &&
-        navigator.canShare({ files: [file] });
-      if (canShareFile) {
+      if (mode === 'share' && canShareFile(file)) {
         await navigator.share({ files: [file] }).catch(() => undefined);
       } else {
-        download(file);
+        downloadFile(file);
       }
     } catch {
       setFailed(true);
@@ -266,6 +278,25 @@ export function FreeInvitationShare({
           {t('free.downloadShort')}
         </Button>
       </div>
+      {hint && (
+        <p role="status" className="text-center text-sm leading-snug text-muted-foreground">
+          {hint === 'paste' && t('free.desktopPaste', { keys: pasteShortcut() })}
+          {hint === 'pasteBlocked' && (
+            <>
+              {t('free.desktopPasteBlocked', { keys: pasteShortcut() })}{' '}
+              <a
+                href={whatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline underline-offset-4"
+              >
+                {t('free.openWhatsApp')}
+              </a>
+            </>
+          )}
+          {hint === 'download' && t('free.desktopDownload')}
+        </p>
+      )}
       {failed && (
         <p role="alert" className="text-center text-sm text-destructive">
           {t('free.error')}
