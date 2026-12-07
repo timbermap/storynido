@@ -10,12 +10,11 @@ import {
   Download,
   ImagePlus,
   Loader2,
-  Lock,
   MessageCircle,
   Sparkles,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useAuth } from '@/components/auth/auth-provider';
 import { Button } from '@/components/ui/button';
@@ -74,15 +73,6 @@ function forgetCharacter() {
   }
 }
 
-/** En escritorio, la tarjeta del paso activo es la más ancha (Sebas, 4 dic). */
-const STEP_COLUMNS: Record<Step, string> = {
-  1: 'lg:grid-cols-[1.25fr_1fr_1fr_1fr]',
-  2: 'lg:grid-cols-[1fr_1.25fr_1fr_1fr]',
-  // Desde el 3 se muestra la revelación en un solo panel (mesa, 4 dic).
-  3: '',
-  4: '',
-};
-
 type Step = 1 | 2 | 3 | 4;
 
 const AGES = Array.from(
@@ -136,6 +126,8 @@ export function FreeCharacter({
   const [showName, setShowName] = useState(true);
   const [shareHint, setShareHint] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const nameInput = useRef<HTMLInputElement>(null);
+  const consentInput = useRef<HTMLInputElement>(null);
   const firstName = name.trim().split(/\s+/)[0] ?? '';
 
   // Al volver a la página, su personaje sigue ahí (solo la sesión que lo dibujó puede verlo).
@@ -296,6 +288,26 @@ export function FreeCharacter({
     }
   }
 
+  /** «Dibujar»: si falta algo, lo dice y lleva ahí; si está todo, dibuja. */
+  function start() {
+    if (!firstName) {
+      setError(t('photo.missingName'));
+      nameInput.current?.focus();
+      return;
+    }
+    if (!file) {
+      setError(t('photo.missingPhoto'));
+      input.current?.click();
+      return;
+    }
+    if (!consent) {
+      setError(t('photo.missingConsent'));
+      consentInput.current?.focus();
+      return;
+    }
+    void draw();
+  }
+
   async function adjust() {
     if (!childId || !note.trim()) return;
     setBusy(true);
@@ -422,6 +434,18 @@ export function FreeCharacter({
       }
     : '/login';
 
+  const header = heading ? (
+    <header className="grid max-w-2xl gap-3">
+      <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+        {t('kicker')}
+      </p>
+      <h2 id={`${FREE_CHARACTER_ID}-title`} className="text-[clamp(2rem,4vw,3rem)] leading-[1.05]">
+        {t.rich('title', { hl: (chunks) => <em className="text-primary">{chunks}</em> })}
+      </h2>
+      <p className="text-lg text-muted-foreground">{t('lead')}</p>
+    </header>
+  ) : null;
+
   return (
     <section
       id={FREE_CHARACTER_ID}
@@ -434,475 +458,439 @@ export function FreeCharacter({
       )}
     >
       <div className="container-page grid gap-8">
-        {heading && (
-          <header className="grid max-w-2xl gap-3">
-            <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
-              {t('kicker')}
-            </p>
-            <h2
-              id={`${FREE_CHARACTER_ID}-title`}
-              className="text-[clamp(2rem,4vw,3rem)] leading-[1.05]"
-            >
-              {t.rich('title', { hl: (chunks) => <em className="text-primary">{chunks}</em> })}
-            </h2>
-            <p className="text-lg text-muted-foreground">{t('lead')}</p>
-          </header>
-        )}
-
         {step >= 3 && imageUrl ? (
-          // La revelación (mesa, 4 dic): un solo panel grande. Su personaje a la izquierda, con su
-          // foto chiquita de «antes»; a la derecha, compartir y lo que sigue. Las tarjetas ya hechas
-          // pasan a una línea de progreso arriba, para no dejar columnas vacías.
-          <div className="grid gap-4">
-            <ol
-              aria-label={t('progress')}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-semibold"
-            >
-              {(
-                [
-                  ['done', t('photo.title')],
-                  ['done', t('drawing.summary')],
-                  ['active', t('result.title')],
-                  ['next', t('story.seqStory')],
-                ] as const
-              ).map(([state, label], index) => (
-                <li key={label} className="flex items-center gap-3">
-                  {index > 0 && (
-                    <span aria-hidden="true" className="hidden h-px w-10 bg-border sm:block" />
-                  )}
-                  <span
-                    aria-current={state === 'active' ? 'step' : undefined}
-                    className={cn(
-                      'inline-flex items-center gap-1.5',
-                      state === 'done' && 'text-success',
-                      state === 'active' && 'text-navy',
-                      state === 'next' && 'text-muted-foreground',
+          <>
+            {header}
+            {/* La revelación (mesa, 4 dic): un solo panel grande. Su personaje a la izquierda, con su
+                foto chiquita de «antes»; a la derecha, compartir y lo que sigue. */}
+            <div className="grid gap-4">
+              <ol
+                aria-label={t('progress')}
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-semibold"
+              >
+                {(
+                  [
+                    ['done', t('photo.title')],
+                    ['done', t('drawing.summary')],
+                    ['active', t('result.title')],
+                    ['next', t('story.seqStory')],
+                  ] as const
+                ).map(([state, label], index) => (
+                  <li key={label} className="flex items-center gap-3">
+                    {index > 0 && (
+                      <span aria-hidden="true" className="hidden h-px w-10 bg-border sm:block" />
                     )}
-                  >
                     <span
+                      aria-current={state === 'active' ? 'step' : undefined}
                       className={cn(
-                        'grid size-6 place-items-center rounded-full text-xs',
-                        state === 'done' && 'bg-success text-white',
-                        state === 'active' && 'bg-action text-action-foreground',
-                        state === 'next' && 'border border-border bg-card',
+                        'inline-flex items-center gap-1.5',
+                        state === 'done' && 'text-success',
+                        state === 'active' && 'text-navy',
+                        state === 'next' && 'text-muted-foreground',
                       )}
                     >
-                      {state === 'done' ? (
-                        <Check aria-hidden="true" className="size-3.5" />
-                      ) : (
-                        index + 1
-                      )}
+                      <span
+                        className={cn(
+                          'grid size-6 place-items-center rounded-full text-xs',
+                          state === 'done' && 'bg-success text-white',
+                          state === 'active' && 'bg-action text-action-foreground',
+                          state === 'next' && 'border border-border bg-card',
+                        )}
+                      >
+                        {state === 'done' ? (
+                          <Check aria-hidden="true" className="size-3.5" />
+                        ) : (
+                          index + 1
+                        )}
+                      </span>
+                      {label}
                     </span>
-                    {label}
-                  </span>
-                </li>
-              ))}
-            </ol>
+                  </li>
+                ))}
+              </ol>
 
-            <div className="grid overflow-hidden rounded-3xl border border-border bg-card shadow-card lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-              {/* Su personaje, grande: es el momento mágico. */}
-              <div className="relative grid place-items-center bg-background px-6 pt-6 pb-10 sm:px-10 lg:py-10">
-                <figure className="w-full max-w-[15rem] overflow-hidden rounded-2xl border bg-card shadow-book sm:max-w-[19rem]">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API */}
-                  <img
-                    src={imageUrl}
-                    alt={t('result.alt', { name: firstName })}
-                    className="aspect-[4/5] w-full object-cover object-top"
-                  />
-                  <figcaption className="flex items-center justify-between gap-2 bg-navy px-4 py-3 text-background">
-                    <span className="font-display text-2xl font-semibold">
-                      {showName ? firstName : ''}
-                    </span>
-                    <span className="text-xs">{t('result.band')}</span>
-                  </figcaption>
-                </figure>
-                {photoUrl && !photoDeleted && (
-                  <figure className="absolute top-3 left-3 grid justify-items-center gap-1 sm:top-5 sm:left-5">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- vista local (blob:) */}
+              <div className="grid overflow-hidden rounded-3xl border border-border bg-card shadow-card lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+                {/* Su personaje, grande: es el momento mágico. */}
+                <div className="relative grid place-items-center bg-background px-6 pt-6 pb-10 sm:px-10 lg:py-10">
+                  <figure className="w-full max-w-[15rem] overflow-hidden rounded-2xl border bg-card shadow-book sm:max-w-[19rem]">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API */}
                     <img
-                      src={photoUrl}
-                      alt=""
-                      className="size-16 rounded-full border-4 border-card object-cover shadow-card sm:size-20"
+                      src={imageUrl}
+                      alt={t('result.alt', { name: firstName })}
+                      className="aspect-[4/5] w-full object-cover object-top"
                     />
-                    <figcaption className="rounded-full bg-card px-2 text-xs font-semibold">
-                      {t('story.seqPhoto')}
+                    <figcaption className="flex items-center justify-between gap-2 bg-navy px-4 py-3 text-background">
+                      <span className="font-display text-2xl font-semibold">
+                        {showName ? firstName : ''}
+                      </span>
+                      <span className="text-xs">{t('result.band')}</span>
                     </figcaption>
                   </figure>
-                )}
-              </div>
-
-              <div className="grid content-start gap-6 p-6 sm:p-8 lg:p-10">
-                <header className="grid gap-2">
-                  <h3 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-tight font-semibold">
-                    {t('result.heading', { name: firstName })}
-                  </h3>
-                  <p className="text-muted-foreground">{t('result.yours')}</p>
-                </header>
-
-                <div className="grid gap-3">
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <Button
-                      type="button"
-                      size="lg"
-                      className="w-full bg-[#1a7f45] hover:bg-[#166c3b]"
-                      onClick={() => void share('share')}
-                      disabled={busy}
-                      data-track="free_character_share"
-                    >
-                      <MessageCircle aria-hidden="true" />
-                      {t('result.whatsapp')}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="lg"
-                      variant="outline"
-                      className="w-full"
-                      onClick={() => void share('download')}
-                      disabled={busy}
-                      data-track="free_character_download"
-                    >
-                      <Download aria-hidden="true" />
-                      {t('result.download')}
-                    </Button>
-                  </div>
-                  {shareHint && (
-                    <p role="status" className="rounded-lg bg-mint p-2.5 text-sm leading-snug">
-                      {t('result.desktopHint')}
-                    </p>
-                  )}
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                    <label className="inline-flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        className="size-4 accent-[var(--navy)]"
-                        checked={showName}
-                        onChange={(event) => {
-                          setShowName(event.target.checked);
-                        }}
+                  {photoUrl && !photoDeleted && (
+                    <figure className="absolute top-3 left-3 grid justify-items-center gap-1 sm:top-5 sm:left-5">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- vista local (blob:) */}
+                      <img
+                        src={photoUrl}
+                        alt=""
+                        className="size-16 rounded-full border-4 border-card object-cover shadow-card sm:size-20"
                       />
-                      {t('result.showName')}
-                    </label>
-                    <span className="inline-flex flex-wrap items-center gap-x-2 text-success">
-                      <Check aria-hidden="true" className="size-4" />
-                      {photoDeleted ? t('result.photoDeleted') : t('result.photoExpires')}
-                      {!photoDeleted && photoId && (
-                        <button
-                          type="button"
-                          className="font-semibold text-primary underline-offset-4 hover:underline"
-                          onClick={() => void deletePhoto()}
-                          disabled={busy}
-                        >
-                          {t('result.deleteNow')}
-                        </button>
-                      )}
-                    </span>
-                  </div>
-                  {!adjusted &&
-                    (adjusting ? (
-                      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-                        <label className="grid gap-1 text-sm font-semibold">
-                          {t('result.adjustLabel')}
-                          <input
-                            className={field}
-                            value={note}
-                            maxLength={120}
-                            placeholder={t('result.adjustPlaceholder')}
-                            onChange={(event) => {
-                              setNote(event.target.value);
-                            }}
-                          />
-                        </label>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="h-11"
-                          onClick={() => void adjust()}
-                          disabled={busy || !note.trim()}
-                        >
-                          {busy && <Loader2 aria-hidden="true" className="animate-spin" />}
-                          {t('result.adjustSend')}
-                        </Button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        className="justify-self-start text-sm font-semibold text-primary underline-offset-4 hover:underline"
-                        onClick={() => {
-                          setAdjusting(true);
-                        }}
-                      >
-                        {t('result.adjust')}
-                      </button>
-                    ))}
-                  {error && (
-                    <p role="alert" className="text-sm text-destructive">
-                      {error}
-                    </p>
+                      <figcaption className="rounded-full bg-card px-2 text-xs font-semibold">
+                        {t('story.seqPhoto')}
+                      </figcaption>
+                    </figure>
                   )}
                 </div>
 
-                {/* Lo que sigue: su cuento, con su personaje ya adentro. */}
-                <div className="grid gap-4 rounded-2xl bg-mint p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
-                  <span className="hidden size-14 place-items-center rounded-2xl border-[1.5px] border-dashed border-primary/50 bg-card text-primary sm:grid">
-                    <BookOpen aria-hidden="true" className="size-7" />
-                  </span>
-                  <div className="grid gap-1">
-                    <p className="font-display text-xl font-semibold">{t('story.next')}</p>
-                    <p className="text-sm leading-relaxed">
-                      {t('story.login')}{' '}
-                      {t('story.saved', { name: firstName || t('story.yourChild') })}{' '}
-                      <span className="text-muted-foreground">{t('story.price')}</span>
-                    </p>
+                <div className="grid content-start gap-6 p-6 sm:p-8 lg:p-10">
+                  <header className="grid gap-2">
+                    <h3 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-tight font-semibold">
+                      {t('result.heading', { name: firstName })}
+                    </h3>
+                    <p className="text-muted-foreground">{t('result.yours')}</p>
+                  </header>
+
+                  <div className="grid gap-3">
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <Button
+                        type="button"
+                        size="lg"
+                        className="w-full bg-[#1a7f45] hover:bg-[#166c3b]"
+                        onClick={() => void share('share')}
+                        disabled={busy}
+                        data-track="free_character_share"
+                      >
+                        <MessageCircle aria-hidden="true" />
+                        {t('result.whatsapp')}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="lg"
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => void share('download')}
+                        disabled={busy}
+                        data-track="free_character_download"
+                      >
+                        <Download aria-hidden="true" />
+                        {t('result.download')}
+                      </Button>
+                    </div>
+                    {shareHint && (
+                      <p role="status" className="rounded-lg bg-mint p-2.5 text-sm leading-snug">
+                        {t('result.desktopHint')}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                      <label className="inline-flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          className="size-4 accent-[var(--navy)]"
+                          checked={showName}
+                          onChange={(event) => {
+                            setShowName(event.target.checked);
+                          }}
+                        />
+                        {t('result.showName')}
+                      </label>
+                      <span className="inline-flex flex-wrap items-center gap-x-2 text-success">
+                        <Check aria-hidden="true" className="size-4" />
+                        {photoDeleted ? t('result.photoDeleted') : t('result.photoExpires')}
+                        {!photoDeleted && photoId && (
+                          <button
+                            type="button"
+                            className="font-semibold text-primary underline-offset-4 hover:underline"
+                            onClick={() => void deletePhoto()}
+                            disabled={busy}
+                          >
+                            {t('result.deleteNow')}
+                          </button>
+                        )}
+                      </span>
+                    </div>
+                    {!adjusted &&
+                      (adjusting ? (
+                        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                          <label className="grid gap-1 text-sm font-semibold">
+                            {t('result.adjustLabel')}
+                            <input
+                              className={field}
+                              value={note}
+                              maxLength={120}
+                              placeholder={t('result.adjustPlaceholder')}
+                              onChange={(event) => {
+                                setNote(event.target.value);
+                              }}
+                            />
+                          </label>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="h-11"
+                            onClick={() => void adjust()}
+                            disabled={busy || !note.trim()}
+                          >
+                            {busy && <Loader2 aria-hidden="true" className="animate-spin" />}
+                            {t('result.adjustSend')}
+                          </Button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="justify-self-start text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                          onClick={() => {
+                            setAdjusting(true);
+                          }}
+                        >
+                          {t('result.adjust')}
+                        </button>
+                      ))}
+                    {error && (
+                      <p role="alert" className="text-sm text-destructive">
+                        {error}
+                      </p>
+                    )}
                   </div>
-                  <Button
-                    type="button"
-                    size="lg"
-                    className="h-auto min-h-11 w-full py-2.5 whitespace-normal sm:col-span-2"
-                    onClick={() => void toStory()}
-                    disabled={busy}
-                    data-track={signedIn ? 'free_character_story' : 'free_character_login'}
-                  >
-                    {signedIn ? t('story.continue', { name: firstName }) : t('story.enter')}
-                    <ArrowRight aria-hidden="true" />
-                  </Button>
+
+                  {/* Lo que sigue: su cuento, con su personaje ya adentro. */}
+                  <div className="grid gap-4 rounded-2xl bg-mint p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
+                    <span className="hidden size-14 place-items-center rounded-2xl border-[1.5px] border-dashed border-primary/50 bg-card text-primary sm:grid">
+                      <BookOpen aria-hidden="true" className="size-7" />
+                    </span>
+                    <div className="grid gap-1">
+                      <p className="font-display text-xl font-semibold">{t('story.next')}</p>
+                      <p className="text-sm leading-relaxed">
+                        {t('story.login')}{' '}
+                        {t('story.saved', { name: firstName || t('story.yourChild') })}{' '}
+                        <span className="text-muted-foreground">{t('story.price')}</span>
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      size="lg"
+                      className="h-auto min-h-11 w-full py-2.5 whitespace-normal sm:col-span-2"
+                      onClick={() => void toStory()}
+                      disabled={busy}
+                      data-track={signedIn ? 'free_character_story' : 'free_character_login'}
+                    >
+                      {signedIn ? t('story.continue', { name: firstName }) : t('story.enter')}
+                      <ArrowRight aria-hidden="true" />
+                    </Button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </>
         ) : (
-          // Pasos 1 y 2: la tarjeta activa se lleva el ancho.
-          <ol className={cn('grid items-stretch gap-4 lg:gap-5', STEP_COLUMNS[step])}>
-            {/* 1 · Su foto, con el permiso ahí mismo. */}
-            <StepCard
-              number={1}
-              step={step}
-              title={t('photo.title')}
-              locked={t('photo.title')}
-              summary={
-                <div className="grid content-start gap-3">
-                  {photoUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element -- vista local (blob:)
-                    <img
-                      src={photoUrl}
-                      alt=""
-                      className="aspect-square w-full rounded-xl object-cover"
-                    />
-                  )}
-                  <div className="grid text-sm">
-                    <span className="font-semibold">
-                      {t('photo.summary', { name: firstName, age })}
-                    </span>
-                    <span className="text-success">{t('photo.consentGiven')}</span>
-                  </div>
-                </div>
-              }
-            >
-              <div className="grid grid-cols-[1fr_5.5rem] gap-2">
-                <label className="grid gap-1 text-sm font-semibold">
-                  {t('photo.name')}
-                  <input
-                    className={field}
-                    value={name}
-                    maxLength={CHILD_LIMITS.nameMaxLength}
-                    autoComplete="off"
-                    onChange={(event) => {
-                      setName(event.target.value);
-                    }}
-                    disabled={step !== 1}
-                  />
-                </label>
-                <label className="grid gap-1 text-sm font-semibold">
-                  {t('photo.age')}
-                  <select
-                    className={field}
-                    value={age}
-                    onChange={(event) => {
-                      setAge(Number(event.target.value));
-                    }}
-                    disabled={step !== 1}
-                  >
-                    {AGES.map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              <input
-                ref={input}
-                type="file"
-                accept={PHOTO_RULES.allowedTypes.join(',')}
-                className="sr-only"
-                aria-label={t('photo.choose')}
-                onChange={(event) => {
-                  pick(event.target.files);
-                  event.target.value = '';
-                }}
-              />
-              {photoUrl ? (
-                <div className="flex items-center gap-3 rounded-xl border bg-card p-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- vista local (blob:) */}
-                  <img src={photoUrl} alt="" className="size-14 rounded-lg object-cover" />
-                  <div className="grid gap-0.5 text-sm">
-                    <span className="font-medium text-success">{t('photo.onlyAi')}</span>
-                    {step === 1 && (
-                      <button
-                        type="button"
-                        className="justify-self-start font-semibold text-primary underline-offset-4 hover:underline"
-                        onClick={() => input.current?.click()}
-                      >
-                        {t('photo.change')}
-                      </button>
+          // Pasos 1 y 2 (mesa, 7 dic): «antes y después». A la izquierda el formulario; a la derecha
+          // un ejemplo (foto → personaje → página del libro) que, mientras dibuja, muestra su foto.
+          // Nada de tarjetas vacías: el visitante ve el resultado antes de subir la foto.
+          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14">
+            <div className="grid gap-5">
+              {header}
+              <ExampleStrip photoUrl={step === 2 ? photoUrl : null} drawing={step === 2} />
+              <ol className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-semibold max-lg:hidden">
+                {(['photo', 'draw', 'book'] as const).map((key, index) => (
+                  <li key={key} className="flex items-center gap-3">
+                    {index > 0 && (
+                      <ArrowRight aria-hidden="true" className="size-4 text-muted-foreground" />
                     )}
-                  </div>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => input.current?.click()}
-                  disabled={step !== 1}
-                  className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed border-[#b7bcc8] bg-card p-3 text-sm font-semibold text-navy hover:border-primary"
-                >
-                  <ImagePlus aria-hidden="true" className="size-6 text-primary" />
-                  {t('photo.choose')}
-                  <span className="font-normal text-muted-foreground">{t('photo.hint')}</span>
-                </button>
-              )}
-              {file && (
-                <label className="flex items-start gap-2 rounded-xl bg-muted p-3 text-sm leading-snug">
-                  <input
-                    type="checkbox"
-                    className="mt-0.5 size-5 shrink-0 accent-[var(--navy)]"
-                    checked={consent}
-                    onChange={(event) => {
-                      setConsent(event.target.checked);
-                    }}
-                    disabled={step !== 1}
-                  />
-                  <span>
-                    {t('photo.consent')}{' '}
-                    <Link
-                      href={{
-                        pathname: '/legal/[document]',
-                        params: { document: LEGAL_SLUGS[locale].privacy },
+                    <span className="inline-flex items-center gap-2">
+                      <span
+                        className={cn(
+                          'grid size-6 place-items-center rounded-full text-xs text-white',
+                          index < step ? 'bg-action' : 'bg-navy',
+                        )}
+                      >
+                        {index + 1 < step ? (
+                          <Check aria-hidden="true" className="size-3.5" />
+                        ) : (
+                          index + 1
+                        )}
+                      </span>
+                      {t(`steps.${key}`)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="grid gap-3.5 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+                <div className="grid grid-cols-[1fr_5.5rem] gap-2.5">
+                  <label className="grid gap-1 text-sm font-semibold">
+                    {t('photo.name')}
+                    <input
+                      ref={nameInput}
+                      className={field}
+                      value={name}
+                      maxLength={CHILD_LIMITS.nameMaxLength}
+                      autoComplete="off"
+                      placeholder={t('photo.namePlaceholder')}
+                      onChange={(event) => {
+                        setName(event.target.value);
                       }}
-                      className="font-semibold text-primary"
+                      disabled={step !== 1}
+                    />
+                  </label>
+                  <label className="grid gap-1 text-sm font-semibold">
+                    {t('photo.age')}
+                    <select
+                      className={field}
+                      value={age}
+                      onChange={(event) => {
+                        setAge(Number(event.target.value));
+                      }}
+                      disabled={step !== 1}
                     >
-                      {t('photo.consentMore')}
-                    </Link>
-                  </span>
-                </label>
-              )}
-              {step === 1 && error && (
-                <p role="alert" className="text-sm text-destructive">
-                  {error}
-                </p>
-              )}
-              <Actions show={step === 1}>
-                <Button
-                  type="button"
-                  size="lg"
-                  className="w-full"
-                  disabled={!file || !consent || !firstName}
-                  onClick={() => void draw()}
-                  data-track="free_character_draw"
-                >
-                  <Sparkles aria-hidden="true" />
-                  {firstName ? t('photo.draw', { name: firstName }) : t('photo.drawNoName')}
-                </Button>
-              </Actions>
-            </StepCard>
-
-            {/* 2 · Creando su personaje. */}
-            <StepCard
-              number={2}
-              step={step}
-              title={t('drawing.title')}
-              locked={t('drawing.locked')}
-              summary={
-                <div className="grid content-start gap-3">
-                  <div className="grid aspect-square w-full place-items-center rounded-xl bg-mint">
-                    <Check aria-hidden="true" className="size-12 text-success" />
-                  </div>
-                  <p className="text-sm font-semibold text-success">{t('drawing.summary')}</p>
+                      {AGES.map((value) => (
+                        <option key={value} value={value}>
+                          {value}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                 </div>
-              }
-            >
-              <div className="grid h-36 place-items-center rounded-xl bg-muted">
-                {step === 2 ? (
-                  <Loader2 aria-hidden="true" className="size-10 animate-spin text-primary" />
+                <input
+                  ref={input}
+                  type="file"
+                  accept={PHOTO_RULES.allowedTypes.join(',')}
+                  className="sr-only"
+                  aria-label={t('photo.choose')}
+                  onChange={(event) => {
+                    pick(event.target.files);
+                    event.target.value = '';
+                  }}
+                />
+                {photoUrl ? (
+                  <div className="flex items-center gap-3 rounded-xl border bg-card p-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- vista local (blob:) */}
+                    <img src={photoUrl} alt="" className="size-14 rounded-lg object-cover" />
+                    <div className="grid gap-0.5 text-sm">
+                      <span className="font-medium text-success">{t('photo.onlyAi')}</span>
+                      {step === 1 && (
+                        <button
+                          type="button"
+                          className="justify-self-start font-semibold text-primary underline-offset-4 hover:underline"
+                          onClick={() => input.current?.click()}
+                        >
+                          {t('photo.change')}
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 ) : (
-                  <Sparkles aria-hidden="true" className="size-10 text-primary" />
+                  <button
+                    type="button"
+                    onClick={() => input.current?.click()}
+                    disabled={step !== 1}
+                    className="flex items-center gap-3 rounded-xl border-[1.5px] border-dashed border-[#b7bcc8] bg-card p-3.5 text-left text-sm hover:border-primary"
+                  >
+                    <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-action/10 text-action">
+                      <ImagePlus aria-hidden="true" className="size-6" />
+                    </span>
+                    <span className="grid gap-0.5">
+                      <span className="font-semibold text-navy">{t('photo.choose')}</span>
+                      <span className="text-muted-foreground">{t('photo.hint')}</span>
+                    </span>
+                  </button>
                 )}
+                {file && (
+                  <label className="flex items-start gap-2 rounded-xl bg-muted p-3 text-sm leading-snug">
+                    <input
+                      ref={consentInput}
+                      type="checkbox"
+                      className="mt-0.5 size-5 shrink-0 accent-[var(--navy)]"
+                      checked={consent}
+                      onChange={(event) => {
+                        setConsent(event.target.checked);
+                      }}
+                      disabled={step !== 1}
+                    />
+                    <span>
+                      {t('photo.consent')}{' '}
+                      <Link
+                        href={{
+                          pathname: '/legal/[document]',
+                          params: { document: LEGAL_SLUGS[locale].privacy },
+                        }}
+                        className="font-semibold text-primary"
+                      >
+                        {t('photo.consentMore')}
+                      </Link>
+                    </span>
+                  </label>
+                )}
+                {step === 1 && error && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {error}
+                  </p>
+                )}
+                {step === 1 ? (
+                  // El botón siempre se ve activo (Sebas, 7 dic: el durazno parecía apagado). Si
+                  // falta algo, lo dice y lleva a lo que falta.
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="h-auto min-h-12 w-full py-2.5 whitespace-normal"
+                    onClick={start}
+                    data-track="free_character_draw"
+                  >
+                    <Sparkles aria-hidden="true" />
+                    {firstName ? t('photo.draw', { name: firstName }) : t('photo.drawNoName')}
+                  </Button>
+                ) : (
+                  <div className="grid gap-2.5" aria-live="polite">
+                    <div className="h-2 overflow-hidden rounded-full bg-border" aria-hidden="true">
+                      <div
+                        className="h-full rounded-full bg-action transition-[width] duration-700"
+                        style={{ width: `${String(20 + phase * 30)}%` }}
+                      />
+                    </div>
+                    <ul className="grid gap-1 text-sm">
+                      {DRAWING_PHASES.map((key, index) => {
+                        const done = phase > index;
+                        return (
+                          <li
+                            key={key}
+                            className={cn(
+                              'flex items-center gap-2',
+                              done ? 'text-success' : 'text-muted-foreground',
+                            )}
+                          >
+                            {done ? (
+                              <Check aria-hidden="true" className="size-4" />
+                            ) : phase === index ? (
+                              <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                            ) : (
+                              <span aria-hidden="true" className="size-4 rounded-full border" />
+                            )}
+                            {t(`drawing.${key}`)}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <p className="text-sm text-muted-foreground">{t('drawing.wait')}</p>
+                  </div>
+                )}
+                <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-semibold text-success">
+                  <span className="inline-flex items-center gap-1">
+                    <Check aria-hidden="true" className="size-3.5" />
+                    {t('photo.private')}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Check aria-hidden="true" className="size-3.5" />
+                    {t('photo.expires')}
+                  </span>
+                </p>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-border" aria-hidden="true">
-                <div
-                  className="h-full rounded-full bg-action transition-[width] duration-700"
-                  style={{ width: `${String(step < 2 ? 0 : step > 2 ? 100 : 20 + phase * 30)}%` }}
-                />
-              </div>
-              <ul className="grid gap-1.5 text-sm" aria-live="polite">
-                {DRAWING_PHASES.map((key, index) => {
-                  const done = step > 2 || (step === 2 && phase > index);
-                  return (
-                    <li
-                      key={key}
-                      className={cn(
-                        'flex items-center gap-2',
-                        done ? 'text-success' : 'text-muted-foreground',
-                      )}
-                    >
-                      {done ? (
-                        <Check aria-hidden="true" className="size-4" />
-                      ) : (
-                        <span aria-hidden="true" className="size-4 rounded-full border" />
-                      )}
-                      {t(`drawing.${key}`)}
-                    </li>
-                  );
-                })}
-              </ul>
-              <Actions show={step === 2}>
-                <p className="text-sm text-muted-foreground">{t('drawing.wait')}</p>
-              </Actions>
-            </StepCard>
+            </div>
 
-            {/* 3 · Su personaje: mientras tanto, una silueta con la franja de StoryNido. */}
-            <StepCard number={3} step={step} title={t('result.title')} locked={t('result.locked')}>
-              <figure className="overflow-hidden rounded-xl border bg-card">
-                <div className="aspect-[4/5] w-full bg-muted blur-sm" aria-hidden="true" />
-                <figcaption className="flex items-center justify-between gap-2 bg-navy px-3 py-2 text-background">
-                  <span className="font-display text-lg font-semibold">{t('result.mystery')}</span>
-                  <span className="text-xs">{t('result.band')}</span>
-                </figcaption>
-              </figure>
-            </StepCard>
-
-            {/* 4 · Su libro: pide cuenta. La foto del libro va nítida aunque el paso esté cerrado: es
-                lo que deja claro que el personaje es para un libro (mesa, 5 dic). */}
-            <StepCard
-              number={4}
-              step={step}
-              title={t('story.title')}
-              locked={t('story.locked')}
-              peek
-            >
-              <figure className="overflow-hidden rounded-xl">
-                {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
-                <img
-                  src="/brand/hero-libro.webp"
-                  alt=""
-                  className="aspect-[16/10] w-full object-cover"
-                />
-              </figure>
-              <p className="text-sm leading-relaxed">
-                <strong>{t('story.login')}</strong>{' '}
-                {t('story.saved', { name: firstName || t('story.yourChild') })}
-              </p>
-              <p className="text-sm text-muted-foreground">{t('story.price')}</p>
-            </StepCard>
-          </ol>
+            <ExampleCollage
+              photoUrl={step === 2 ? photoUrl : null}
+              caption={
+                step === 2 && firstName ? t('photo.summary', { name: firstName, age }) : null
+              }
+              drawing={step === 2 ? firstName || t('story.yourChild') : null}
+            />
+          </div>
         )}
 
         {needsAccount && step === 1 && (
@@ -921,93 +909,115 @@ export function FreeCharacter({
   );
 }
 
-/** Una tarjeta del recorrido: la activa completa, las hechas con su tilde, las que siguen opacas. */
-function StepCard({
-  number,
-  step,
-  title,
-  locked,
-  summary,
-  peek = false,
-  children,
+/** El ejemplo de siempre (un chico inventado con IA, no un cliente): foto, personaje y página. */
+const EXAMPLE = {
+  photo: '/images/secciones/foto-real.webp',
+  character: '/images/secciones/personaje.webp',
+  page: '/images/secciones/pagina-cohete.webp',
+} as const;
+
+/**
+ * Escritorio: la foto como polaroid, el personaje grande y la página del libro encima. Mientras
+ * dibuja, la polaroid pasa a ser su foto y el personaje del ejemplo se tapa con «Dibujando a…».
+ */
+function ExampleCollage({
+  photoUrl,
+  caption,
+  drawing,
 }: {
-  number: Step;
-  step: Step;
-  title: string;
-  /** Lo que dice el candado mientras no se abre. */
-  locked: string;
-  /** Lo que queda a la vista cuando el paso ya está hecho (en lugar de todo el contenido). */
-  summary?: ReactNode;
-  /** En el celular, el paso cerrado igual muestra su contenido (el 4: la foto del libro). */
-  peek?: boolean;
-  children: ReactNode;
+  photoUrl: string | null;
+  caption: string | null;
+  /** Nombre del chico mientras se dibuja; null antes de empezar. */
+  drawing: string | null;
 }) {
-  const t = useTranslations('FreeCharacter');
-  const done = number < step;
-  const active = number === step;
-  const waiting = number > step;
+  const t = useTranslations('FreeCharacter.example');
   return (
-    <li
-      aria-current={active ? 'step' : undefined}
-      className={cn(
-        'flex min-w-0 flex-col gap-3 rounded-2xl bg-card p-5',
-        active && 'border-2 border-action shadow-[0_8px_24px_rgb(38_50_74/0.10)]',
-        done && 'border border-success/40',
-        waiting && 'pointer-events-none border border-dashed border-border',
-      )}
+    <figure
+      className="relative mx-auto hidden aspect-[1.02] w-full max-w-[34rem] lg:block"
+      aria-label={t('alt')}
     >
-      <div className="flex items-start gap-2.5">
-        <span
+      <div className="absolute top-0 right-[6%] h-[75%] w-[62%] overflow-hidden rounded-3xl bg-[#fbf6ec] shadow-card">
+        {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
+        <img
+          src={EXAMPLE.character}
+          alt=""
           className={cn(
-            'grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold',
-            done && 'bg-success text-white',
-            active && 'bg-action text-action-foreground',
-            waiting && 'bg-muted text-muted-foreground',
+            'size-full object-cover transition-[filter] duration-500',
+            drawing && 'blur-md',
           )}
-        >
-          {done ? <Check aria-hidden="true" className="size-4" /> : number}
-        </span>
-        <h3 className="font-display text-xl font-semibold">{title}</h3>
+        />
+        {drawing ? (
+          <span className="absolute inset-0 grid place-content-center justify-items-center gap-2 bg-background/40 font-display text-xl font-semibold text-navy">
+            <Loader2 aria-hidden="true" className="size-9 animate-spin text-action" />
+            {t('drawing', { name: drawing })}
+          </span>
+        ) : (
+          <span className="absolute top-3 left-3 rounded-full bg-card px-2.5 py-1 text-xs font-bold text-navy shadow-card">
+            {t('label')}
+          </span>
+        )}
       </div>
-      {done && summary ? (
-        summary
-      ) : (
-        <>
-          {waiting && <p className="sr-only">{t('lockedLabel', { step: locked })}</p>}
-          {/* Solo el contenido se apaga (inerte): el título y el candado se leen con buen contraste. */}
-          <div
-            className={cn(
-              'flex flex-1 flex-col gap-3 transition-[opacity,filter] duration-300',
-              waiting && 'opacity-50 grayscale select-none',
-              // Orden de la home (mesa, 6 dic): en el celular los pasos que todavía no se abren
-              // quedan en una línea (número, título y candado). Sus cajas vacías ocupaban más de
-              // una pantalla y alejaban «¿Para quién es?». En escritorio van en columnas, igual.
-              waiting && !peek && 'max-lg:hidden',
-            )}
-            inert={waiting}
-          >
-            {children}
-          </div>
-          {waiting && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Lock aria-hidden="true" className="size-4" />
-              {t(`unlock.${String(number) as '2' | '3' | '4'}`)}
-            </p>
-          )}
-        </>
-      )}
-    </li>
+      <div className="absolute top-[14%] left-0 z-10 w-[36%] -rotate-[5deg] rounded-sm bg-card p-2 pb-8 shadow-book">
+        {/* eslint-disable-next-line @next/next/no-img-element -- foto local (blob:) o del ejemplo */}
+        <img src={photoUrl ?? EXAMPLE.photo} alt="" className="aspect-square w-full object-cover" />
+        <span className="absolute inset-x-0 bottom-2 text-center text-sm text-muted-foreground">
+          {caption ?? t('caption')}
+        </span>
+      </div>
+      <span className="absolute top-[60%] left-[3%] font-display text-lg text-primary italic">
+        {t('time')} →
+      </span>
+      <div
+        className={cn(
+          'absolute right-0 bottom-0 z-10 w-[56%] overflow-hidden rounded-xl border-[6px] border-card shadow-book transition-opacity duration-500',
+          drawing && 'opacity-60',
+        )}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
+        <img src={EXAMPLE.page} alt="" className="aspect-[4/3] w-full object-cover" />
+      </div>
+      <figcaption className="absolute bottom-[10%] left-[2%] max-w-[38%] font-display text-lg text-primary italic">
+        {t('book')}
+      </figcaption>
+    </figure>
   );
 }
 
-/** Los botones de cada tarjeta, siempre al pie y a la misma altura. */
-function Actions({ show, children }: { show: boolean; children: ReactNode }) {
-  if (!show) return null;
-  // minmax(0,1fr) + texto que puede bajar de línea: un botón largo nunca se sale de la tarjeta.
+/** Celular: el mismo ejemplo en una tira de tres, arriba del formulario. */
+function ExampleStrip({ photoUrl, drawing }: { photoUrl: string | null; drawing: boolean }) {
+  const t = useTranslations('FreeCharacter.example');
+  const items = [
+    { key: 'photo', src: photoUrl ?? EXAMPLE.photo, label: t('photo') },
+    { key: 'character', src: EXAMPLE.character, label: t('character') },
+    { key: 'page', src: EXAMPLE.page, label: t('page') },
+  ] as const;
   return (
-    <div className="mt-auto grid grid-cols-[minmax(0,1fr)] gap-2 pt-2 [&_a]:h-auto [&_a]:min-h-11 [&_a]:py-2.5 [&_a]:whitespace-normal [&_button]:h-auto [&_button]:min-h-11 [&_button]:py-2.5 [&_button]:whitespace-normal">
-      {children}
-    </div>
+    <figure className="grid gap-2 lg:hidden" aria-label={t('alt')}>
+      {!drawing && <figcaption className="text-sm text-muted-foreground">{t('mobile')}</figcaption>}
+      <div className="grid grid-cols-[1fr_1.25fr_1fr] items-end gap-2">
+        {items.map((item) => (
+          <div key={item.key} className="grid gap-1 text-center text-xs text-muted-foreground">
+            <div className="relative overflow-hidden rounded-xl bg-[#fbf6ec] shadow-card">
+              {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática o foto local */}
+              <img
+                src={item.src}
+                alt=""
+                className={cn(
+                  'aspect-square w-full object-cover',
+                  drawing && item.key !== 'photo' && 'blur-sm',
+                )}
+              />
+              {drawing && item.key === 'character' && (
+                <span className="absolute inset-0 grid place-items-center bg-background/40">
+                  <Loader2 aria-hidden="true" className="size-7 animate-spin text-action" />
+                </span>
+              )}
+            </div>
+            {item.label}
+          </div>
+        ))}
+      </div>
+    </figure>
   );
 }
 

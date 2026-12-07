@@ -659,10 +659,12 @@
   },
   "FreeCharacter": {
     "metaDescription": "Subí una foto y en unos 30 segundos ves a tu hijo dibujado como personaje de cuento. Gratis, sin crear cuenta, y la foto se borra sola.",
-    "title": "Su libro empieza por <hl>su personaje</hl>",
+    "title": "El libro de tu peque empieza por <hl>su personaje</hl>",
     "lead": "Subí una foto y en unos 30 segundos lo ves dibujado. Ese personaje es el protagonista de su libro ilustrado.",
     "photo": {
-      "drawNoName": "Escribí su nombre"
+      "missingName": "Escribí su nombre para dibujarlo.",
+      "missingPhoto": "Elegí una foto suya.",
+      "missingConsent": "Marcá el permiso de la foto para seguir."
     },
     "drawing": {
       "wait": "Tarda unos 30 segundos. No cierres esta página."
@@ -699,7 +701,11 @@
         "a": "Tocá «Crear su libro», entrá con Google o con tu correo y seguí: su personaje ya queda guardado en tu cuenta."
       }
     },
-    "heroLink": "Empezá por su personaje, gratis"
+    "heroLink": "Empezá por su personaje, gratis",
+    "steps": {
+      "photo": "Subís su foto",
+      "book": "Armás su libro"
+    }
   },
   "PrintSoon": {
     "text": "Estamos preparando su cuento impreso en tapa dura, con su nombre y su personaje en cada página, para tener en las manos y guardar. Todavía no se puede pedir: cuando esté listo, te avisamos.",
