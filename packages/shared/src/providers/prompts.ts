@@ -1080,6 +1080,34 @@ export function secondaryCheck(input: {
   return lines.join('; ');
 }
 
+/**
+ * Tapa con el secundario (DECISIONS 387): la tapa no tiene escena del plan, así que la persona del
+ * elenco con lámina va como referencia opcional. En la medición del 30 nov la dentista de la tapa
+ * salía distinta a la de las páginas porque la tapa nunca usaba su lámina.
+ */
+export const coverCastNote = (member: Pick<CastMember, 'role'>) =>
+  ` If ${member.role} appears on the cover, they look exactly like the last reference image (their own reference sheet): same face, hair, build and clothes. They are optional on the cover.`;
+
+/** La revisión de la tapa: los secundarios con aspecto fijo, solo si la tapa los muestra. */
+export function coverSecondaryCheck(input: {
+  companion?: { name: string; look: string } | null;
+  cast?: readonly CastMember[] | null;
+}): string {
+  const lines: string[] = [];
+  const companion = input.companion;
+  if (companion?.name.trim() && companion.look.trim()) {
+    lines.push(`${companion.name.trim()} (recurring companion): ${companion.look.trim()}`);
+  }
+  for (const member of input.cast ?? []) {
+    if (!member.role.trim() || !member.look.trim()) continue;
+    const named = member.name?.trim() ?? '';
+    if (companion && named && sameName(named, companion.name)) continue;
+    const gender = member.gender === 'unspecified' ? '' : `${member.gender}, `;
+    lines.push(`${named ? `${named}, ` : ''}${member.role}: ${gender}${member.look.trim()}`);
+  }
+  return lines.length ? `only if shown on the cover: ${lines.join('; ')}` : '';
+}
+
 /** La escena incluye a esa persona del elenco (la nombra en lo que tiene que verse). */
 export function sceneIncludes(scene: ScenePlan | null | undefined, role: string): boolean {
   const core = roleCore(role);

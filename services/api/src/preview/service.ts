@@ -62,6 +62,8 @@ import {
   withStatedAge,
   castMemberSheet,
   castSheetNote,
+  coverCastNote,
+  coverSecondaryCheck,
   mainCastMember,
   sceneIncludes,
   visualBibleCheck,
@@ -2132,7 +2134,10 @@ export class PreviewService {
           {
             prompt: buildIllustrationPrompt({
               template: story.imagePromptTemplate,
-              scene: cast && castMember ? `${scene}${castSheetNote(castMember)}` : scene,
+              scene:
+                cast && castMember
+                  ? `${scene}${cover ? coverCastNote(castMember) : castSheetNote(castMember)}`
+                  : scene,
               character: sceneCharacter,
               style: style.promptModifier,
               direction: withCurrentGuards(preview.artDirection),
@@ -2195,8 +2200,9 @@ export class PreviewService {
         ),
       ];
       // Índice de cada imagen: 0 la portada, 1.. las páginas (como en el pedido).
+      // La tapa lleva la lámina del secundario si ya se dibujó (DECISIONS 387).
       const castOn = (image: number) =>
-        image > 0 && withCast(preview.pages[image - 1]?.index ?? -1);
+        image === 0 ? castImage !== null : withCast(preview.pages[image - 1]?.index ?? -1);
       // Todas usan la lámina aprobada como referencia, así que se generan en paralelo.
       const drawn = await Promise.all(
         pageScenes.map((scene, image) =>
@@ -2231,11 +2237,14 @@ export class PreviewService {
                   mustKeep: reviewMustKeep,
                   scene,
                   visualBible: scene ? visualBibleCheck(preview.plan, scene) : '',
-                  secondaries: secondaryCheck({
-                    companion,
-                    cast: preview.plan?.cast ?? null,
-                    scene,
-                  }),
+                  secondaries:
+                    image === 0
+                      ? coverSecondaryCheck({ companion, cast: preview.plan?.cast ?? null })
+                      : secondaryCheck({
+                          companion,
+                          cast: preview.plan?.cast ?? null,
+                          scene,
+                        }),
                 }),
               );
             } catch (error) {
