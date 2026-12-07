@@ -22,12 +22,14 @@ import { formatPrice } from '@/lib/format';
 import {
   canShareFile,
   copyImage,
+  copyText,
   downloadFile,
   isTouchDevice,
   openWhatsApp,
   pasteShortcut,
   whatsAppUrl,
 } from '@/lib/share-image';
+import { SHARE_TARGETS, shareUrl, shortLinkLabel, type ShareChannel } from '@/lib/share-links';
 import { cn } from '@/lib/utils';
 
 import { drawFreeInvitation, FREE_INVITATION_SIZE } from './free-invitation';
@@ -156,9 +158,10 @@ export function FreeInvitationShare({
   artUrl: string;
 }) {
   const t = useTranslations('Wizard.partyPreview');
+  const locale = useLocale();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [hint, setHint] = useState<'paste' | 'pasteBlocked' | 'download' | null>(null);
+  const [hint, setHint] = useState<'paste' | 'pasteBlocked' | 'download' | 'menuLink' | null>(null);
   const event = book.event;
   const language = book.language;
   const copy = invitationCopy(language, event?.type, event?.tone);
@@ -192,7 +195,8 @@ export function FreeInvitationShare({
             : childName,
         invite: copy.invite,
         details,
-        brand: t('free.brand'),
+        // Dirección corta medida (DECISIONS 391): la imagen sola también trae gente de vuelta.
+        brand: t('free.brand', { link: shortLinkLabel('invitation', locale) }),
       },
       {
         display: cssFont('--font-rounded-face', 'system-ui, sans-serif'),
@@ -212,6 +216,17 @@ export function FreeInvitationShare({
     return new File([blob], `invitacion-${slug || 'fiesta'}.png`, { type: 'image/png' });
   }
 
+  /** El mensaje con el enlace medido (DECISIONS 391): la invitación nunca viaja sola. */
+  function message(channel: ShareChannel): string {
+    const url = shareUrl(
+      'invitation',
+      getPathname({ locale, href: SHARE_TARGETS.invitation }),
+      channel,
+      window.location.origin,
+    );
+    return t('free.message', { url });
+  }
+
   async function run(mode: 'share' | 'download') {
     setFailed(false);
     setHint(null);
@@ -221,7 +236,7 @@ export function FreeInvitationShare({
       setBusy(true);
       const file = render();
       const copied = await copyImage(file);
-      const opened = copied && openWhatsApp();
+      const opened = copied && openWhatsApp(message('whatsapp-web'));
       if (!copied) {
         try {
           downloadFile(await file);
@@ -237,7 +252,12 @@ export function FreeInvitationShare({
     try {
       const file = await render();
       if (mode === 'share' && canShareFile(file)) {
-        await navigator.share({ files: [file] }).catch(() => undefined);
+        const text = message('menu');
+        // WhatsApp a veces deja caer el texto junto a la imagen: queda copiado para pegarlo.
+        void copyText(text).then((ok) => {
+          if (ok) setHint('menuLink');
+        });
+        await navigator.share({ files: [file], text }).catch(() => undefined);
       } else {
         downloadFile(file);
       }
@@ -285,7 +305,7 @@ export function FreeInvitationShare({
             <>
               {t('free.desktopPasteBlocked', { keys: pasteShortcut() })}{' '}
               <a
-                href={whatsAppUrl()}
+                href={whatsAppUrl(message('whatsapp-web'))}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold underline underline-offset-4"
@@ -295,6 +315,7 @@ export function FreeInvitationShare({
             </>
           )}
           {hint === 'download' && t('free.desktopDownload')}
+          {hint === 'menuLink' && t('free.menuLink')}
         </p>
       )}
       {failed && (

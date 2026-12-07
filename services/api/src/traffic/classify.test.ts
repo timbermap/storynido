@@ -75,7 +75,13 @@ describe('classifyDevice', () => {
 describe('buildReport', () => {
   it('suma los días y arma el embudo por fuente', () => {
     const report = buildReportForTest();
-    expect(report.totals).toEqual({ views: 7, entries: 3, campaignEntries: 2, robots: 5 });
+    expect(report.totals).toEqual({
+      views: 7,
+      entries: 3,
+      campaignEntries: 2,
+      robots: 5,
+      internal: 2,
+    });
     expect(report.pages[0]).toMatchObject({ key: '/', views: 5, entries: 3 });
     expect(report.funnelBySource[0]).toMatchObject({
       key: 'instagram',

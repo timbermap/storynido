@@ -25,6 +25,7 @@ export function buildReportForTest() {
       views: 3,
       entries: 1,
       robots: 5,
+      internal: 2,
       pages: { [encodeKey('/')]: 2, [encodeKey('/crear')]: 1 },
       landings: { [encodeKey('/')]: 1 },
       sources: { direct: 1 },

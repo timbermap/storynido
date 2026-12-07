@@ -2,6 +2,7 @@ import {
   Award,
   BadgePercent,
   ChartColumn,
+  Filter,
   Radar,
   Share2,
   ClipboardCheck,
@@ -60,6 +61,7 @@ export interface NavItem {
     | '/quotes'
     | '/quality'
     | '/traffic'
+    | '/funnel'
     | '/social'
     | '/analytics'
     | '/staff'
@@ -184,6 +186,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
     keywords:
       'tráfico analítica utm redes whatsapp instagram tiktok facebook países embudo fuentes',
     icon: Radar,
+  },
+  {
+    href: '/funnel',
+    area: 'Marketing',
+    label: 'Embudo semanal',
+    keywords:
+      'embudo semanal visitas personaje gratis cuenta vista previa compra conversión limpio interno',
+    icon: Filter,
   },
   {
     href: '/social',
@@ -355,6 +365,7 @@ const ORDER: readonly NavItem['href'][] = [
   '/',
   '/areas/marketing',
   '/traffic',
+  '/funnel',
   '/social',
   '/analytics',
   '/coupons',

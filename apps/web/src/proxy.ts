@@ -1,5 +1,5 @@
 import createIntlMiddleware from 'next-intl/middleware';
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
 import { isLocale, localeForCountry, localeFromAcceptLanguage } from '@storynido/shared';
 
@@ -12,6 +12,7 @@ import {
   parseCountry,
 } from './lib/country';
 import { LOCALE_CHOICE_COOKIE } from './lib/locale-choice';
+import { SHARE_TARGETS, shortLinkDestination, shortLinkPiece } from './lib/share-links';
 import { clientIp, countryFromIp } from './lib/server/geoip';
 
 const intl = createIntlMiddleware(routing);
@@ -51,6 +52,19 @@ export default function proxy(request: NextRequest) {
           ? browserLocale
           : byIp;
   const target = needsLocale ? (chosen ?? ipLocale) : null;
+
+  // Dirección corta impresa en la imagen compartida (storynido.com/gratis, DECISIONS 391): va a la
+  // página en el idioma de quien entra, con los UTM de «imagen» para contarla en el panel.
+  const piece = needsLocale ? shortLinkPiece(request.nextUrl.pathname) : null;
+  if (piece) {
+    const locale = target ?? browserLocale ?? routing.defaultLocale;
+    const localized = routing.pathnames[SHARE_TARGETS[piece]][locale];
+    const destination = shortLinkDestination(piece, `/${locale}${localized}`);
+    const url = request.nextUrl.clone();
+    url.pathname = destination.pathname;
+    url.search = destination.search;
+    return NextResponse.redirect(url, 307);
+  }
   const response = intl(target ? withLanguage(request, target) : request);
 
   if (needsCountry) {

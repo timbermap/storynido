@@ -5,6 +5,7 @@ import Script from 'next/script';
 import { useEffect, useRef } from 'react';
 
 import { CONVERSION_EVENT, type ConversionDetail } from '@/lib/conversions';
+import { applyInternalParam } from '@/lib/internal';
 import { channelForPath, isPrivatePath } from '@/lib/tracking';
 import {
   readEntry,
@@ -48,6 +49,8 @@ export function Analytics() {
   const entryRef = useRef<EntryInfo | null>(null);
   useEffect(() => {
     if (originRef.current) return;
+    // `?interno=1` marca este navegador como tráfico propio (DECISIONS 391), antes de contar nada.
+    applyInternalParam(window.location.search);
     originRef.current = readEntry(
       window.location.search,
       document.referrer,

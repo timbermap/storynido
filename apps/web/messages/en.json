@@ -1621,7 +1621,7 @@
       "differencesEdit": "You can edit the text and change the theme or the photo again.",
       "keepsakeText": "The same story for every guest.",
       "free": {
-        "desktopPaste": "We copied the invitation and opened WhatsApp Web. Pick the chat and paste it with {keys}.",
+        "desktopPaste": "We copied the invitation and opened WhatsApp Web with the message. Pick the chat and paste the invitation with {keys}.",
         "desktopPasteBlocked": "We copied the invitation. Open WhatsApp Web, pick the chat and paste it with {keys}:",
         "openWhatsApp": "open WhatsApp Web",
         "desktopDownload": "We downloaded the image. Attach it in WhatsApp with the clip 📎.",
@@ -1632,9 +1632,11 @@
         "when": "When",
         "time": "Time",
         "where": "Where",
-        "brand": "Free invitation · make yours at storynido.com",
+        "brand": "Free invitation · make yours at {link}",
         "shareShort": "WhatsApp",
-        "downloadShort": "Download"
+        "downloadShort": "Download",
+        "message": "See you at the party! 🎈 I made this invitation free with StoryNido: {url}",
+        "menuLink": "The message with the link is also copied: if WhatsApp doesn’t show it, paste it in the chat."
       }
     },
     "focus": {
@@ -2860,7 +2862,8 @@
       "copyLink": "Copy link",
       "linkCopied": "Link copied",
       "otherApps": "Other apps",
-      "heading": "Here’s {name}!"
+      "heading": "Here’s {name}!",
+      "menuLink": "The message with the link is also copied: if WhatsApp doesn’t show it, paste it in the chat."
     },
     "story": {
       "title": "Their book",
@@ -2879,7 +2882,7 @@
     },
     "card": {
       "tagline": "is now a storybook character",
-      "brand": "Made with StoryNido · make yours free at storynido.com",
+      "brand": "Made with StoryNido · make yours free at {link}",
       "message": "Look at my little one as a storybook character. Make yours free: {url}"
     },
     "errors": {

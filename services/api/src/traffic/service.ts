@@ -69,6 +69,28 @@ export async function recordRobot(db: Firestore, day: string, country: string): 
     .set({ day, robots: inc(), robotCountries: { [country]: inc() } }, { merge: true });
 }
 
+/**
+ * Una vista del tráfico propio (DECISIONS 391): solo cuántas y en qué campaña entró, aparte de las
+ * personas. Los pasos del embudo del tráfico propio no se cuentan.
+ */
+export async function recordInternal(
+  db: Firestore,
+  day: string,
+  campaign: string | null,
+): Promise<void> {
+  await db
+    .collection(COLLECTIONS.trafficDaily)
+    .doc(day)
+    .set(
+      {
+        day,
+        internal: inc(),
+        ...(campaign ? { internalCampaigns: { [encodeKey(campaign)]: inc() } } : {}),
+      },
+      { merge: true },
+    );
+}
+
 type CountMap = Record<string, number>;
 export interface TrafficDay {
   day: string;
@@ -76,6 +98,8 @@ export interface TrafficDay {
   entries?: number;
   robots?: number;
   robotCountries?: CountMap;
+  internal?: number;
+  internalCampaigns?: CountMap;
   pages?: CountMap;
   landings?: CountMap;
   sources?: CountMap;
@@ -114,10 +138,12 @@ export function buildReport(docs: TrafficDay[], days: number, since: string) {
   let views = 0;
   let entries = 0;
   let robots = 0;
+  let internal = 0;
   for (const doc of docs) {
     views += doc.views ?? 0;
     entries += doc.entries ?? 0;
     robots += doc.robots ?? 0;
+    internal += doc.internal ?? 0;
     merge(pages, doc.pages);
     merge(landings, doc.landings);
     merge(sources, doc.sources);
@@ -163,6 +189,7 @@ export function buildReport(docs: TrafficDay[], days: number, since: string) {
       entries,
       campaignEntries: [...campaigns.values()].reduce((sum, n) => sum + n, 0),
       robots,
+      internal,
     },
     daily: docs
       .map((doc) => ({
@@ -170,6 +197,7 @@ export function buildReport(docs: TrafficDay[], days: number, since: string) {
         views: doc.views ?? 0,
         entries: doc.entries ?? 0,
         robots: doc.robots ?? 0,
+        internal: doc.internal ?? 0,
       }))
       .sort((a, b) => a.day.localeCompare(b.day)),
     pages: rows(pages, landings, 25),

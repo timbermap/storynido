@@ -403,7 +403,7 @@ export default function TrafficPage() {
             <Kpi
               label="Visitas a páginas"
               value={nf.format(data.totals.views)}
-              hint={`Solo personas. Aparte, ${nf.format(data.totals.robots)} vistas de robots descartadas (se separan desde el 30 nov 2026).`}
+              hint={`Solo personas. Aparte, ${nf.format(data.totals.robots)} vistas de robots (desde el 30 nov 2026) y ${nf.format(data.totals.internal)} propias, de tu navegador y los hilos de Claude (desde el 8 dic 2026).`}
             />
             <Kpi
               label="Entradas"
