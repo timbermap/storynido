@@ -84,6 +84,8 @@ export const aiUsageSchema = z.object({
   bookId: z.string().nullable(),
   orderId: z.string().nullable(),
   at: z.date(),
+  /** Personaje gratis sin cuenta (DECISIONS 388): para contar cuántos se hacen y qué pasa después. */
+  free: z.boolean().optional(),
 });
 
 export type AiUsageRecord = z.infer<typeof aiUsageSchema>;

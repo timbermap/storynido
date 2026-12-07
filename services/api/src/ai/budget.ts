@@ -124,6 +124,7 @@ export class AiBudget {
       bookId: context.bookId,
       orderId: null,
       at: now,
+      ...(context.free ? { free: true } : {}),
     };
     const batch = this.db.batch();
     batch.create(this.db.collection(COLLECTIONS.aiUsage).doc(), record);
