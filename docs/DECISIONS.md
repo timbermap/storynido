@@ -3819,3 +3819,9 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
   3. Las tapas del hero de la home llevan el bloque de hojas (grosor) para leerse como libros y no como dibujos sueltos.
 - **Pendiente:** cuando exista la muestra física (paso 4 de `IMPRESO-ACTIVACION.md`), fotos reales en vez de la composición; una línea en la política de privacidad sobre la lista de aviso (texto legal en Firestore); ver el conteo de la lista en el admin.
 - **6 dic, más tarde:** Sebas eligió una foto realista para la franja en vez de la composición dibujada: tapa dura parada sobre una mesa de madera (`images/formatos/libro-impreso-muy-pronto.webp`, generada con IA desde la tapa «gol de campeón», sin chicos ni texto en la tapa, con «Imagen ilustrativa»). Las mismas fotos se pueden usar en redes solo como «Muy pronto, también en papel».
+
+## 388 — El admin cuenta el embudo del personaje gratis (7 dic)
+
+- **Problema**: el personaje gratis sin cuenta salió el 3–4 dic, pero en el admin no había forma de saber cuántos se hacían ni si alguno terminaba en cuenta, muestra o compra. La revisión del lunes 7 dic no pudo medir la novedad de la semana.
+- **Decisión**: cada gasto de IA del personaje gratis se anota con `free: true` en `aiUsage`. Calidad y canales suma tres tasas, con su numerador y denominador: personajes gratis que después entraron con su cuenta (por el registro `account.merge_anonymous`), los que empezaron una muestra y los que compraron. El denominador es la cantidad de personajes gratis hechos en el período. Sin datos de chicos: solo cuentas y totales.
+- **Límite**: cuenta desde que esto llega a producción; los personajes gratis anteriores no tienen la marca.

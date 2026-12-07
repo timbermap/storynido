@@ -33,7 +33,7 @@ export class InsightsService {
 
   async report(days: number) {
     const since = new Date(Date.now() - days * DAY_MS);
-    const [ordersSnap, qaSnap, usageSnap, fx] = await Promise.all([
+    const [ordersSnap, qaSnap, usageSnap, fx, usersAudit, drawingsSnap] = await Promise.all([
       this.db.collection(COLLECTIONS.orders).where('createdAt', '>=', since).get(),
       this.db.collectionGroup(COLLECTIONS.qaEvents).where('at', '>=', since).get(),
       this.db
@@ -42,6 +42,18 @@ export class InsightsService {
         .where('kind', '==', 'character')
         .get(),
       this.metrics.fx(utcDay()),
+      // Sesiones sin cuenta que después entraron con su cuenta (DECISIONS 388).
+      this.db
+        .collection(COLLECTIONS.auditLog)
+        .where('entity', '==', 'users')
+        .where('at', '>=', since)
+        .get(),
+      // El dibujo del personaje gratis se anota como ilustración (con `free`).
+      this.db
+        .collection(COLLECTIONS.aiUsage)
+        .where('at', '>=', since)
+        .where('kind', '==', 'illustration')
+        .get(),
     ]);
 
     // Códigos de QA por libro (la ruta es books/{bookId}/qaEvents/{id}).
@@ -73,7 +85,9 @@ export class InsightsService {
       new Set(codes.flatMap((code) => [...(booksWith.get(code) ?? [])]));
 
     const previews = new Set(
-      usageSnap.docs.filter((doc) => !doc.get('orderId')).map((doc) => String(doc.get('bookId'))),
+      usageSnap.docs
+        .filter((doc) => !doc.get('orderId') && doc.get('bookId'))
+        .map((doc) => String(doc.get('bookId'))),
     );
     const approved = withCode('character_approved');
     const orders = ordersSnap.docs.map((doc) => ({ id: doc.id, data: doc.data() }));
@@ -101,7 +115,56 @@ export class InsightsService {
     );
     const contractAny = withCode('contract_violation');
     const reported = withCode('contract_report');
+    // Embudo del personaje gratis (DECISIONS 388): sesiones sin cuenta que lo hicieron, cuántas
+    // entraron con su cuenta, cuántas de esas empezaron una muestra y cuántas compraron.
+    const freeUids = new Set(
+      [...usageSnap.docs, ...drawingsSnap.docs]
+        .filter((doc) => doc.get('free') === true)
+        .map((doc) => String(doc.get('ownerUid'))),
+    );
+    const signedFrom = new Map<string, string>();
+    for (const doc of usersAudit.docs) {
+      if (doc.get('action') !== 'account.merge_anonymous') continue;
+      const from = String(doc.get('before.uid') ?? '');
+      if (freeUids.has(from)) signedFrom.set(from, String(doc.get('after.uid') ?? ''));
+    }
+    const freeAccounts = new Set(signedFrom.values());
+    const freeSampled = new Set(
+      usageSnap.docs
+        .filter((doc) => doc.get('bookId') && freeAccounts.has(String(doc.get('ownerUid'))))
+        .map((doc) => String(doc.get('ownerUid'))),
+    );
+    const freeBought = new Set(
+      ordersSnap.docs
+        .filter(
+          (doc) =>
+            REVENUE_ORDER_STATUSES.includes(doc.get('status') as OrderStatus) &&
+            freeAccounts.has(String(doc.get('ownerUid'))),
+        )
+        .map((doc) => String(doc.get('ownerUid'))),
+    );
     const quality = [
+      {
+        metric: 'free_character_signup_rate',
+        value: rate(freeAccounts.size, freeUids.size),
+        numerator: freeAccounts.size,
+        denominator: freeUids.size,
+        note: 'Personajes gratis sin cuenta que después entraron con su cuenta (abajo: personajes gratis hechos).',
+      },
+      {
+        metric: 'free_character_sample_rate',
+        value: rate(freeSampled.size, freeUids.size),
+        numerator: freeSampled.size,
+        denominator: freeUids.size,
+        note: 'Personajes gratis que llegaron a empezar una muestra de libro.',
+      },
+      {
+        metric: 'free_character_order_rate',
+        value: rate(freeBought.size, freeUids.size),
+        numerator: freeBought.size,
+        denominator: freeUids.size,
+        note: 'Personajes gratis que terminaron en una compra.',
+      },
       {
         metric: 'preview_character_approval_rate',
         value: rate(approved.size, previews.size),
