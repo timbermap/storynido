@@ -53,12 +53,15 @@ export function shortLinkPiece(pathname: string): SharePiece | null {
  * links (TikTok). Llevan a la misma página que la dirección corta, pero con la red como fuente,
  * para que esas visitas no se mezclen con las de la imagen compartida.
  */
-export const CHANNEL_LINKS: Record<string, { piece: SharePiece; source: string; medium: string }> =
-  {
-    '/tiktok': { piece: 'character', source: 'tiktok', medium: 'video' },
-  };
+export interface ShortLinkMatch {
+  piece: SharePiece;
+  source: string;
+  medium: string;
+}
 
-export type ShortLinkMatch = { piece: SharePiece; source: string; medium: string };
+export const CHANNEL_LINKS: Record<string, ShortLinkMatch> = {
+  '/tiktok': { piece: 'character', source: 'tiktok', medium: 'video' },
+};
 
 /** Ruta corta o de canal → pieza y fuente (para el proxy). */
 export function shortLinkMatch(pathname: string): ShortLinkMatch | null {
