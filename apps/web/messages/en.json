@@ -2845,7 +2845,6 @@
       "download": "Download",
       "showName": "Show their name on the image",
       "photoExpires": "Their photo is deleted in 24 h",
-      "photoDeleted": "Their photo is already deleted",
       "deleteNow": "Delete it now",
       "adjust": "Doesn't look like them? Tell us what to change",
       "adjustLabel": "What should we change?",

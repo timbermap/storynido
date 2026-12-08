@@ -725,20 +725,22 @@ export function FreeCharacter({
                         />
                         {t('result.showName')}
                       </label>
-                      <span className="inline-flex flex-wrap items-center gap-x-2 text-success">
-                        <Check aria-hidden="true" className="size-4" />
-                        {photoDeleted ? t('result.photoDeleted') : t('result.photoExpires')}
-                        {!photoDeleted && photoId && (
-                          <button
-                            type="button"
-                            className="font-semibold text-primary underline-offset-4 hover:underline"
-                            onClick={() => void deletePhoto()}
-                            disabled={busy}
-                          >
-                            {t('result.deleteNow')}
-                          </button>
-                        )}
-                      </span>
+                      {!photoDeleted && (
+                        <span className="inline-flex flex-wrap items-center gap-x-2 text-success">
+                          <Check aria-hidden="true" className="size-4" />
+                          {t('result.photoExpires')}
+                          {photoId && (
+                            <button
+                              type="button"
+                              className="font-semibold text-primary underline-offset-4 hover:underline"
+                              onClick={() => void deletePhoto()}
+                              disabled={busy}
+                            >
+                              {t('result.deleteNow')}
+                            </button>
+                          )}
+                        </span>
+                      )}
                     </div>
                     {!adjusted &&
                       (adjusting ? (
