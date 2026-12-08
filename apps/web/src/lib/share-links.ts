@@ -48,6 +48,27 @@ export function shortLinkPiece(pathname: string): SharePiece | null {
   return null;
 }
 
+/**
+ * Direcciones de canal (DECISIONS 392): se dicen y se ven en los videos de una red que no deja
+ * links (TikTok). Llevan a la misma página que la dirección corta, pero con la red como fuente,
+ * para que esas visitas no se mezclen con las de la imagen compartida.
+ */
+export const CHANNEL_LINKS: Record<string, { piece: SharePiece; source: string; medium: string }> =
+  {
+    '/tiktok': { piece: 'character', source: 'tiktok', medium: 'video' },
+  };
+
+export type ShortLinkMatch = { piece: SharePiece; source: string; medium: string };
+
+/** Ruta corta o de canal → pieza y fuente (para el proxy). */
+export function shortLinkMatch(pathname: string): ShortLinkMatch | null {
+  const path = pathname.toLowerCase().replace(/\/+$/, '');
+  const channel = CHANNEL_LINKS[path];
+  if (channel) return channel;
+  const piece = shortLinkPiece(path);
+  return piece ? { piece, source: 'imagen', medium: 'share' } : null;
+}
+
 /** «storynido.com/gratis»: lo que se imprime en la imagen. */
 export function shortLinkLabel(piece: SharePiece, locale: string): string {
   const paths = SHORT_LINKS[piece];
@@ -55,10 +76,15 @@ export function shortLinkLabel(piece: SharePiece, locale: string): string {
   return `storynido.com${path}`;
 }
 
-function utm(piece: SharePiece, source: string, content: string | null): URLSearchParams {
+function utm(
+  piece: SharePiece,
+  source: string,
+  content: string | null,
+  medium = 'share',
+): URLSearchParams {
   const params = new URLSearchParams({
     utm_source: source,
-    utm_medium: 'share',
+    utm_medium: medium,
     utm_campaign: SHARE_CAMPAIGNS[piece],
   });
   if (content) params.set('utm_content', content);
@@ -75,10 +101,18 @@ export function shareUrl(
   return `${origin}${localizedPath}?${utm(piece, 'whatsapp', channel).toString()}`;
 }
 
-/** A dónde redirige la dirección corta de la imagen: ruta ya localizada y parámetros UTM. */
+/**
+ * A dónde redirige la dirección corta: ruta ya localizada y parámetros UTM. Sin fuente, es la
+ * imagen compartida (`utm_source=imagen`); las direcciones de canal pasan su red.
+ */
 export function shortLinkDestination(
   piece: SharePiece,
   localizedPath: string,
+  source = 'imagen',
+  medium = 'share',
 ): { pathname: string; search: string } {
-  return { pathname: localizedPath, search: `?${utm(piece, 'imagen', null).toString()}` };
+  return {
+    pathname: localizedPath,
+    search: `?${utm(piece, source, null, medium).toString()}`,
+  };
 }

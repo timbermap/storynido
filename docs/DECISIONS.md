@@ -3852,3 +3852,9 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
   - Tráfico propio: un navegador queda marcado (`sn_internal` en localStorage) al entrar con una cuenta del panel o abriendo una vez `?interno=1` (`?interno=0` lo desmarca). Sus vistas van a un contador aparte (`internal` en `trafficDaily`) y cada sesión, también la anónima del personaje gratis, se anota en `internalUids` (`POST /v1/me/internal`). Sin IP ni identificadores nuevos.
   - Embudo semanal (`GET /v1/admin/funnel/weekly`, Admin → Marketing → Embudo semanal): por semana lunes–domingo UTC, personas distintas en cada paso (la sesión anónima y la cuenta en la que entró son la misma persona), sin tráfico propio, cuentas admin/superadmin, robots ni pedidos simulados; con las visitas que llegaron por lo compartido y lo que quedó afuera.
 - **Límite**: lo propio se separa desde que llega a cada ambiente; las semanas anteriores incluyen a Sebas y Claude. Un celular donde Sebas no entra con su cuenta del panel necesita abrir `?interno=1` una vez.
+
+## 392 — storynido.com/tiktok: la dirección que se dice en los videos (8 dic)
+
+- **Problema**: TikTok (@storynido.redes, 0 seguidores) no deja links en videos ni comentarios, y la bio con link pide seguidores. La única forma de traer gente es que escriba la dirección. Si los videos dijeran storynido.com/gratis, esas visitas se contarían como «imagen compartida» (DECISIONS 391) y no sabríamos si TikTok trae gente.
+- **Decisión (Sebas, 8 dic)**: `storynido.com/tiktok` redirige, como las direcciones cortas, al personaje gratis en el idioma de quien entra, con `utm_source=tiktok&utm_medium=video&utm_campaign=personaje`. Se dice y se ve al final de cada video, en la bio y en un comentario fijado. Código: `CHANNEL_LINKS` y `shortLinkMatch` en `apps/web/src/lib/share-links.ts`.
+- **Límite**: solo cuenta a quien escribe la dirección; si TikTok habilita el link en la bio, ese link lleva `utm_medium=bio`.

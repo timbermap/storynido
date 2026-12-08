@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { shareUrl, shortLinkDestination, shortLinkLabel, shortLinkPiece } from './share-links';
+import {
+  shareUrl,
+  shortLinkDestination,
+  shortLinkLabel,
+  shortLinkMatch,
+  shortLinkPiece,
+} from './share-links';
 
 describe('enlaces medidos de lo compartido (DECISIONS 391)', () => {
   it('el mensaje lleva la campaña de la pieza y el canal', () => {
@@ -22,6 +28,24 @@ describe('enlaces medidos de lo compartido (DECISIONS 391)', () => {
     expect(shortLinkDestination('character', '/es/personaje-gratis')).toEqual({
       pathname: '/es/personaje-gratis',
       search: '?utm_source=imagen&utm_medium=share&utm_campaign=personaje',
+    });
+  });
+
+  it('storynido.com/tiktok lleva al personaje gratis con TikTok como fuente (DECISIONS 392)', () => {
+    expect(shortLinkMatch('/TikTok/')).toEqual({
+      piece: 'character',
+      source: 'tiktok',
+      medium: 'video',
+    });
+    expect(shortLinkMatch('/gratis')).toEqual({
+      piece: 'character',
+      source: 'imagen',
+      medium: 'share',
+    });
+    expect(shortLinkMatch('/es/tiktok')).toBeNull();
+    expect(shortLinkDestination('character', '/es/personaje-gratis', 'tiktok', 'video')).toEqual({
+      pathname: '/es/personaje-gratis',
+      search: '?utm_source=tiktok&utm_medium=video&utm_campaign=personaje',
     });
   });
 });
