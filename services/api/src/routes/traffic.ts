@@ -13,7 +13,14 @@ import {
   detailKey,
   looksAutomated,
 } from '../traffic/classify';
-import { buildReport, recordHit, recordRobot, type TrafficDay } from '../traffic/service';
+import { WeeklyFunnelService } from '../metrics/funnel';
+import {
+  buildReport,
+  recordHit,
+  recordInternal,
+  recordRobot,
+  type TrafficDay,
+} from '../traffic/service';
 
 type HitBody = z.output<(typeof apiRoutes)['trafficHit']['body']>;
 
@@ -46,6 +53,17 @@ export function registerTrafficRoutes(app: FastifyInstance): void {
       return { ok: true as const };
     }
     const source = classifySource(body.utmSource, body.referrer, body.clickId);
+    if (body.internal) {
+      // Tráfico propio (DECISIONS 391): aparte, y sin pasos del embudo.
+      if (!body.event) {
+        await recordInternal(
+          db,
+          dayOf(new Date()),
+          body.entry ? campaignKey(source, body.utmMedium, body.utmCampaign) : null,
+        );
+      }
+      return { ok: true as const };
+    }
     await recordHit(db, {
       day: dayOf(new Date()),
       path: cleanPath(body.path),
@@ -80,5 +98,23 @@ export function registerTrafficRoutes(app: FastifyInstance): void {
     const snaps = await db.getAll(...refs);
     const docs = snaps.filter((snap) => snap.exists).map((snap) => snap.data() as TrafficDay);
     return buildReport(docs, days, dayOf(new Date(now.getTime() - (days - 1) * 86_400_000)));
+  });
+
+  // Embudo semanal limpio (DECISIONS 391).
+  const funnel = new WeeklyFunnelService(db);
+  addRoute(app, apiRoutes.adminWeeklyFunnel, {}, async (request) => {
+    const { weeks } = request.query as { weeks: number };
+    return funnel.report(weeks);
+  });
+
+  // Sesión del tráfico propio (también la anónima del personaje gratis): fuera del embudo.
+  addRoute(app, apiRoutes.markInternal, {}, async (request) => {
+    const user = request.user;
+    if (!user) return { ok: true as const };
+    await db
+      .collection(COLLECTIONS.internalUids)
+      .doc(user.uid)
+      .set({ at: new Date(), anonymous: user.anonymous }, { merge: true });
+    return { ok: true as const };
   });
 }

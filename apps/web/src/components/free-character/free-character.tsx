@@ -37,6 +37,7 @@ import {
   pasteShortcut,
   whatsAppUrl,
 } from '@/lib/share-image';
+import { SHARE_TARGETS, shareUrl, shortLinkLabel, type ShareChannel } from '@/lib/share-links';
 import { cn } from '@/lib/utils';
 
 import { CHARACTER_CARD_SIZE, cardFileName, drawCharacterCard } from './character-card';
@@ -138,7 +139,9 @@ export function FreeCharacter({
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [showName, setShowName] = useState(true);
-  const [shareHint, setShareHint] = useState<'paste' | 'pasteBlocked' | 'download' | null>(null);
+  const [shareHint, setShareHint] = useState<
+    'paste' | 'pasteBlocked' | 'download' | 'menuLink' | null
+  >(null);
   const [copied, setCopied] = useState<'image' | 'link' | null>(null);
   // Solo en el navegador: en el servidor no hay pantalla ni menú de compartir.
   const touch = useSyncExternalStore(noSubscribe, isTouchDevice, () => false);
@@ -386,7 +389,8 @@ export function FreeCharacter({
       {
         name: showName ? firstName : null,
         tagline: t('card.tagline'),
-        brand: t('card.brand'),
+        // Dirección corta medida: la imagen sola (bajada o reenviada) también trae gente de vuelta.
+        brand: t('card.brand', { link: shortLinkLabel('character', locale) }),
       },
       {
         display: cssFont('--font-story-serif', 'Georgia, serif'),
@@ -429,7 +433,9 @@ export function FreeCharacter({
 
   async function share(mode: 'share' | 'download' | 'system') {
     setError(null);
-    const message = t('card.message', { url: shareLink(locale) });
+    const message = t('card.message', {
+      url: shareLink(locale, mode === 'share' && !isTouchDevice() ? 'whatsapp-web' : 'menu'),
+    });
     // En la compu (DECISIONS 390): el menú del sistema no trae WhatsApp Web y un enlace de WhatsApp
     // no lleva imagen. Copiamos la tarjeta (dentro del clic) y abrimos WhatsApp Web con el mensaje:
     // se elige el chat y se pega. Si no se puede copiar, recién ahí la bajamos.
@@ -452,6 +458,11 @@ export function FreeCharacter({
     try {
       const file = await card();
       if ((mode === 'share' || mode === 'system') && canShareFile(file)) {
+        // WhatsApp a veces deja caer el texto cuando recibe una imagen: el mensaje con el enlace
+        // queda también copiado para pegarlo (sin esperar, para no perder el permiso del toque).
+        void copyText(message).then((ok) => {
+          if (ok) setShareHint('menuLink');
+        });
         await navigator.share({ files: [file], text: message }).catch(() => undefined);
       } else {
         downloadFile(file);
@@ -470,7 +481,7 @@ export function FreeCharacter({
   }
 
   async function copyLink() {
-    if (await copyText(t('card.message', { url: shareLink(locale) }))) flash('link');
+    if (await copyText(t('card.message', { url: shareLink(locale, 'enlace') }))) flash('link');
   }
 
   function restart() {
@@ -643,7 +654,9 @@ export function FreeCharacter({
                           <>
                             {t('result.desktopPasteBlocked', { keys: pasteShortcut() })}{' '}
                             <a
-                              href={whatsAppUrl(t('card.message', { url: shareLink(locale) }))}
+                              href={whatsAppUrl(
+                                t('card.message', { url: shareLink(locale, 'whatsapp-web') }),
+                              )}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="font-semibold underline underline-offset-4"
@@ -653,6 +666,7 @@ export function FreeCharacter({
                           </>
                         )}
                         {shareHint === 'download' && t('result.desktopHint')}
+                        {shareHint === 'menuLink' && t('result.menuLink')}
                       </p>
                     )}
                     {!touch && (
@@ -1144,10 +1158,15 @@ function noSubscribe(): () => void {
   return () => undefined;
 }
 
-function shareLink(locale: string): string {
+/** El enlace medido del mensaje (DECISIONS 391): UTM de la campaña y por dónde salió. */
+function shareLink(locale: string, channel: ShareChannel): string {
   const origin = typeof window === 'undefined' ? 'https://storynido.com' : window.location.origin;
-  const path = getPathname({ locale, href: '/free-character' });
-  return `${origin}${path}?utm_source=whatsapp&utm_medium=share&utm_campaign=personaje`;
+  return shareUrl(
+    'character',
+    getPathname({ locale, href: SHARE_TARGETS.character }),
+    channel,
+    origin,
+  );
 }
 
 /** La familia de letra de una variable de fuente (para dibujar en el canvas). */

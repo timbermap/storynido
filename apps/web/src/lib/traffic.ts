@@ -3,6 +3,7 @@ import type { z } from 'zod';
 
 import { COUNTRY_COOKIE } from './country';
 import { api } from './api';
+import { isInternalBrowser } from './internal';
 
 /**
  * Panel de visitas propio (DECISIONS 301). Cuenta vistas de páginas públicas sin cookies,
@@ -137,9 +138,9 @@ export function browserLooksAutomated(): boolean {
 
 function send(body: Partial<Hit> & { path: string; locale: 'es' | 'en' | 'pt' }) {
   if (trackingOptedOut()) return;
-  void api('trafficHit', { body: { ...body, automated: browserLooksAutomated() } }).catch(
-    () => undefined,
-  );
+  void api('trafficHit', {
+    body: { ...body, automated: browserLooksAutomated(), internal: isInternalBrowser() },
+  }).catch(() => undefined);
 }
 
 /** Una vista de página pública (sin consentimiento: es solo un contador). */

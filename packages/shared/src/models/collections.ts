@@ -22,6 +22,8 @@ export const COLLECTIONS = {
   loginMetrics: 'loginMetrics',
   /** trafficDaily/{AAAA-MM-DD}: contadores diarios de visitas, fuentes, campañas y embudo (solo servidor). */
   trafficDaily: 'trafficDaily',
+  /** internalUids/{uid}: sesiones del tráfico propio (Sebas, equipo, Claude) fuera del embudo (solo servidor). */
+  internalUids: 'internalUids',
   /** socialDaily/{AAAA-MM-DD}: números diarios de cada red social, un mapa por red (solo servidor). */
   socialDaily: 'socialDaily',
   /** socialState/{red}: última lectura de la red (cuándo, si salió bien y el error). Solo servidor. */

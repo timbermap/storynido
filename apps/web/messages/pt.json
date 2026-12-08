@@ -1621,7 +1621,7 @@
       "differencesEdit": "Você pode editar os textos e mudar de novo o tema ou a foto.",
       "keepsakeText": "A mesma história para cada convidado.",
       "free": {
-        "desktopPaste": "Copiamos o convite e abrimos o WhatsApp Web. Escolha a conversa e cole com {keys}.",
+        "desktopPaste": "Copiamos o convite e abrimos o WhatsApp Web com a mensagem. Escolha a conversa e cole o convite com {keys}.",
         "desktopPasteBlocked": "Copiamos o convite. Abra o WhatsApp Web, escolha a conversa e cole com {keys}:",
         "openWhatsApp": "abrir o WhatsApp Web",
         "desktopDownload": "Baixamos a imagem. Anexe no WhatsApp com o clipe 📎.",
@@ -1632,9 +1632,11 @@
         "when": "Quando",
         "time": "Horário",
         "where": "Onde",
-        "brand": "Convite grátis · crie o seu em storynido.com",
+        "brand": "Convite grátis · crie o seu em {link}",
         "shareShort": "WhatsApp",
-        "downloadShort": "Baixar"
+        "downloadShort": "Baixar",
+        "message": "Esperamos você na festa! 🎈 Fiz este convite grátis com a StoryNido: {url}",
+        "menuLink": "A mensagem com o link também foi copiada: se o WhatsApp não mostrar, cole na conversa."
       }
     },
     "focus": {
@@ -2860,7 +2862,8 @@
       "copyLink": "Copiar link",
       "linkCopied": "Link copiado",
       "otherApps": "Outros apps",
-      "heading": "Aqui está {name}!"
+      "heading": "Aqui está {name}!",
+      "menuLink": "A mensagem com o link também foi copiada: se o WhatsApp não mostrar, cole na conversa."
     },
     "story": {
       "title": "O livro",
@@ -2879,7 +2882,7 @@
     },
     "card": {
       "tagline": "já é personagem de história",
-      "brand": "Feito com StoryNido · faça o seu grátis em storynido.com",
+      "brand": "Feito com StoryNido · faça o seu grátis em {link}",
       "message": "Olha meu pequeno como personagem de história. Faça o do seu grátis: {url}"
     },
     "errors": {

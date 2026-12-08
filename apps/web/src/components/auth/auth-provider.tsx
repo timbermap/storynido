@@ -67,12 +67,15 @@ export function AuthProvider({
         syncHint(!user.isAnonymous);
         void (async () => {
           const token = await user.getIdTokenResult();
+          const role = roleFromClaims(token.claims);
           setState({
             user,
             signedIn: !user.isAnonymous,
-            role: roleFromClaims(token.claims),
+            role,
             loading: false,
           });
+          // Tráfico propio (DECISIONS 391): esta sesión no cuenta en el embudo semanal.
+          void reportInternal(user.uid, role);
           // La sesión anónima no es una cuenta: el perfil se crea al vincularla.
           if (user.isAnonymous) return;
           const [{ getFirebaseDb }, { ensureUserProfile, readPreferences }, { api }] =
@@ -118,4 +121,15 @@ export function AuthProvider({
 
 export function useAuth(): AuthState {
   return useContext(AuthContext);
+}
+
+async function reportInternal(uid: string, role: Role): Promise<void> {
+  const { internalUidToReport, rememberReported } = await import('@/lib/internal');
+  if (!internalUidToReport(uid, role)) return;
+  const { api } = await import('@/lib/api');
+  await api('markInternal', { body: {} })
+    .then(() => {
+      rememberReported(uid);
+    })
+    .catch(() => undefined);
 }

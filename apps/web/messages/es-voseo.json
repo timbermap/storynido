@@ -347,12 +347,14 @@
       "differencesEdit": "Podés editar los textos y volver a cambiar la temática o la foto.",
       "priceNote": "Listo en minutos después de pagar · sin marca de agua · editás los textos antes de pagar",
       "free": {
-        "desktopPaste": "Copiamos la invitación y abrimos WhatsApp Web. Elegí el chat y pegala con {keys}.",
+        "desktopPaste": "Copiamos la invitación y abrimos WhatsApp Web con el mensaje. Elegí el chat y pegá la invitación con {keys}.",
         "desktopPasteBlocked": "Copiamos la invitación. Abrí WhatsApp Web, elegí el chat y pegala con {keys}:",
         "desktopDownload": "Bajamos la imagen. Adjuntala en WhatsApp con el clip 📎.",
         "lead": "Mandala gratis por WhatsApp: va con la franja de StoryNido abajo. Con el kit sale sin franja, en PDF para imprimir y con todo lo que trae.",
         "error": "No pudimos armar la imagen. Probá de nuevo en un momento.",
-        "brand": "Invitación gratis · hacé la tuya en storynido.com"
+        "brand": "Invitación gratis · hacé la tuya en {link}",
+        "message": "¡Te esperamos en la fiesta! 🎈 Hice esta invitación gratis con StoryNido: {url}",
+        "menuLink": "El mensaje con el enlace también quedó copiado: si WhatsApp no lo muestra, pegalo en el chat."
       }
     },
     "focus": {
@@ -679,13 +681,14 @@
       "desktopPaste": "Copiamos la imagen y abrimos WhatsApp Web con el mensaje. Elegí el chat y pegá la imagen con {keys}.",
       "desktopPasteBlocked": "Copiamos la imagen. Abrí WhatsApp Web, elegí el chat y pegala con {keys}:",
       "moreWays": "O compartilo así:",
-      "heading": "¡Acá está {name}!"
+      "heading": "¡Acá está {name}!",
+      "menuLink": "El mensaje con el enlace también quedó copiado: si WhatsApp no lo muestra, pegalo en el chat."
     },
     "story": {
       "login": "Creá tu cuenta gratis y armamos su libro ilustrado, con su personaje en cada página."
     },
     "card": {
-      "brand": "Hecho con StoryNido · hacé el tuyo gratis en storynido.com",
+      "brand": "Hecho con StoryNido · hacé el tuyo gratis en {link}",
       "message": "Mirá a mi peque como personaje de cuento. Hacé el del tuyo gratis: {url}"
     },
     "errors": {

@@ -2077,6 +2077,8 @@ export const apiRoutes = {
       attrCampaign: z.string().max(140).nullable().default(null),
       /** El navegador se declara automatizado (webdriver, sin idiomas, headless): no se cuenta como persona. */
       automated: z.boolean().default(false),
+      /** Navegador marcado como tráfico propio (Sebas, equipo, Claude): va a un contador aparte (DECISIONS 391). */
+      internal: z.boolean().default(false),
     }),
     response: z.object({ ok: z.literal(true) }),
   },
@@ -2096,9 +2098,17 @@ export const apiRoutes = {
         campaignEntries: z.number(),
         /** Vistas descartadas por parecer robots (desde el 30 nov 2026). */
         robots: z.number(),
+        /** Vistas del tráfico propio, aparte (desde DECISIONS 391). */
+        internal: z.number(),
       }),
       daily: z.array(
-        z.object({ day: z.string(), views: z.number(), entries: z.number(), robots: z.number() }),
+        z.object({
+          day: z.string(),
+          views: z.number(),
+          entries: z.number(),
+          robots: z.number(),
+          internal: z.number(),
+        }),
       ),
       pages: z.array(trafficRowSchema),
       sources: z.array(trafficRowSchema),
@@ -2111,6 +2121,50 @@ export const apiRoutes = {
       funnelBySource: z.array(trafficFunnelRowSchema),
       funnelByCampaign: z.array(trafficFunnelRowSchema),
     }),
+  },
+  adminWeeklyFunnel: {
+    method: 'GET',
+    path: '/v1/admin/funnel/weekly',
+    access: 'admin',
+    summary:
+      'Embudo semanal limpio (DECISIONS 391): visitas → personaje gratis → cuenta → vista previa → compra, sin tráfico propio, cuentas del panel, robots ni pedidos simulados',
+    query: z.object({ weeks: z.coerce.number().int().min(1).max(26).default(8) }),
+    response: z.object({
+      weeks: z.array(
+        z.object({
+          /** Lunes (UTC) y domingo de la semana, AAAA-MM-DD. */
+          start: z.string(),
+          end: z.string(),
+          /** Semana en curso: todavía no cerró. */
+          partial: z.boolean(),
+          /** Visitas de personas (entradas al sitio), sin robots ni tráfico propio. */
+          visits: z.number(),
+          /** Entradas por los enlaces del personaje y la invitación compartidos (DECISIONS 391). */
+          sharedVisits: z.number(),
+          freeCharacters: z.number(),
+          signups: z.number(),
+          previews: z.number(),
+          purchases: z.number(),
+          /** Lo que se dejó afuera, para ver que el filtro funciona. */
+          excluded: z.object({
+            robots: z.number(),
+            internalViews: z.number(),
+            internalPeople: z.number(),
+          }),
+        }),
+      ),
+      /** Entradas por enlace compartido por pieza y canal (utm_content o «imagen»), en todo el período. */
+      shared: z.array(z.object({ key: z.string(), entries: z.number() })),
+    }),
+  },
+  markInternal: {
+    method: 'POST',
+    path: '/v1/me/internal',
+    access: 'user',
+    summary:
+      'Anota la sesión actual (también la anónima) como tráfico propio para sacarla del embudo semanal (DECISIONS 391)',
+    body: z.object({}),
+    response: z.object({ ok: z.literal(true) }),
   },
   adminSocial: {
     method: 'GET',
