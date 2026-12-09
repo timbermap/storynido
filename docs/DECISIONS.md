@@ -3858,3 +3858,9 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 - **Problema**: TikTok (@storynido.redes, 0 seguidores) no deja links en videos ni comentarios, y la bio con link pide seguidores. La única forma de traer gente es que escriba la dirección. Si los videos dijeran storynido.com/gratis, esas visitas se contarían como «imagen compartida» (DECISIONS 391) y no sabríamos si TikTok trae gente.
 - **Decisión (Sebas, 8 dic)**: `storynido.com/tiktok` redirige, como las direcciones cortas, al personaje gratis en el idioma de quien entra, con `utm_source=tiktok&utm_medium=video&utm_campaign=personaje`. Se dice y se ve al final de cada video, en la bio y en un comentario fijado. Código: `CHANNEL_LINKS` y `shortLinkMatch` en `apps/web/src/lib/share-links.ts`.
 - **Límite**: solo cuenta a quien escribe la dirección; si TikTok habilita el link en la bio, ese link lleva `utm_medium=bio`.
+
+## 393 — En la portada, «Nuestra propuesta» antes que el personaje gratis, con Profesionales primero (9 dic)
+
+- **Decisión (Sebas, 9 dic)**: tras el estudio de competencia (la mesa propone entrar por Profesionales y Celebraciones; Familias llega por esas puertas), la sección «Nuestra propuesta» («¿Para quién es?») va justo bajo el hero y antes del personaje gratis, y sus tarjetas van en orden Profesionales, Celebraciones, Familias. Reemplaza el orden del 6 dic (personaje gratis bajo el hero).
+- **Riesgo que miramos**: en el celular el personaje gratis baja unos 750 px (empieza a ~1.730 px). El link «Empezá por su personaje, gratis» del hero sigue bajando directo a `#personaje-gratis`, y las direcciones cortas (/gratis, /tiktok) llevan a la página propia del personaje gratis, así que quien viene de redes por ese gancho no lo pierde. Medir en el Embudo semanal si caen los personajes iniciados desde la portada.
+- Código: `apps/web/src/app/[locale]/page.tsx` y `apps/web/src/components/landing/audience-selector.tsx`.
