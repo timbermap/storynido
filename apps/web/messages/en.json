@@ -2574,6 +2574,14 @@
         "whatsapp": "Message us on WhatsApp",
         "whatsappText": "Hi, I'd like to make a birthday kit with StoryNido."
       }
+    },
+    "phone": "Your WhatsApp (optional)",
+    "phoneHint": "If you add it, we can also reply on WhatsApp.",
+    "help": {
+      "button": "Need help?",
+      "title": "Need help?",
+      "text": "Send us your question and we’ll reply as soon as we can, usually the same day.",
+      "close": "Close"
     }
   },
   "Pager": {

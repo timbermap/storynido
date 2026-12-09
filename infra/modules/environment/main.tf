@@ -363,10 +363,17 @@ locals {
       TIKTOK_CLIENT_SECRET = "tiktok-client-secret"
     } : {},
   )
+  # Aviso al WhatsApp del equipo (formulario de ayuda): token del usuario del sistema de Meta, ID del
+  # número que envía y número que recibe. El número de destino queda solo en Secret Manager.
+  whatsapp_secret_env = var.whatsapp_alerts ? {
+    WHATSAPP_TOKEN           = "whatsapp-token"
+    WHATSAPP_PHONE_NUMBER_ID = "whatsapp-phone-number-id"
+    WHATSAPP_ALERT_TO        = "whatsapp-alert-to"
+  } : {}
   # Panel Marketing → Google Analytics: la API lee la propiedad GA4 con su cuenta de servicio.
   ga4_env            = var.ga4_property_id != "" ? { GA4_PROPERTY_ID = var.ga4_property_id } : {}
   service_secret_env = merge(local.print_secret_env, local.email_secret_env)
-  api_secret_env     = merge(local.service_secret_env, local.api_print_secret_env, local.payment_secret_env, local.social_secret_env)
+  api_secret_env     = merge(local.service_secret_env, local.api_print_secret_env, local.payment_secret_env, local.social_secret_env, local.whatsapp_secret_env)
 }
 
 module "worker" {
@@ -716,6 +723,18 @@ module "secrets" {
     }
     tiktok-client-secret = {
       description = "TikTok: client secret de la app"
+      accessors   = { api = local.member["sn-api"] }
+    }
+    whatsapp-token = {
+      description = "WhatsApp Cloud API: token del usuario del sistema de Meta (aviso del formulario de ayuda)"
+      accessors   = { api = local.member["sn-api"] }
+    }
+    whatsapp-phone-number-id = {
+      description = "WhatsApp Cloud API: ID del número que envía el aviso"
+      accessors   = { api = local.member["sn-api"] }
+    }
+    whatsapp-alert-to = {
+      description = "WhatsApp: número del equipo que recibe el aviso (solo en el servidor, nunca en la web)"
       accessors   = { api = local.member["sn-api"] }
     }
     tiktok-refresh-token = {

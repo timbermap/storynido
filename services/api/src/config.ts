@@ -107,6 +107,13 @@ export const apiConfigSchema = serviceEnvSchema.extend({
   GA4_PROPERTY_ID: z.string().regex(/^\d+$/).optional(),
   META_PIXEL_ID: z.string().optional(),
   META_CAPI_ACCESS_TOKEN: z.string().optional(),
+  // Aviso por WhatsApp (API oficial de Meta) cuando alguien escribe en el formulario de ayuda.
+  // El número de destino vive solo acá (secreto del servidor): nunca llega a la web.
+  WHATSAPP_TOKEN: z.string().trim().optional(),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().trim().optional(),
+  WHATSAPP_ALERT_TO: z.string().trim().optional(),
+  WHATSAPP_ALERT_TEMPLATE: z.string().trim().default('aviso_contacto'),
+  WHATSAPP_ALERT_LANGUAGE: z.string().trim().default('es'),
 });
 
 export type ApiEnv = z.infer<typeof apiConfigSchema>;

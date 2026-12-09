@@ -608,6 +608,10 @@
       "events": {
         "text": "Contanos la fecha y el tema, y te ayudamos a tener el kit a tiempo. Te respondemos en 1 día hábil."
       }
+    },
+    "phoneHint": "Si lo dejás, también podemos responderte por WhatsApp.",
+    "help": {
+      "text": "Escribinos tu duda y te respondemos lo antes posible, normalmente el mismo día."
     }
   },
   "HomeSession": {
