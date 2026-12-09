@@ -2868,6 +2868,7 @@
       "showName": "Show their name on the image",
       "photoExpires": "Their photo is deleted in 24 h",
       "deleteNow": "Delete it now",
+      "another": "Make another character",
       "adjust": "Doesn't look like them? Tell us what to change",
       "adjustLabel": "What should we change?",
       "adjustPlaceholder": "For example: shorter hair",

@@ -1,7 +1,7 @@
 'use client';
 
 import { ApiError, CHILD_LIMITS, COLLECTIONS, PHOTO_RULES, type Locale } from '@storynido/shared';
-import { signInAnonymously } from 'firebase/auth';
+import { signInAnonymously, signOut } from 'firebase/auth';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import {
   ArrowRight,
@@ -492,6 +492,38 @@ export function FreeCharacter({
     setError(null);
   }
 
+  /**
+   * «Hacer otro personaje»: olvida el que este navegador recordaba y vuelve al paso 1. Sin cuenta,
+   * cierra también la sesión anónima (el tope es un dibujo por sesión); el tope por IP sigue igual.
+   * El personaje anterior no se borra del servidor: si entra con su cuenta desde esa sesión, se pierde.
+   */
+  async function startOver() {
+    setBusy(true);
+    forgetCharacter();
+    try {
+      const auth = getFirebaseAuth();
+      await auth.authStateReady();
+      if (auth.currentUser?.isAnonymous) await signOut(auth);
+    } catch {
+      // Si no se pudo cerrar la sesión, el próximo dibujo dirá que hace falta cuenta.
+    }
+    setName('');
+    setAge(4);
+    setChildId(null);
+    setPhotoId(null);
+    setPhotoDeleted(false);
+    setImageUrl(null);
+    setShareUrl(null);
+    setAdjusting(false);
+    setAdjusted(false);
+    setNote('');
+    setNeedsAccount(false);
+    setPhase(0);
+    setBusy(false);
+    restart();
+    document.getElementById(FREE_CHARACTER_ID)?.scrollIntoView({ behavior: 'smooth' });
+  }
+
   const storyHref = childId
     ? getPathname({
         locale,
@@ -779,6 +811,14 @@ export function FreeCharacter({
                           {t('result.adjust')}
                         </button>
                       ))}
+                    <button
+                      type="button"
+                      className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                      onClick={() => void startOver()}
+                      disabled={busy}
+                    >
+                      {t('result.another')}
+                    </button>
                     {error && (
                       <p role="alert" className="text-sm text-destructive">
                         {error}
