@@ -1881,10 +1881,10 @@
     },
     "professionals": {
       "metaTitle": "Cuentos personalizados para psicopedagogos, docentes y terapeutas",
-      "metaDescription": "Crea cuentos personalizados para cada niño que acompañas, con colecciones educativas y lectura a medida, desde una sola cuenta.",
+      "metaDescription": "Cuentos con tu alumno o paciente como protagonista, a su nivel de lectura y con el objetivo que trabajas: un sonido, una emoción o una rutina. En español, con alias y sin datos clínicos.",
       "eyebrow": "Para docentes y terapeutas",
-      "title": "Un cuento para cada niño que acompañas",
-      "subtitle": "Historias que trabajan emociones, rutinas o lectura, con el niño como protagonista. Usas un alias: nunca pedimos apellido ni datos clínicos.",
+      "title": "El cuento que trabaja contigo",
+      "subtitle": "Tu alumno o paciente como protagonista, a su nivel de lectura y con el objetivo que estás trabajando: un sonido, una emoción o una rutina. Con alias y sin fotos si prefieres. Nunca pedimos datos clínicos.",
       "cta": "Crear un proyecto",
       "ctaSignedIn": "Nuevo proyecto",
       "note": "Ves los ejemplos sin cuenta. La necesitas para crear y guardar tus proyectos por niño.",
@@ -1941,7 +1941,7 @@
         },
         "4": {
           "q": "¿Hay descuentos?",
-          "a": "Sí, por compras recurrentes de tu cuenta. Publicaremos los detalles cuando se habiliten los pagos."
+          "a": "Sí: descuentos por volumen que se aplican solos a tu cuenta (los ves en «Precio claro, sin suscripción»). Para un aula o un consultorio con muchos niños, escríbenos al final de esta página y armamos un pack."
         },
         "5": {
           "q": "¿Puedo editar el texto?",
@@ -1949,10 +1949,10 @@
         },
         "6": {
           "q": "¿Hay suscripción?",
-          "a": "No. Pagas cada cuento y, si haces muchos, tu cuenta recibe descuentos por volumen. Para consultorios e instituciones que necesitan cantidad, escríbenos desde Contacto."
+          "a": "No. Pagas cada cuento y, si haces muchos, tu cuenta recibe descuentos por volumen. Para un aula entera o un consultorio, escríbenos al final de esta página."
         }
       },
-      "finalTitle": "Un cuento para cada niño que acompañas",
+      "finalTitle": "El cuento que trabaja contigo",
       "finalText": "Listo en minutos, con alias y sin datos clínicos, y con descuento por cantidad.",
       "signInTitle": "Crea tu cuenta para empezar",
       "signInText": "Así guardamos tus proyectos y tus compras en un solo lugar. Es rápido y sin contraseñas.",
@@ -2560,6 +2560,20 @@
       "professionals": "Profesionales",
       "privacy": "Privacidad y mis datos",
       "other": "Otra cosa"
+    },
+    "talk": {
+      "professionals": {
+        "title": "¿Un pack para tu aula o tu consultorio?",
+        "text": "Cuéntanos qué trabajas y con cuántos niños, y te armamos un precio por cantidad. Te respondemos en 1 día hábil.",
+        "whatsapp": "Escribir por WhatsApp",
+        "whatsappText": "Hola, soy profesional y quiero saber más de StoryNido para mis alumnos o pacientes."
+      },
+      "events": {
+        "title": "¿Dudas con la fiesta?",
+        "text": "Cuéntanos la fecha y el tema, y te ayudamos a tener el kit a tiempo. Te respondemos en 1 día hábil.",
+        "whatsapp": "Escribir por WhatsApp",
+        "whatsappText": "Hola, quiero armar el kit de cumpleaños con StoryNido."
+      }
     }
   },
   "Pager": {

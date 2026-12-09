@@ -21,14 +21,19 @@ const labelClass = 'text-[0.91rem] font-semibold';
  * Formulario de contacto: llega al equipo por mail y "Responder" le contesta a quien escribió.
  * El mail del equipo no aparece en la página. `website` es una trampa para bots (oculta).
  */
-export function ContactForm() {
+export function ContactForm({
+  initialTopic = 'order',
+}: {
+  /** El tema que viene elegido (Profesionales y Celebraciones abren con el suyo). */
+  initialTopic?: (typeof CONTACT_TOPICS)[number];
+} = {}) {
   const t = useTranslations('Contact');
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const { user } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState<(typeof CONTACT_TOPICS)[number]>('order');
+  const [topic, setTopic] = useState<(typeof CONTACT_TOPICS)[number]>(initialTopic);
   const [message, setMessage] = useState('');
   const [website, setWebsite] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error' | 'limited'>('idle');

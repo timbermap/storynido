@@ -1881,10 +1881,10 @@
     },
     "professionals": {
       "metaTitle": "Personalized stories for educators, therapists and specialists",
-      "metaDescription": "Create personalized stories for every child you support, with educational collections and tailored reading, from one account.",
+      "metaDescription": "Stories with your student or client as the main character, at their reading level and with the goal you are working on: a sound, a feeling or a routine. With an alias and no clinical data.",
       "eyebrow": "For teachers and therapists",
-      "title": "A story for every child you support",
-      "subtitle": "Stories that work on emotions, routines or reading, with the child as the hero. You use an alias: we never ask for a last name or clinical data.",
+      "title": "The story that works with you",
+      "subtitle": "Your student or client as the main character, at their reading level and with the goal you are working on: a sound, a feeling or a routine. With an alias, and no photos if you prefer. We never ask for clinical data.",
       "cta": "Create a project",
       "ctaSignedIn": "New project",
       "note": "You can see the examples without an account. You need one to create and save your projects for each child.",
@@ -1941,7 +1941,7 @@
         },
         "4": {
           "q": "Are there discounts?",
-          "a": "Yes, for repeat purchases from your account. We’ll publish the details when payments are enabled."
+          "a": "Yes: volume discounts that apply to your account automatically (see «Clear pricing, no subscription»). For a whole class or a busy practice, write to us at the end of this page and we will put together a pack."
         },
         "5": {
           "q": "Can I edit the text?",
@@ -1949,10 +1949,10 @@
         },
         "6": {
           "q": "Is there a subscription?",
-          "a": "No. You pay for each story and, if you make many, your account gets volume discounts. For clinics and institutions that need larger quantities, write to us from Contact."
+          "a": "No. You pay for each story and, if you make many, your account gets volume discounts. For a whole class or a practice, write to us at the end of this page."
         }
       },
-      "finalTitle": "A story for every child you support",
+      "finalTitle": "The story that works with you",
       "finalText": "Ready in minutes, with an alias and no clinical data, and with volume discounts.",
       "signInTitle": "Create your account to start",
       "signInText": "That’s how we keep your projects and purchases in one place. It’s quick and password-free.",
@@ -2560,6 +2560,20 @@
       "professionals": "Professionals",
       "privacy": "Privacy and my data",
       "other": "Something else"
+    },
+    "talk": {
+      "professionals": {
+        "title": "A pack for your class or practice?",
+        "text": "Tell us what you work on and with how many children, and we will quote a volume price. We reply within 1 business day.",
+        "whatsapp": "Message us on WhatsApp",
+        "whatsappText": "Hi, I'm a professional and I'd like to know more about StoryNido for my students or clients."
+      },
+      "events": {
+        "title": "Questions about the party?",
+        "text": "Tell us the date and the theme, and we will help you get the kit ready in time. We reply within 1 business day.",
+        "whatsapp": "Message us on WhatsApp",
+        "whatsappText": "Hi, I'd like to make a birthday kit with StoryNido."
+      }
     }
   },
   "Pager": {

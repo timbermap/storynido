@@ -421,9 +421,9 @@
       }
     },
     "professionals": {
-      "metaDescription": "Creá cuentos personalizados para cada niño que acompañás, con colecciones educativas y lectura a medida, desde una sola cuenta.",
-      "title": "Un cuento para cada niño que acompañás",
-      "subtitle": "Historias que trabajan emociones, rutinas o lectura, con el niño como protagonista. Usás un alias: nunca pedimos apellido ni datos clínicos.",
+      "metaDescription": "Cuentos con tu alumno o paciente como protagonista, a su nivel de lectura y con el objetivo que trabajás: un sonido, una emoción o una rutina. En español, con alias y sin datos clínicos.",
+      "title": "El cuento que trabaja con vos",
+      "subtitle": "Tu alumno o paciente como protagonista, a su nivel de lectura y con el objetivo que estás trabajando: un sonido, una emoción o una rutina. Con alias y sin fotos si preferís. Nunca pedimos datos clínicos.",
       "note": "Ves los ejemplos sin cuenta. La necesitás para crear y guardar tus proyectos por niño.",
       "steps": {
         "1": {
@@ -455,10 +455,13 @@
           "a": "Sí. Antes de pagar podés cambiar el texto de cada página de la vista previa. La vista previa ilustra la portada y las primeras páginas, y ahí podés probar otra ilustración."
         },
         "6": {
-          "a": "No. Pagás cada cuento y, si hacés muchos, tu cuenta recibe descuentos por volumen. Para consultorios e instituciones que necesitan cantidad, escribinos desde Contacto."
+          "a": "No. Pagás cada cuento y, si hacés muchos, tu cuenta recibe descuentos por volumen. Para un aula entera o un consultorio, escribinos al final de esta página."
+        },
+        "4": {
+          "a": "Sí: descuentos por volumen que se aplican solos a tu cuenta (los ves en «Precio claro, sin suscripción»). Para un aula o un consultorio con muchos niños, escribinos al final de esta página y armamos un pack."
         }
       },
-      "finalTitle": "Un cuento para cada niño que acompañás",
+      "finalTitle": "El cuento que trabaja con vos",
       "signInTitle": "Creá tu cuenta para empezar",
       "collectionsSubtitle": "Cada colección responde a una situación real. Mirá las historias, hojeá un ejemplo y recién después creá tu cuenta.",
       "pricingSubtitle": "Pagás cada cuento cuando lo creás. Cuantos más cuentos hacés, menos pagás por cada uno.",
@@ -596,7 +599,16 @@
   "Contact": {
     "title": "Escribinos",
     "error": "No pudimos enviar tu mensaje. Intentalo de nuevo en unos minutos.",
-    "limited": "Recibimos varios mensajes desde tu conexión hoy. Intentalo de nuevo mañana."
+    "limited": "Recibimos varios mensajes desde tu conexión hoy. Intentalo de nuevo mañana.",
+    "talk": {
+      "professionals": {
+        "title": "¿Un pack para tu aula o tu consultorio?",
+        "text": "Contanos qué trabajás y con cuántos niños, y te armamos un precio por cantidad. Te respondemos en 1 día hábil."
+      },
+      "events": {
+        "text": "Contanos la fecha y el tema, y te ayudamos a tener el kit a tiempo. Te respondemos en 1 día hábil."
+      }
+    }
   },
   "HomeSession": {
     "titleResume": "Retomá donde lo dejaste",
