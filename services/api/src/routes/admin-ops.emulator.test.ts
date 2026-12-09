@@ -135,4 +135,24 @@ describe('admin: integraciones, cotizaciones e indicadores', () => {
     ]);
     expect(report.choices.lengths).toEqual({ classic: 3 });
   });
+
+  it('aprobación del personaje: la muestra que reusa el personaje cuenta como muestra (nunca más de 100 %)', async () => {
+    const at = new Date();
+    await db
+      .collection('aiUsage')
+      .add({ kind: 'character', bookId: 'b1', orderId: null, at, day: '2026-12-09' });
+    // b1 aprobó dos veces (dos muestras); b2 y b3 reusaron el personaje aprobado antes.
+    for (const book of ['b1', 'b1', 'b2', 'b3']) {
+      await db.collection(`books/${book}/qaEvents`).add({ code: 'character_approved', at });
+    }
+    const report = (
+      await app.inject({ method: 'GET', url: '/v1/admin/insights?days=7', headers: auth(ADMIN) })
+    ).json<{
+      quality: { metric: string; value: number | null; numerator: number; denominator: number }[];
+    }>();
+    const approval = report.quality.find(
+      (item) => item.metric === 'preview_character_approval_rate',
+    );
+    expect(approval).toEqual(expect.objectContaining({ value: 100, numerator: 3, denominator: 3 }));
+  });
 });
