@@ -62,6 +62,24 @@ describe('formulario de contacto', () => {
     send.mockRestore();
   });
 
+  it('avisa al WhatsApp del equipo con el teléfono que dejó la persona', async () => {
+    const contactAlert = vi.fn().mockResolvedValue(true);
+    const withAlert = await createTestApp({ contactAlert });
+    const res = await withAlert.app.inject({
+      method: 'POST',
+      url: '/v1/contact',
+      payload: body({ phone: '+54 9 11 5555-0000' }),
+    });
+    expect(res.statusCode).toBe(200);
+    expect(contactAlert).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Laura', topic: 'order', phone: '+54 9 11 5555-0000' }),
+    );
+    const saved = await db.collection(COLLECTIONS.contactMessages).get();
+    expect(saved.docs[0]?.get('phone')).toBe('+54 9 11 5555-0000');
+    expect((await post(body({ phone: 'llamame <script>' }))).statusCode).toBe(400);
+    await withAlert.app.close();
+  });
+
   it('un bot que completa el campo oculto no guarda ni manda nada', async () => {
     const send = vi.spyOn(created.providers.email(), 'send');
     expect((await post(body({ website: 'https://spam.example' }))).statusCode).toBe(200);

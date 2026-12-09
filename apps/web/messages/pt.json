@@ -2574,6 +2574,14 @@
         "whatsapp": "Escrever pelo WhatsApp",
         "whatsappText": "Olá, quero montar o kit de aniversário com a StoryNido."
       }
+    },
+    "phone": "Seu WhatsApp (opcional)",
+    "phoneHint": "Se você deixar, também podemos responder pelo WhatsApp.",
+    "help": {
+      "button": "Podemos ajudar?",
+      "title": "Podemos ajudar?",
+      "text": "Escreva sua dúvida e respondemos o quanto antes, normalmente no mesmo dia.",
+      "close": "Fechar"
     }
   },
   "Pager": {

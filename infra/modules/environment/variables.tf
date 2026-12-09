@@ -254,6 +254,12 @@ variable "ai_image_provider" {
   }
 }
 
+variable "whatsapp_alerts" {
+  type        = bool
+  default     = false
+  description = "Aviso al WhatsApp del equipo cuando alguien escribe en el formulario de ayuda (secretos whatsapp-token, whatsapp-phone-number-id y whatsapp-alert-to con valor)."
+}
+
 variable "social_networks" {
   type        = list(string)
   default     = []

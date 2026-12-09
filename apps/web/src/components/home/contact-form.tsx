@@ -23,9 +23,15 @@ const labelClass = 'text-[0.91rem] font-semibold';
  */
 export function ContactForm({
   initialTopic = 'order',
+  compact = false,
+  idPrefix = 'contact',
 }: {
   /** El tema que viene elegido (Profesionales y Celebraciones abren con el suyo). */
   initialTopic?: (typeof CONTACT_TOPICS)[number];
+  /** Versión corta del botón de ayuda: una columna, sin elegir tema y mensaje más bajo. */
+  compact?: boolean;
+  /** Prefijo de los id, para que el botón de ayuda y la sección de contacto convivan en la página. */
+  idPrefix?: string;
 } = {}) {
   const t = useTranslations('Contact');
   const locale = useLocale() as Locale;
@@ -35,6 +41,7 @@ export function ContactForm({
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState<(typeof CONTACT_TOPICS)[number]>(initialTopic);
   const [message, setMessage] = useState('');
+  const [phone, setPhone] = useState('');
   const [website, setWebsite] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error' | 'limited'>('idle');
 
@@ -59,6 +66,7 @@ export function ContactForm({
           message: message.trim(),
           locale,
           page: pathname,
+          phone: phone.trim() || null,
           ...(website ? { website } : {}),
         },
       });
@@ -81,14 +89,17 @@ export function ContactForm({
   }
 
   return (
-    <form className="grid gap-4" onSubmit={(event) => void onSubmit(event)}>
-      <div className="grid gap-4 sm:grid-cols-2">
+    <form
+      className={compact ? 'grid gap-3' : 'grid gap-4'}
+      onSubmit={(event) => void onSubmit(event)}
+    >
+      <div className={compact ? 'grid gap-3' : 'grid gap-4 sm:grid-cols-2'}>
         <div className="grid gap-2">
-          <label htmlFor="contact-name" className={labelClass}>
+          <label htmlFor={`${idPrefix}-name`} className={labelClass}>
             {t('name')}
           </label>
           <input
-            id="contact-name"
+            id={`${idPrefix}-name`}
             required
             maxLength={80}
             autoComplete="name"
@@ -100,11 +111,11 @@ export function ContactForm({
           />
         </div>
         <div className="grid gap-2">
-          <label htmlFor="contact-email" className={labelClass}>
+          <label htmlFor={`${idPrefix}-email`} className={labelClass}>
             {t('email')}
           </label>
           <input
-            id="contact-email"
+            id={`${idPrefix}-email`}
             type="email"
             required
             maxLength={200}
@@ -119,11 +130,32 @@ export function ContactForm({
         </div>
       </div>
       <div className="grid gap-2">
-        <label htmlFor="contact-topic" className={labelClass}>
+        <label htmlFor={`${idPrefix}-phone`} className={labelClass}>
+          {t('phone')}
+        </label>
+        <input
+          id={`${idPrefix}-phone`}
+          type="tel"
+          maxLength={30}
+          autoComplete="tel"
+          inputMode="tel"
+          aria-describedby={`${idPrefix}-phone-hint`}
+          className={`${inputClass} h-12`}
+          value={phone}
+          onChange={(event) => {
+            setPhone(event.target.value);
+          }}
+        />
+        <p id={`${idPrefix}-phone-hint`} className="text-xs text-muted-foreground">
+          {t('phoneHint')}
+        </p>
+      </div>
+      <div className={compact ? 'hidden' : 'grid gap-2'}>
+        <label htmlFor={`${idPrefix}-topic`} className={labelClass}>
           {t('topic')}
         </label>
         <select
-          id="contact-topic"
+          id={`${idPrefix}-topic`}
           className={`${inputClass} h-12`}
           value={topic}
           onChange={(event) => {
@@ -138,15 +170,15 @@ export function ContactForm({
         </select>
       </div>
       <div className="grid gap-2">
-        <label htmlFor="contact-message" className={labelClass}>
+        <label htmlFor={`${idPrefix}-message`} className={labelClass}>
           {t('message')}
         </label>
         <textarea
-          id="contact-message"
+          id={`${idPrefix}-message`}
           required
           minLength={10}
           maxLength={2000}
-          className={`${inputClass} h-36 py-3`}
+          className={`${inputClass} ${compact ? 'h-28' : 'h-36'} py-3`}
           value={message}
           onChange={(event) => {
             setMessage(event.target.value);
@@ -155,9 +187,9 @@ export function ContactForm({
       </div>
       {/* Trampa para bots: una persona no la ve ni la completa. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor="contact-website">Website</label>
+        <label htmlFor={`${idPrefix}-website`}>Website</label>
         <input
-          id="contact-website"
+          id={`${idPrefix}-website`}
           tabIndex={-1}
           autoComplete="off"
           value={website}

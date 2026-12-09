@@ -2310,6 +2310,14 @@ export const apiRoutes = {
       message: z.string().trim().min(10).max(2000),
       locale: localeSchema,
       page: z.string().max(200).nullable().default(null),
+      /** WhatsApp o teléfono para contestarle por ahí (opcional). */
+      phone: z
+        .string()
+        .trim()
+        .max(30)
+        .regex(/^[+\d\s().-]*$/)
+        .nullable()
+        .default(null),
       /** Trampa para bots: un campo oculto que una persona deja vacío. */
       website: z.string().max(200).optional(),
     }),
