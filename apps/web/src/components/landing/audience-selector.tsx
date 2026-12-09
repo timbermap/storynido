@@ -6,7 +6,7 @@ import { Link } from '@/i18n/navigation';
 
 /**
  * "¿Para quién es?": la puerta de entrada a la landing de cada público (Familias, Celebraciones y
- * Profesionales). Marca v4 (DECISIONS 374-375): una línea arriba y, grande, el producto de cada
+ * Profesionales). Orden Profesionales, Celebraciones, Familias (DECISIONS 393). Marca v4 (DECISIONS 374-375): una línea arriba y, grande, el producto de cada
  * línea armado con piezas del catálogo de muestra (nunca libros de clientes). Arriba en escritorio
  * y miniatura a la izquierda en el celular.
  */
@@ -15,10 +15,10 @@ export async function AudienceSelector() {
   const photoLabel = (await getTranslations('Home.hero'))('scenePhotoLabel');
   const audiences = [
     {
-      key: 'families',
-      href: '/families',
-      art: <FamiliesArt photoLabel={photoLabel} />,
-      ring: 'border-[#2f6f66]/30 text-[#2f6f66]',
+      key: 'professionals',
+      href: '/professionals',
+      art: <ProfessionalsArt photoLabel={photoLabel} />,
+      ring: 'border-[#5b4a99]/30 text-[#5b4a99]',
     },
     {
       key: 'events',
@@ -27,10 +27,10 @@ export async function AudienceSelector() {
       ring: 'border-[#a33f33]/30 text-[#a33f33]',
     },
     {
-      key: 'professionals',
-      href: '/professionals',
-      art: <ProfessionalsArt photoLabel={photoLabel} />,
-      ring: 'border-[#5b4a99]/30 text-[#5b4a99]',
+      key: 'families',
+      href: '/families',
+      art: <FamiliesArt photoLabel={photoLabel} />,
+      ring: 'border-[#2f6f66]/30 text-[#2f6f66]',
     },
   ] as const;
 
