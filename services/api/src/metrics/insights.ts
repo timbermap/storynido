@@ -84,12 +84,17 @@ export class InsightsService {
     const withCode = (...codes: string[]) =>
       new Set(codes.flatMap((code) => [...(booksWith.get(code) ?? [])]));
 
-    const previews = new Set(
-      usageSnap.docs
+    const approved = withCode('character_approved');
+    // Muestras creadas: libros con personaje dibujado para la muestra en el período, más los que
+    // terminaron su muestra en el período. Una muestra puede reusar el personaje aprobado antes
+    // (sin dibujo nuevo) o tener el dibujo antes del período: sin sumarlas, la aprobación pasaba
+    // del 100 %.
+    const previews = new Set([
+      ...usageSnap.docs
         .filter((doc) => !doc.get('orderId') && doc.get('bookId'))
         .map((doc) => String(doc.get('bookId'))),
-    );
-    const approved = withCode('character_approved');
+      ...approved,
+    ]);
     const orders = ordersSnap.docs.map((doc) => ({ id: doc.id, data: doc.data() }));
     const generated = orders.filter((order) =>
       GENERATED.includes(order.data.status as OrderStatus),
