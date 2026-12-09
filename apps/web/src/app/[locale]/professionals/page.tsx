@@ -9,6 +9,7 @@ import { HeroArt } from '@/components/home/hero-photo';
 import { ProLibraryArt } from '@/components/landing/product-art';
 import { JsonLd } from '@/components/json-ld';
 import { RememberChannel } from '@/components/landing/remember-channel';
+import { TalkToUs } from '@/components/landing/talk-to-us';
 import {
   LandingChecklist,
   LandingFaq,
@@ -145,6 +146,9 @@ export default async function ProfessionalsPage({ params }: Props) {
         title={t('faqTitle')}
         items={six.map((key) => ({ question: t(`faq.${key}.q`), answer: t(`faq.${key}.a`) }))}
       />
+      {/* Hablemos: WhatsApp (si hay número) y formulario con el tema ya elegido (estudio de
+          competencia, 9 Dic 2026). */}
+      <TalkToUs line="professionals" tone="lavender" />
       <LandingFinalCta title={t('finalTitle')} text={t('finalText')} cta={cta} />
       {/* Datos para buscadores (schema.org), después del contenido visible. */}
       <JsonLd

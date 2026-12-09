@@ -29,6 +29,13 @@ const POSTS: Record<Locale, Record<string, () => Promise<PostModule>>> = {
     'cuento-primer-dia-de-clases': () => import('./es/cuento-primer-dia-de-clases.mdx'),
     'regalo-dia-del-nino': () => import('./es/regalo-dia-del-nino.mdx'),
     'cuento-de-navidad-personalizado': () => import('./es/cuento-de-navidad-personalizado.mdx'),
+    // Estudio de competencia (9 Dic 2026): confianza, profesionales y comparativa honesta.
+    'como-cuidamos-las-fotos-y-la-calidad': () =>
+      import('./es/como-cuidamos-las-fotos-y-la-calidad.mdx'),
+    'historias-sociales-personalizadas': () => import('./es/historias-sociales-personalizadas.mdx'),
+    'cuento-para-trabajar-la-r': () => import('./es/cuento-para-trabajar-la-r.mdx'),
+    'un-cuento-para-cada-alumno': () => import('./es/un-cuento-para-cada-alumno.mdx'),
+    'storynido-o-gemini-storybook': () => import('./es/storynido-o-gemini-storybook.mdx'),
   },
   en: {
     'personalized-books-and-reading': () => import('./en/personalized-books-and-reading.mdx'),
