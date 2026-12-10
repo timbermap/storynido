@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { loadApiConfig } from './config';
 import { addRoute } from './plugins/route';
+import { PUBLIC_READ_FACTOR } from './plugins/security';
 import { auth, createTestApp } from './test-helpers';
 
 type TestApp = Awaited<ReturnType<typeof createTestApp>>;
@@ -189,17 +190,28 @@ describe('rate limiting', () => {
   it('limita por usuario y por IP', async () => {
     const { app } = await createTestApp({}, { RATE_LIMIT_PER_MINUTE: '3' });
     try {
+      const me = () => app.inject({ method: 'GET', url: '/v1/me', headers: auth('token-alice') });
       const codes: number[] = [];
-      for (let i = 0; i < 4; i++) {
-        codes.push((await app.inject({ method: 'GET', url: '/v1/site-config' })).statusCode);
-      }
+      for (let i = 0; i < 4; i++) codes.push((await me()).statusCode);
       expect(codes).toEqual([200, 200, 200, 429]);
-      const limited = await app.inject({ method: 'GET', url: '/v1/site-config' });
-      expect(limited.json()).toMatchObject({ error: { code: 'rate_limited' } });
+      expect((await me()).json()).toMatchObject({ error: { code: 'rate_limited' } });
       // Otro usuario tiene su propio cupo.
       expect(
         (await app.inject({ method: 'GET', url: '/v1/me', headers: auth('token-bob') })).statusCode,
       ).toBe(200);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('las lecturas públicas del catálogo tienen un cupo propio y más amplio', async () => {
+    const { app } = await createTestApp({}, { RATE_LIMIT_PER_MINUTE: '3' });
+    try {
+      const read = () => app.inject({ method: 'GET', url: '/v1/site-config' });
+      const codes: number[] = [];
+      for (let i = 0; i < 3 * PUBLIC_READ_FACTOR + 1; i++) codes.push((await read()).statusCode);
+      expect(codes.filter((code) => code === 200)).toHaveLength(3 * PUBLIC_READ_FACTOR);
+      expect(codes.at(-1)).toBe(429);
     } finally {
       await app.close();
     }
