@@ -148,7 +148,11 @@ const priceCosts = new PriceCostRefresh(db, () => providers.printers(), notifier
 const jobs = {
   run: async () => ({
     ...(await postSale.run()),
-    anonymous: await anonymousCleanup.run(),
+    // Si la limpieza falla (por ejemplo, sin permiso de Auth), se registra y el job sigue.
+    anonymous: await anonymousCleanup.run().catch((error: unknown) => {
+      app.log.error({ err: error }, 'anonymous cleanup failed');
+      return null;
+    }),
     // Si los costos fallan, la postventa ya corrió: se registra y se sigue.
     costs: await priceCosts.run().catch((error: unknown) => {
       app.log.error({ err: error }, 'price cost refresh failed');

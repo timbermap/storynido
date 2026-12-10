@@ -90,6 +90,8 @@ module "service_accounts" {
         "roles/aiplatform.user",
         "roles/cloudtasks.enqueuer",
         "roles/datastore.user",
+        # Limpieza diaria de sesiones anónimas abandonadas: lee y borra usuarios de Firebase Auth.
+        "roles/firebaseauth.admin",
         "roles/pubsub.publisher",
         # Address Validation con OAuth factura al proyecto (X-Goog-User-Project): DECISIONS 235.
         "roles/serviceusage.serviceUsageConsumer",
