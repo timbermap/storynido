@@ -17,11 +17,11 @@ import { useDraftCount, useOrderCounts } from './use-account-activity';
 const LINK =
   'inline-flex items-center gap-2 rounded-full px-3 py-2 whitespace-nowrap transition-colors hover:text-primary aria-[current=page]:text-primary';
 
-/** Las tres puertas: el catálogo de cada línea y el prefijo de sus páginas. */
+/** Las tres puertas, en el orden del sitio (DECISIONS 393): Profesionales, Celebraciones, Familias. */
 export const CATALOG_LINES = [
-  { line: 'families', href: '/families/stories', prefix: '/families' },
-  { line: 'events', href: '/events/themes', prefix: '/events' },
   { line: 'professionals', href: '/professionals/templates', prefix: '/professionals' },
+  { line: 'events', href: '/events/themes', prefix: '/events' },
+  { line: 'families', href: '/families/stories', prefix: '/families' },
 ] as const satisfies readonly { line: Channel; href: string; prefix: string }[];
 
 export function catalogHref(line: Channel) {
@@ -150,9 +150,9 @@ export function MyStoriesMenu({ className }: { className?: string }) {
 }
 
 const OPTIONS = [
-  { line: 'families', icon: BookHeart },
-  { line: 'events', icon: Cake },
   { line: 'professionals', icon: GraduationCap },
+  { line: 'events', icon: Cake },
+  { line: 'families', icon: BookHeart },
 ] as const;
 
 /** Las tres opciones de "Crear" (en el menú del navbar y en la hoja de la barra inferior). */

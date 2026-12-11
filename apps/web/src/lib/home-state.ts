@@ -11,7 +11,7 @@ import type { ProjectSettings } from '@/lib/firebase/drafts';
 
 export type HomeChannel = 'families' | 'events' | 'professionals';
 
-export const HOME_CHANNELS: readonly HomeChannel[] = ['families', 'events', 'professionals'];
+export const HOME_CHANNELS: readonly HomeChannel[] = ['professionals', 'events', 'families'];
 
 /** Un borrador (o libro con vista previa) sin comprar. */
 export interface HomeBook {

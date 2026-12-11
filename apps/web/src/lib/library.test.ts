@@ -83,7 +83,7 @@ describe('linesUsed', () => {
         [book({ channel: 'professionals' })],
         [order({ channel: 'events', status: 'cancelled' }), order({ channel: 'families' })],
       ),
-    ).toEqual(['families', 'professionals']);
+    ).toEqual(['professionals', 'families']);
   });
 });
 
