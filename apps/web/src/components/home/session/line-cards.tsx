@@ -26,7 +26,7 @@ export function LineCards({
   heading,
   leadCta,
 }: {
-  /** Las tres líneas, siempre en el mismo orden: Familias, Celebraciones y Profesionales. */
+  /** Las tres líneas, siempre en el mismo orden: Profesionales, Celebraciones y Familias (DECISIONS 393). */
   order: HomeChannel[];
   /** La línea destacada (null: las tres compactas). */
   lead: HomeChannel | null;
