@@ -1889,6 +1889,40 @@
       "ctaSignedIn": "Nuevo proyecto",
       "note": "Ves los ejemplos sin cuenta. La necesitas para crear y guardar tus proyectos por niño.",
       "imageAlt": "La biblioteca de una cuenta profesional: ocho cuentos, cada uno con su etiqueta.",
+      "library": [
+        {
+          "title": "Mía y el volcán del enojo",
+          "tag": "Enojo"
+        },
+        {
+          "title": "Esperar mi turno",
+          "tag": "Esperar"
+        },
+        {
+          "title": "Los ruidos fuertes",
+          "tag": "Ruidos"
+        },
+        {
+          "title": "Mi termómetro: verde, amarillo y rojo",
+          "tag": "Calma"
+        },
+        {
+          "title": "Voy al médico y me vacunan",
+          "tag": "Médico"
+        },
+        {
+          "title": "Me equivoqué y no pasa nada",
+          "tag": "Errores"
+        },
+        {
+          "title": "Las letras que bailan",
+          "tag": "Lectura"
+        },
+        {
+          "title": "Cuando todo es demasiado ruido",
+          "tag": "Sensorial"
+        }
+      ],
       "howTitle": "Cómo funciona",
       "steps": {
         "1": {

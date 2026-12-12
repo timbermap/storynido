@@ -1889,6 +1889,40 @@
       "ctaSignedIn": "New project",
       "note": "You can see the examples without an account. You need one to create and save your projects for each child.",
       "imageAlt": "A professional account library: eight stories, each with its own label.",
+      "library": [
+        {
+          "title": "Mia and the Anger Volcano",
+          "tag": "Anger"
+        },
+        {
+          "title": "Waiting for My Turn",
+          "tag": "Waiting"
+        },
+        {
+          "title": "Loud Noises",
+          "tag": "Noises"
+        },
+        {
+          "title": "My Thermometer: Green, Yellow and Red",
+          "tag": "Calm"
+        },
+        {
+          "title": "I Go to the Doctor and Get a Shot",
+          "tag": "Doctor"
+        },
+        {
+          "title": "I Made a Mistake and It's Okay",
+          "tag": "Mistakes"
+        },
+        {
+          "title": "The Dancing Letters",
+          "tag": "Reading"
+        },
+        {
+          "title": "When Everything Is Too Loud",
+          "tag": "Sensory"
+        }
+      ],
       "howTitle": "How it works",
       "steps": {
         "1": {

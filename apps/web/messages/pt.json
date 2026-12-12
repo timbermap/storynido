@@ -1889,6 +1889,40 @@
       "ctaSignedIn": "Novo projeto",
       "note": "Você vê os exemplos sem conta. Precisa dela para criar e guardar seus projetos por criança.",
       "imageAlt": "A biblioteca de uma conta profissional: oito histórias, cada uma com sua etiqueta.",
+      "library": [
+        {
+          "title": "Mia e o vulcão da raiva",
+          "tag": "Raiva"
+        },
+        {
+          "title": "Esperar a minha vez",
+          "tag": "Esperar"
+        },
+        {
+          "title": "Os barulhos fortes",
+          "tag": "Barulhos"
+        },
+        {
+          "title": "Meu termômetro: verde, amarelo e vermelho",
+          "tag": "Calma"
+        },
+        {
+          "title": "Vou ao médico e tomo vacina",
+          "tag": "Médico"
+        },
+        {
+          "title": "Errei e não tem problema",
+          "tag": "Erros"
+        },
+        {
+          "title": "As letras que dançam",
+          "tag": "Leitura"
+        },
+        {
+          "title": "Quando tudo é barulho demais",
+          "tag": "Sensorial"
+        }
+      ],
       "howTitle": "Como funciona",
       "steps": {
         "1": {
