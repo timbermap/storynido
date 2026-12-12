@@ -281,15 +281,26 @@ const PRO_LIBRARY = [
   '/samples/cuando-todo-es-demasiado-ruido.webp',
 ] as const;
 
-/** Hero de Profesionales: la biblioteca de cuentos de la cuenta, cada uno con su alias. */
-export function ProLibraryArt() {
-  const tags = ['#8ac8bc', '#c9bdf0', '#f3be65', '#f4a493'];
+/** Un cuento de la biblioteca de Profesionales: título real del catálogo y su objetivo. */
+export interface ProLibraryItem {
+  title: string;
+  tag: string;
+}
+
+/**
+ * Hero de Profesionales: la biblioteca de cuentos de una cuenta. Cada tapa lleva su título en la
+ * franja de arriba (como las tapas reales) y abajo la etiqueta del objetivo que trabaja. Los
+ * tamaños van en unidades del contenedor (cqw) para que la miniatura se lea igual en celular.
+ */
+export function ProLibraryArt({ items }: { items: ProLibraryItem[] }) {
+  const tags = ['#f4a493', '#c9bdf0', '#8ac8bc', '#f3be65'];
+  const bands = ['#f7d9a8', '#e4dcf8', '#cfe9e2', '#fbe3c2'];
   return (
     <Canvas bg="#ece7fb">
       <span
-        className={`absolute inset-x-[8%] top-[8%] block rounded-[3%/4%] bg-white pb-[3%] ${shadow}`}
+        className={`@container absolute inset-x-[8%] top-[8%] block rounded-[3%/4%] bg-white pb-[3%] ${shadow}`}
       >
-        <span className="flex h-[2.2em] min-h-3 items-center gap-[1.2%] border-b border-[#26324a]/10 px-[3%]">
+        <span className="flex h-[5cqw] items-center gap-[1.2%] border-b border-[#26324a]/10 px-[3%]">
           {['#f4a493', '#f3be65', '#8ac8bc'].map((color) => (
             <span
               key={color}
@@ -298,21 +309,38 @@ export function ProLibraryArt() {
             />
           ))}
         </span>
-        <span className="mx-[4%] mt-[3%] grid grid-cols-4 gap-x-[4%] gap-y-[1em]">
-          {PRO_LIBRARY.map((src, index) => (
-            <span key={src} className="flex flex-col gap-[0.4em]">
-              <span className="relative block aspect-[3/4] overflow-hidden rounded-[3px_6px_6px_3px] shadow-[0_8px_14px_-8px_rgb(29_39_64/0.5)]">
-                <Pic src={src} />
+        <span className="mx-[4%] mt-[3%] grid grid-cols-4 gap-x-[3.5%] gap-y-[2.6cqw]">
+          {PRO_LIBRARY.map((src, index) => {
+            const item = items[index];
+            return (
+              <span key={src} className="flex min-w-0 flex-col gap-[1.4cqw]">
+                <span className="relative block aspect-[3/4] overflow-hidden rounded-[3px_6px_6px_3px] shadow-[0_8px_14px_-8px_rgb(29_39_64/0.5)]">
+                  <Pic src={src} />
+                  {item && (
+                    <span
+                      className="absolute inset-x-0 top-0 flex h-[33%] items-center justify-center px-[7%] text-center"
+                      style={{ background: bands[index % 4] }}
+                    >
+                      <span className="line-clamp-3 font-display text-[1.95cqw] leading-[1.12] font-semibold text-[#26324a]">
+                        {item.title}
+                      </span>
+                    </span>
+                  )}
+                </span>
+                {item && (
+                  <span className="flex min-w-0 items-center gap-[1cqw]">
+                    <span
+                      className="block aspect-square w-[1.6cqw] shrink-0 rounded-full"
+                      style={{ background: tags[index % 4] }}
+                    />
+                    <span className="truncate text-[1.9cqw] leading-none font-bold text-[#26324a]/70">
+                      {item.tag}
+                    </span>
+                  </span>
+                )}
               </span>
-              <span className="flex items-center gap-[6%]">
-                <span
-                  className="block aspect-square w-[12%] rounded-full"
-                  style={{ background: tags[index % 4] }}
-                />
-                <span className="block h-[0.3rem] w-[55%] rounded-full bg-[#26324a]/15" />
-              </span>
-            </span>
-          ))}
+            );
+          })}
         </span>
       </span>
     </Canvas>

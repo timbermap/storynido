@@ -6,7 +6,7 @@ import { DEFAULT_PRO_DISCOUNTS, type Locale } from '@storynido/shared';
 
 import { AuthLink } from '@/components/auth/auth-link';
 import { HeroArt } from '@/components/home/hero-photo';
-import { ProLibraryArt } from '@/components/landing/product-art';
+import { ProLibraryArt, type ProLibraryItem } from '@/components/landing/product-art';
 import { JsonLd } from '@/components/json-ld';
 import { RememberChannel } from '@/components/landing/remember-channel';
 import { TalkToUs } from '@/components/landing/talk-to-us';
@@ -88,7 +88,7 @@ export default async function ProfessionalsPage({ params }: Props) {
         note={t('note')}
         media={
           <HeroArt alt={t('imageAlt')}>
-            <ProLibraryArt />
+            <ProLibraryArt items={t.raw('library') as ProLibraryItem[]} />
           </HeroArt>
         }
       />
