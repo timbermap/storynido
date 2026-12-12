@@ -2079,6 +2079,17 @@ export const apiRoutes = {
       automated: z.boolean().default(false),
       /** Navegador marcado como tráfico propio (Sebas, equipo, Claude): va a un contador aparte (DECISIONS 391). */
       internal: z.boolean().default(false),
+      /**
+       * Recorrido de la visita (DECISIONS 395): número al azar de esta pestaña (sessionStorage),
+       * se pierde al cerrarla y no une visitas distintas. No es cookie ni identifica a la persona.
+       */
+      visit: z
+        .string()
+        .regex(/^[a-z0-9]{12,32}$/)
+        .nullable()
+        .default(null),
+      /** Primera vista de esa visita. */
+      visitStart: z.boolean().default(false),
     }),
     response: z.object({ ok: z.literal(true) }),
   },
@@ -2129,6 +2140,35 @@ export const apiRoutes = {
       locales: z.array(trafficRowSchema),
       funnelBySource: z.array(trafficFunnelRowSchema),
       funnelByCampaign: z.array(trafficFunnelRowSchema),
+    }),
+  },
+  adminTrafficVisits: {
+    method: 'GET',
+    path: '/v1/admin/traffic/visits',
+    access: 'admin',
+    summary:
+      'Recorrido de cada visita de un día (DECISIONS 395): hora, país, dispositivo, origen y páginas en orden',
+    query: z.object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+    response: z.object({
+      day: z.string(),
+      visits: z.array(
+        z.object({
+          startedAt: z.string(),
+          country: z.string(),
+          device: z.string(),
+          locale: z.string(),
+          source: z.string(),
+          campaign: z.string().nullable(),
+          steps: z.array(
+            z.object({
+              at: z.string(),
+              path: z.string(),
+              /** Paso del embudo (solo con consentimiento); sin esto es una página vista. */
+              event: z.string().nullable(),
+            }),
+          ),
+        }),
+      ),
     }),
   },
   adminWeeklyFunnel: {

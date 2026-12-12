@@ -228,3 +228,87 @@ export function buildReport(docs: TrafficDay[], days: number, since: string) {
     funnelByCampaign: funnel(funnelCampaign, campaigns, 25),
   };
 }
+
+/** Días que se guarda el recorrido de cada visita (DECISIONS 395); Firestore lo borra solo. */
+export const VISIT_KEEP_DAYS = 60;
+
+export interface VisitStep {
+  visit: string;
+  start: boolean;
+  day: string;
+  at: Date;
+  path: string;
+  event: TrafficEvent | null;
+  country: string;
+  device: string;
+  locale: string;
+  source: string;
+  campaign: string | null;
+}
+
+/**
+ * Recorrido de una visita en `trafficVisits/{visita}`: la primera vista guarda hora, país,
+ * dispositivo y origen; cada vista o paso del embudo suma un paso en orden. Sin persona ni IP.
+ */
+export async function recordVisitStep(db: Firestore, step: VisitStep): Promise<void> {
+  const ref = db.collection(COLLECTIONS.trafficVisits).doc(step.visit);
+  const update: Record<string, unknown> = {
+    lastAt: step.at,
+    steps: FieldValue.arrayUnion({ at: step.at, path: step.path, event: step.event }),
+    expiresAt: new Date(step.at.getTime() + VISIT_KEEP_DAYS * 86_400_000),
+  };
+  if (step.start) {
+    Object.assign(update, {
+      day: step.day,
+      startedAt: step.at,
+      country: step.country,
+      device: step.device,
+      locale: step.locale,
+      source: step.source,
+      campaign: step.campaign,
+    });
+  }
+  await ref.set(update, { merge: true });
+}
+
+interface StoredVisit {
+  day?: string;
+  startedAt?: { toDate(): Date } | Date;
+  country?: string;
+  device?: string;
+  locale?: string;
+  source?: string;
+  campaign?: string | null;
+  steps?: { at: { toDate(): Date } | Date; path: string; event?: string | null }[];
+}
+
+const toDate = (value: { toDate(): Date } | Date | undefined) =>
+  value instanceof Date ? value : (value?.toDate() ?? new Date(0));
+
+/** Visitas de un día, de la más temprana a la última, con sus pasos en orden. */
+export async function listVisits(db: Firestore, day: string) {
+  const snap = await db
+    .collection(COLLECTIONS.trafficVisits)
+    .where('day', '==', day)
+    .limit(500)
+    .get();
+  return snap.docs
+    .map((doc) => doc.data() as StoredVisit)
+    .filter((visit) => visit.startedAt)
+    .map((visit) => ({
+      startedAt: toDate(visit.startedAt).toISOString(),
+      country: visit.country ?? 'ZZ',
+      device: visit.device ?? 'desktop',
+      locale: visit.locale ?? 'es',
+      source: visit.source ?? 'direct',
+      campaign: visit.campaign ?? null,
+      steps: (visit.steps ?? [])
+        .map((step) => ({
+          at: toDate(step.at).toISOString(),
+          path: step.path,
+          event: step.event ?? null,
+        }))
+        .sort((a, b) => a.at.localeCompare(b.at)),
+    }))
+    .sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+}

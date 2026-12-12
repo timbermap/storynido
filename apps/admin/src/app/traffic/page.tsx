@@ -260,6 +260,61 @@ function DailyViews({
   );
 }
 
+const EVENT_LABELS: Record<string, string> = {
+  create_started: 'Empezó a crear',
+  preview_created: 'Hizo una muestra',
+  begin_checkout: 'Fue a pagar',
+  purchase: 'Compró',
+};
+const arTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString('es-AR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'America/Argentina/Buenos_Aires',
+  });
+
+/** Recorrido de cada visita del día (DECISIONS 395): hora, país, dispositivo, origen y páginas. */
+function VisitPaths({ day }: { day: string }) {
+  const load = useCallback(() => api('adminTrafficVisits', { query: { day } }), [day]);
+  const { data, error } = useApi(load);
+  return (
+    <Card>
+      <h2 className="font-semibold">Recorrido de cada visita</h2>
+      <p className="mb-2 text-xs text-muted-foreground">
+        Hora de Argentina. Cada visita es una pestaña del navegador: sin cookies, sin IP y sin saber
+        quién es. Se guarda 60 días. Datos desde el 12 dic 2026.
+      </p>
+      {error && <Notice tone="error">{error}</Notice>}
+      {data?.visits.length === 0 && (
+        <p className="text-sm text-muted-foreground">No hay recorridos de personas este día.</p>
+      )}
+      {data && data.visits.length > 0 && (
+        <ol className="grid gap-3">
+          {data.visits.map((visit, index) => (
+            <li key={`${visit.startedAt}-${String(index)}`} className="rounded-md border p-3">
+              <p className="text-sm font-semibold">
+                {arTime(visit.startedAt)} · {countryLabel(visit.country)} ·{' '}
+                {DEVICE_LABELS[visit.device] ?? visit.device} · {sourceLabel(visit.source)}
+                {visit.campaign ? ` · ${campaignLabel(visit.campaign)}` : ''}
+              </p>
+              <ol className="mt-1 grid gap-0.5 text-sm tabular-nums">
+                {visit.steps.map((step, stepIndex) => (
+                  <li key={`${step.at}-${String(stepIndex)}`} className="flex gap-2">
+                    <span className="w-12 shrink-0 text-muted-foreground">{arTime(step.at)}</span>
+                    <span className={step.event ? 'font-semibold' : 'break-all'}>
+                      {step.event ? (EVENT_LABELS[step.event] ?? step.event) : step.path}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Card>
+  );
+}
+
 const PROD_SITE = 'https://storynido.com/es';
 const STAGING_SITE = 'https://staging.storynido.com/es';
 const noSubscribe = () => () => undefined;
@@ -510,6 +565,8 @@ export default function TrafficPage() {
               </p>
             </Card>
           )}
+
+          {pickedDay && <VisitPaths day={pickedDay} />}
 
           <div className="grid gap-4 lg:grid-cols-2">
             <BarTable
