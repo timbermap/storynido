@@ -7,6 +7,21 @@ import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
 
 const RANGES = [7, 30, 90] as const;
+
+/** Día UTC (AAAA-MM-DD): los contadores diarios se cierran a las 00:00 UTC (21:00 en Argentina). */
+const utcDay = (offsetDays = 0) =>
+  new Date(Date.now() - offsetDays * 86_400_000).toISOString().slice(0, 10);
+
+/** «sábado 12 dic» para el día elegido. */
+const dayLabel = (day: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('es', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+
+type Period = { days: (typeof RANGES)[number] } | { day: string };
 const nf = new Intl.NumberFormat('es');
 const pct = (part: number, whole: number) =>
   whole > 0
@@ -212,8 +227,10 @@ function FunnelTable({
 /** Barras por día: visitas (fuerte) y entradas (suave), con el valor al pasar el mouse. */
 function DailyViews({
   daily,
+  onPick,
 }: {
   daily: { day: string; views: number; entries: number; robots: number }[];
+  onPick: (day: string) => void;
 }) {
   const max = Math.max(1, ...daily.map((day) => day.views));
   return (
@@ -223,16 +240,21 @@ function DailyViews({
       aria-label={`Visitas por día, máximo ${String(max)}`}
     >
       {daily.map((day) => (
-        <div
+        <button
           key={day.day}
-          className="group relative flex h-full flex-1 flex-col justify-end"
+          type="button"
+          onClick={() => {
+            onPick(day.day);
+          }}
+          className="group relative flex h-full flex-1 cursor-pointer flex-col justify-end hover:bg-accent"
           title={`${day.day}: ${String(day.views)} visitas, ${String(day.entries)} entradas, ${String(day.robots)} robots`}
+          aria-label={`Ver solo el ${day.day}`}
         >
           <div
-            className="bg-chart-1 rounded-t-sm"
+            className="bg-chart-1 w-full rounded-t-sm"
             style={{ height: `${String((day.views / max) * 100)}%`, minHeight: day.views ? 2 : 0 }}
           />
-        </div>
+        </button>
       ))}
     </div>
   );
@@ -363,8 +385,19 @@ function UtmBuilder() {
 
 /** Visitas y campañas: contadores propios, sin cookies ni datos de las personas. */
 export default function TrafficPage() {
-  const [days, setDays] = useState<(typeof RANGES)[number]>(30);
-  const load = useCallback(() => api('adminTraffic', { query: { days } }), [days]);
+  const [period, setPeriod] = useState<Period>({ days: 30 });
+  const load = useCallback(
+    () =>
+      api('adminTraffic', {
+        query: 'day' in period ? { days: 1, day: period.day } : { days: period.days },
+      }),
+    [period],
+  );
+  const today = utcDay();
+  const yesterday = utcDay(1);
+  const pickedDay = 'day' in period ? period.day : null;
+  const button =
+    'h-8 rounded-md border px-3 text-sm aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:font-semibold';
   const { data, error } = useApi(load);
   const funnelTotals = data?.funnelBySource.reduce(
     (sum, row) => ({
@@ -379,16 +412,49 @@ export default function TrafficPage() {
         title="Visitas y campañas"
         text="Qué páginas públicas se ven, de dónde llega la gente y qué campañas y redes terminan en una muestra o una compra."
         actions={
-          <div className="flex gap-1" role="group" aria-label="Período">
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Período">
+            {(
+              [
+                [today, 'Hoy'],
+                [yesterday, 'Ayer'],
+              ] as const
+            ).map(([day, text]) => (
+              <button
+                key={text}
+                type="button"
+                aria-pressed={pickedDay === day}
+                onClick={() => {
+                  setPeriod({ day });
+                }}
+                className={button}
+              >
+                {text}
+              </button>
+            ))}
+            <label className="sr-only" htmlFor="traffic-day">
+              Elegir un día
+            </label>
+            <input
+              id="traffic-day"
+              type="date"
+              max={today}
+              min="2026-11-20"
+              value={pickedDay ?? ''}
+              onChange={(event) => {
+                if (event.target.value) setPeriod({ day: event.target.value });
+              }}
+              className="h-8 rounded-md border bg-background px-2 text-sm"
+              title="Elegir un día"
+            />
             {RANGES.map((range) => (
               <button
                 key={range}
                 type="button"
-                aria-pressed={days === range}
+                aria-pressed={'days' in period && period.days === range}
                 onClick={() => {
-                  setDays(range);
+                  setPeriod({ days: range });
                 }}
-                className="h-8 rounded-md border px-3 text-sm aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:font-semibold"
+                className={button}
               >
                 {range} días
               </button>
@@ -422,13 +488,28 @@ export default function TrafficPage() {
             />
           </div>
 
-          <Card>
-            <h2 className="mb-2 font-semibold">Visitas por día</h2>
-            <DailyViews daily={data.daily} />
-            <p className="mt-1 text-xs text-muted-foreground">
-              Desde {data.since}. Pasá el mouse por una barra para ver el día.
-            </p>
-          </Card>
+          {pickedDay ? (
+            <Notice>
+              Mostrando solo el <strong>{dayLabel(pickedDay)}</strong> ({pickedDay}). El día va de
+              00:00 a 24:00 UTC, o sea de 21:00 a 21:00 en Argentina y Uruguay. Las tablas cuentan
+              vistas del día: si hubo una sola persona, son las páginas que vio, su país y su
+              dispositivo.
+            </Notice>
+          ) : (
+            <Card>
+              <h2 className="mb-2 font-semibold">Visitas por día</h2>
+              <DailyViews
+                daily={data.daily}
+                onPick={(day) => {
+                  setPeriod({ day });
+                }}
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                Desde {data.since}. Pasá el mouse por una barra para ver el día, o hacé clic para
+                ver solo ese día.
+              </p>
+            </Card>
+          )}
 
           <div className="grid gap-4 lg:grid-cols-2">
             <BarTable

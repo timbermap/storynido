@@ -88,7 +88,13 @@ export function registerTrafficRoutes(app: FastifyInstance): void {
   });
 
   addRoute(app, apiRoutes.adminTraffic, {}, async (request) => {
-    const { days } = request.query as { days: number };
+    const { days, day } = request.query as { days: number; day?: string };
+    if (day) {
+      // Un solo día (DECISIONS 394): el mismo documento diario, con los mismos filtros.
+      const snap = await db.collection(COLLECTIONS.trafficDaily).doc(day).get();
+      const docs = snap.exists ? [snap.data() as TrafficDay] : [];
+      return { ...buildReport(docs, 1, day), day };
+    }
     const now = new Date();
     const refs = Array.from({ length: days }, (_, index) =>
       db
@@ -97,7 +103,10 @@ export function registerTrafficRoutes(app: FastifyInstance): void {
     );
     const snaps = await db.getAll(...refs);
     const docs = snaps.filter((snap) => snap.exists).map((snap) => snap.data() as TrafficDay);
-    return buildReport(docs, days, dayOf(new Date(now.getTime() - (days - 1) * 86_400_000)));
+    return {
+      ...buildReport(docs, days, dayOf(new Date(now.getTime() - (days - 1) * 86_400_000))),
+      day: null,
+    };
   });
 
   // Embudo semanal limpio (DECISIONS 391).

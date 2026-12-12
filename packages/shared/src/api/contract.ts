@@ -2088,10 +2088,19 @@ export const apiRoutes = {
     access: 'admin',
     summary:
       'Visitas por página, fuente y red, campañas UTM, país, dispositivo y embudo hasta la compra',
-    query: z.object({ days: z.coerce.number().int().min(1).max(90).default(30) }),
+    query: z.object({
+      days: z.coerce.number().int().min(1).max(90).default(30),
+      /** Un solo día (AAAA-MM-DD, UTC): si viene, manda sobre `days` (DECISIONS 394). */
+      day: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .optional(),
+    }),
     response: z.object({
       days: z.number(),
       since: z.string(),
+      /** El día pedido, si se pidió uno solo. */
+      day: z.string().nullable(),
       totals: z.object({
         views: z.number(),
         entries: z.number(),
