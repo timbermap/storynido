@@ -3864,3 +3864,17 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 - **Decisión (Sebas, 9 dic)**: tras el estudio de competencia (la mesa propone entrar por Profesionales y Celebraciones; Familias llega por esas puertas), la sección «Nuestra propuesta» («¿Para quién es?») va justo bajo el hero y antes del personaje gratis, y sus tarjetas van en orden Profesionales, Celebraciones, Familias. Reemplaza el orden del 6 dic (personaje gratis bajo el hero).
 - **Riesgo que miramos**: en el celular el personaje gratis baja unos 750 px (empieza a ~1.730 px). El link «Empezá por su personaje, gratis» del hero sigue bajando directo a `#personaje-gratis`, y las direcciones cortas (/gratis, /tiktok) llevan a la página propia del personaje gratis, así que quien viene de redes por ese gancho no lo pierde. Medir en el Embudo semanal si caen los personajes iniciados desde la portada.
 - Código: `apps/web/src/app/[locale]/page.tsx` y `apps/web/src/components/landing/audience-selector.tsx`.
+
+## 394 — Visitas y campañas: ver un solo día (12 dic)
+
+- **Problema**: con 1 visita real por día, Sebas quería saber qué páginas vio esa persona y de dónde era, pero el panel solo sumaba 7, 30 o 90 días.
+- **Decisión (Sebas, 12 dic)**: Admin → Marketing → Visitas y campañas tiene «Hoy», «Ayer», un selector de fecha y las barras de «Visitas por día» se pueden clicar para ver ese día solo. Las tablas (páginas, fuentes, campañas, país, dispositivo, idioma, embudo) salen del mismo documento diario `trafficDaily/{AAAA-MM-DD}`, así que mantienen los mismos filtros: robots y tráfico propio (`?interno=1`, cuentas del panel) quedan afuera, contados aparte. API: `GET /v1/admin/traffic?day=AAAA-MM-DD`.
+- **Límites**: el día es UTC (de 21:00 a 21:00 en Argentina y Uruguay). Los contadores son por día, no por persona: con varias visitas en el mismo día no se puede saber qué páginas vio cada una (a propósito, sin cookies ni identificadores).
+
+## 395 — Recorrido de cada visita de un día (12 dic)
+
+- **Pedido (Sebas, 12 dic)**: además de los totales del día, ver cada visita: a qué hora llegó (hora de Argentina), de qué país, con qué dispositivo, de dónde vino y qué páginas vio en orden.
+- **Cómo**: la web guarda en `sessionStorage` un número al azar de la pestaña (`sn_visit`). Se pierde al cerrar la pestaña, no es cookie, no viaja a otros sitios y no une visitas de pestañas o días distintos; tras 30 minutos quieta, empieza otra visita. La API anota cada vista en `trafficVisits/{visita}` (hora, país, dispositivo, idioma, origen, campaña y pasos; los pasos del embudo solo con consentimiento). Robots y tráfico propio no se anotan, igual que en los contadores. Sin IP, sin cuenta, sin navegador.
+- **Cuánto se guarda**: 60 días (`expiresAt` con TTL de Firestore, `google_firestore_field.traffic_visits_ttl`; el TTL se activa con el próximo `terraform apply` de cada entorno).
+- **Dónde se ve**: Admin → Marketing → Visitas y campañas, al elegir un día (DECISIONS 394). `GET /v1/admin/traffic/visits?day=AAAA-MM-DD`.
+- **Pendiente**: el texto de privacidad («Medición de visitas») dice «sin identificadores»; conviene sumar una línea sobre este número temporal de la pestaña cuando lo revise el abogado.

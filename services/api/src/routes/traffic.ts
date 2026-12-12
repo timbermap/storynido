@@ -16,7 +16,9 @@ import {
 import { WeeklyFunnelService } from '../metrics/funnel';
 import {
   buildReport,
+  listVisits,
   recordHit,
+  recordVisitStep,
   recordInternal,
   recordRobot,
   type TrafficDay,
@@ -64,16 +66,35 @@ export function registerTrafficRoutes(app: FastifyInstance): void {
       }
       return { ok: true as const };
     }
+    const now = new Date();
+    const country = cleanCountry(body.country);
+    const campaign = body.entry ? campaignKey(source, body.utmMedium, body.utmCampaign) : null;
+    if (body.visit) {
+      // Recorrido de la visita (DECISIONS 395): mismos filtros que los contadores.
+      await recordVisitStep(db, {
+        visit: body.visit,
+        start: body.visitStart && !body.event,
+        day: dayOf(now),
+        at: now,
+        path: cleanPath(body.path),
+        event: body.event,
+        country,
+        device,
+        locale: body.locale,
+        source,
+        campaign,
+      });
+    }
     await recordHit(db, {
-      day: dayOf(new Date()),
+      day: dayOf(now),
       path: cleanPath(body.path),
       locale: body.locale,
       entry: body.entry,
       source,
-      campaign: body.entry ? campaignKey(source, body.utmMedium, body.utmCampaign) : null,
+      campaign,
       content: body.entry ? detailKey(source, body.utmContent) : null,
       term: body.entry ? detailKey(source, body.utmTerm) : null,
-      country: cleanCountry(body.country),
+      country,
       device,
       event: body.event,
       attrSource: cleanLabel(body.attrSource, 50),
@@ -88,7 +109,13 @@ export function registerTrafficRoutes(app: FastifyInstance): void {
   });
 
   addRoute(app, apiRoutes.adminTraffic, {}, async (request) => {
-    const { days } = request.query as { days: number };
+    const { days, day } = request.query as { days: number; day?: string };
+    if (day) {
+      // Un solo día (DECISIONS 394): el mismo documento diario, con los mismos filtros.
+      const snap = await db.collection(COLLECTIONS.trafficDaily).doc(day).get();
+      const docs = snap.exists ? [snap.data() as TrafficDay] : [];
+      return { ...buildReport(docs, 1, day), day };
+    }
     const now = new Date();
     const refs = Array.from({ length: days }, (_, index) =>
       db
@@ -97,7 +124,16 @@ export function registerTrafficRoutes(app: FastifyInstance): void {
     );
     const snaps = await db.getAll(...refs);
     const docs = snaps.filter((snap) => snap.exists).map((snap) => snap.data() as TrafficDay);
-    return buildReport(docs, days, dayOf(new Date(now.getTime() - (days - 1) * 86_400_000)));
+    return {
+      ...buildReport(docs, days, dayOf(new Date(now.getTime() - (days - 1) * 86_400_000))),
+      day: null,
+    };
+  });
+
+  // Recorrido de cada visita de un día (DECISIONS 395).
+  addRoute(app, apiRoutes.adminTrafficVisits, {}, async (request) => {
+    const { day } = request.query as { day: string };
+    return { day, visits: await listVisits(db, day) };
   });
 
   // Embudo semanal limpio (DECISIONS 391).

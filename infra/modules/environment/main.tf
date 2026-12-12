@@ -186,6 +186,17 @@ resource "google_firestore_field" "preview_quota_ttl" {
   index_config {}
 }
 
+# Recorrido de cada visita (DECISIONS 395): Firestore lo borra solo a los 60 días (expiresAt).
+resource "google_firestore_field" "traffic_visits_ttl" {
+  project    = var.project_id
+  database   = google_firestore_database.default.name
+  collection = "trafficVisits"
+  field      = "expiresAt"
+
+  ttl_config {}
+  index_config {}
+}
+
 module "bucket_photos" {
   source     = "../storage_bucket"
   depends_on = [module.apis]

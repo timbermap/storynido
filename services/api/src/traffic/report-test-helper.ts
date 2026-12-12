@@ -1,8 +1,8 @@
 import { buildReport, type TrafficDay } from './service';
 import { encodeKey } from './classify';
 
-/** Dos días de ejemplo para probar la suma del informe. */
-export function buildReportForTest() {
+/** Dos días de ejemplo para probar la suma del informe; con `onlyDay`, el informe de ese día. */
+export function buildReportForTest(onlyDay?: string) {
   const docs: TrafficDay[] = [
     {
       day: '2026-11-19',
@@ -34,5 +34,11 @@ export function buildReportForTest() {
       locales: { es: 3 },
     },
   ];
+  if (onlyDay)
+    return buildReport(
+      docs.filter((doc) => doc.day === onlyDay),
+      1,
+      onlyDay,
+    );
   return buildReport(docs, 30, '2026-10-22');
 }
