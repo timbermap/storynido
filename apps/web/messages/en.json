@@ -164,7 +164,7 @@
       "scenePhotoLabel": "their photo",
       "sceneCharacterLabel": "their book",
       "homeLeadDigital": "Upload a photo, pick the adventure together and in minutes you see their illustrated story. If you love it, you get it as a digital book instantly. The printed book is coming soon.",
-      "coverTitleMain": "Max and the Cardboard Rocket",
+      "coverTitleMain": "Tomás and the Cardboard Rocket",
       "coverTitleLeft": "Leo in Dinosaur Valley",
       "coverTitleRight": "Sophie and the Enchanted Kingdom"
     },
@@ -1767,7 +1767,7 @@
         "point2": "An invitation for WhatsApp and decorations to print",
         "point3": "Pick from {count} party themes",
         "price": "{price} · complete digital kit, the story is included",
-        "photoAlt": "Tomás's birthday kit: the invitation on a phone, a bunting banner, stickers and two mini stories.",
+        "photoAlt": "Tomás's birthday kit: the invitation on a phone, a bunting banner, stickers and his mini story.",
         "imageCaption": "Illustrative image",
         "badge": "Sample photo of the kit"
       },
@@ -1924,20 +1924,6 @@
         }
       ],
       "howTitle": "How it works",
-      "steps": {
-        "1": {
-          "title": "Create your account",
-          "text": "One account for all your projects and purchases."
-        },
-        "2": {
-          "title": "Choose a collection",
-          "text": "Reading, feelings, achievements or first experiences, with general goals."
-        },
-        "3": {
-          "title": "Personalize for each child",
-          "text": "Use an alias and adjust the length, amount of text and reading level."
-        }
-      },
       "benefitsTitle": "Made for your work",
       "benefits": {
         "1": {
@@ -2112,20 +2098,25 @@
         }
       },
       "madeTitle": "How each story is made to measure",
+      "madeSubtitle": "Your patient or student is the hero, with their face and their name or an alias.",
       "madeSteps": {
         "1": {
           "title": "Pick the story",
-          "text": "By profile or by goal. You can flip through the example first."
+          "text": "By profile or by goal."
         },
         "2": {
           "title": "Create the hero",
-          "text": "With 1 to 3 photos of your patient or student, or by choosing their features without a photo. With an alias and no clinical data; photos are deleted automatically after 30 days."
+          "text": "With 1 to 3 photos or by choosing their features."
         },
         "3": {
           "title": "Adjust and download",
-          "text": "Reading level, amount of text and length for that child. See the preview for free and pay only if it works for you."
+          "text": "At their reading level. Free preview."
         }
       },
+      "madeTrust": "With an alias and no clinical data. Photos with the family's permission, deleted automatically after 30 days.",
+      "madeExample": "Example with Sofía, a made-up girl.",
+      "madeStory": "My Visit to the Dentist",
+      "madeBook": "Sofía's visit to the dentist",
       "personaExamplesNote": "These are examples: each story comes with your patient’s or student’s face and name or alias."
     }
   },

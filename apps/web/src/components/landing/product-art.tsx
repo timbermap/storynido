@@ -212,7 +212,7 @@ export function KitDownloadArt() {
   );
 }
 
-/** Paso 2 de Celebraciones: la muestra gratis, el personaje y su mini cuento. */
+/** Paso 2 de Celebraciones: la muestra gratis, el personaje y su mini cuento (con el mismo Tomás). */
 export function PartySampleArt() {
   return (
     <Canvas bg="#fdeedd">
@@ -224,7 +224,7 @@ export function PartySampleArt() {
         </span>
       </span>
       <span className={`${cover} top-[12%] right-[14%] aspect-[3/4] w-[33%] rotate-[5deg]`}>
-        <Pic src="/samples/los-mejores-del-mundo.webp" />
+        <Pic src="/samples/aventura-espacial.webp" />
       </span>
       <span className="absolute right-[40%] bottom-[12%] grid aspect-square w-[13%] place-items-center rounded-full bg-[#2f8f6f] text-white shadow-[0_8px_16px_-8px_rgb(29_39_64/0.6)]">
         <svg viewBox="0 0 24 24" className="w-[55%]" fill="none" aria-hidden="true">
@@ -241,13 +241,16 @@ export function PartySampleArt() {
   );
 }
 
-/** Hero de Celebraciones: la invitación en el celular, el banderín, stickers y el mini cuento. */
+/**
+ * Hero de Celebraciones: la invitación en el celular, el banderín, stickers y el mini cuento. Todas
+ * las piezas con el mismo Tomás: el kit es un solo personaje (Sebas, 13 Dic 2026).
+ */
 export function PartyHeroArt({ invite }: { invite: string }) {
   return (
     <Canvas bg="#ffe7df">
       <Garland className="inset-x-[3%] top-[5%] h-[15%]" />
       <span className={`${cover} bottom-[11%] left-[9%] aspect-[3/4] w-[25%] -rotate-[7deg]`}>
-        <Pic src="/samples/superheroe-por-un-dia.webp" />
+        <Pic src="/samples/el-cumpleanos-mas-magico.webp" />
       </span>
       <Sticker className="bottom-[9%] left-[36%] w-[11%] rotate-[8deg]" />
       <Sticker className="top-[30%] left-[30%] w-[9%] -rotate-[10deg]" />
@@ -261,9 +264,6 @@ export function PartyHeroArt({ invite }: { invite: string }) {
           </span>
         </span>
       </Phone>
-      <span className={`${cover} top-[22%] right-[4%] aspect-[3/4] w-[18%] rotate-[9deg]`}>
-        <Pic src="/samples/unicornio-del-arcoiris.webp" />
-      </span>
     </Canvas>
   );
 }
@@ -342,88 +342,6 @@ export function ProLibraryArt({ items }: { items: ProLibraryItem[] }) {
             );
           })}
         </span>
-      </span>
-    </Canvas>
-  );
-}
-
-/** Paso 1 de Profesionales: una cuenta con sus carpetas de proyectos. */
-export function ProAccountArt() {
-  const folders = ['#c9bdf0', '#8ac8bc', '#f3be65'];
-  return (
-    <Canvas bg="#e7f1ec">
-      <span
-        className={`absolute top-[12%] left-[17%] flex w-[66%] flex-col gap-[7%] rounded-[6%] bg-white p-[6%] ${shadow}`}
-      >
-        <span className="flex items-center gap-[6%]">
-          <span className="grid aspect-square w-[20%] place-items-center rounded-full bg-[#6f5bd6] text-white">
-            <svg viewBox="0 0 24 24" className="w-[55%]" fill="none" aria-hidden="true">
-              <circle cx="12" cy="8.5" r="3.8" stroke="currentColor" strokeWidth="2.2" />
-              <path
-                d="M4.5 20c1.3-3.8 4-5.6 7.5-5.6s6.2 1.8 7.5 5.6"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-          <span className="flex flex-1 flex-col gap-[0.35rem]">
-            <span className="block h-[0.45rem] w-[70%] rounded-full bg-[#26324a]/70" />
-            <span className="block h-[0.35rem] w-[45%] rounded-full bg-[#26324a]/20" />
-          </span>
-        </span>
-        {folders.map((color, index) => (
-          <span
-            key={color}
-            className="flex items-center gap-[6%] rounded-[0.5rem] bg-[#f8f3ea] p-[3.5%]"
-          >
-            <span
-              className="block aspect-[5/4] w-[14%] rounded-[0.2rem]"
-              style={{ background: color }}
-            />
-            <span
-              className="block h-[0.35rem] rounded-full bg-[#26324a]/25"
-              style={{ width: `${55 - index * 10}%` }}
-            />
-          </span>
-        ))}
-      </span>
-    </Canvas>
-  );
-}
-
-/** Paso 3 de Profesionales: un cuento por niño, con alias y su nivel de lectura. */
-export function ProAliasArt() {
-  const rows = [
-    { alias: 'Leo', src: '/samples/hoy-estoy-triste.webp', level: 1 },
-    { alias: 'Mía', src: '/samples/un-pasito-mas.webp', level: 2 },
-    { alias: 'Sam', src: '/samples/mi-rutina-de-la-manana.webp', level: 3 },
-  ];
-  return (
-    <Canvas bg="#f1ebfa">
-      <span
-        className={`absolute top-[10%] left-[12%] flex w-[76%] flex-col gap-[0.55em] rounded-[6%] bg-white p-[5%] ${shadow}`}
-      >
-        {rows.map(({ alias, src, level }) => (
-          <span key={alias} className="flex items-center gap-[0.8em]">
-            <span className="relative block aspect-[3/4] w-[2.4em] shrink-0 overflow-hidden rounded-[2px_5px_5px_2px] shadow-[0_6px_10px_-6px_rgb(29_39_64/0.5)]">
-              <Pic src={src} />
-            </span>
-            <span className="flex flex-1 flex-col items-start gap-[0.35rem]">
-              <span className="font-sans text-[clamp(0.6rem,1.4vw,0.95rem)] leading-none font-bold text-[#26324a]">
-                {alias}
-              </span>
-              <span className="flex w-full gap-[6%]">
-                {[1, 2, 3].map((dot) => (
-                  <span
-                    key={dot}
-                    className={`block h-[0.4rem] w-[22%] rounded-full ${dot <= level ? 'bg-[#6f5bd6]' : 'bg-[#26324a]/12'}`}
-                  />
-                ))}
-              </span>
-            </span>
-          </span>
-        ))}
       </span>
     </Canvas>
   );

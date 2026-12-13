@@ -15,12 +15,10 @@ import {
   LandingFaq,
   LandingFinalCta,
   LandingHero,
-  LandingSteps,
   ctaClass,
 } from '@/components/landing/sections';
-import { PROFESSIONAL_STEP_VISUALS } from '@/components/landing/step-visuals';
 import { PhotoPromise } from '@/components/landing/photo-promise';
-import { PersonaGrid } from '@/components/professionals/personas';
+import { MadeToMeasure, PersonaGrid, madeExampleStory } from '@/components/professionals/personas';
 import { brand } from '@/lib/brand';
 import { localizedAlternates } from '@/lib/seo';
 import { lowestPrice } from '@/lib/offer';
@@ -120,16 +118,12 @@ export default async function ProfessionalsPage({ params }: Props) {
         ]}
         note={t('pricingNote')}
       />
-      <LandingSteps
-        tone="mint"
-        title={t('howTitle')}
-        steps={(['1', '2', '3'] as const).map((key) => ({
-          title: t(`steps.${key}.title`),
-          text: t(`steps.${key}.text`),
-        }))}
-        visuals={PROFESSIONAL_STEP_VISUALS}
-        cta={cta}
-      />
+      {/* «Cómo funciona» con el mismo bloque que las plantillas (Sebas, 13 Dic 2026). */}
+      <section className="bg-mint-soft">
+        <div className="container-page py-16 lg:py-20">
+          <MadeToMeasure title={t('howTitle')} story={madeExampleStory(stories)} cta={cta} />
+        </div>
+      </section>
       <LandingChecklist
         title={t('benefitsTitle')}
         items={four.map((key) => ({

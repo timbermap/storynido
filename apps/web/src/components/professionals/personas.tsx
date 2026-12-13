@@ -2,17 +2,18 @@ import type { Locale, PublicStory } from '@storynido/shared';
 import {
   ArrowRight,
   BookOpen,
-  Camera,
   GraduationCap,
   HeartHandshake,
+  Lock,
   MessageCircle,
   Puzzle,
-  SlidersHorizontal,
   Smile,
   Stethoscope,
   type LucideIcon,
 } from 'lucide-react';
+import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
+import type { ReactNode } from 'react';
 
 import { StoryCover } from '@/components/stories/story-cover';
 import { Link } from '@/i18n/navigation';
@@ -39,42 +40,144 @@ const personaHref = (locale: Locale, key: PersonaKey) => ({
   params: { persona: PERSONA_SLUGS[locale][key] },
 });
 
+/** La historia del ejemplo de «Así se hace»: la primera visita al dentista. */
+const MADE_EXAMPLE_SLUG = 'mi-visita-al-dentista';
+
 /**
- * «Así se hace cada cuento a medida»: deja claro que no son cuentos ya hechos, sino que el niño
- * (paciente o alumno) es el protagonista con su cara, con foto o sin foto (Sebas, 25 Nov 2026).
+ * La historia del ejemplo: siempre la del dentista, para que coincida con la tapa de Sofía del
+ * paso 3 (Sebas, 13 Dic 2026: la tapa tiene que ser la misma historia).
  */
-export async function MadeToMeasureSteps({ className }: { className?: string }) {
+export function madeExampleStory(stories: PublicStory[]): PublicStory | undefined {
+  return stories.find((story) => story.slug === MADE_EXAMPLE_SLUG);
+}
+
+const MADE_VISUAL = 'relative grid h-36 w-28 shrink-0 place-items-center md:h-64 md:w-full';
+const MADE_BOOK =
+  'relative aspect-[3/4] w-24 overflow-hidden rounded-[3px_10px_10px_3px] bg-[#fffaf1] shadow-[0_14px_28px_-10px_rgb(63_50_112/0.45)] after:absolute after:inset-y-0 after:left-0 after:w-[5%] after:bg-black/[0.08] md:w-44';
+
+/**
+ * «Así se hace cada cuento a medida» (mesa de diseño/UX, 13 Dic 2026): una sola idea visual,
+ * historia → foto del niño → su libro, con una línea por paso y la privacidad en una sola frase.
+ * Sofía es inventada (la misma foto y el mismo dibujo de Familias): nunca fotos ni libros reales.
+ */
+export async function MadeToMeasure({
+  story,
+  title,
+  cta,
+  className,
+}: {
+  /** La historia del paso 1 (ver madeExampleStory); sin ella, su tapa de muestra. */
+  story?: PublicStory;
+  /** Otro título (la landing lo usa como su «Cómo funciona»). */
+  title?: string;
+  cta?: ReactNode;
+  className?: string;
+}) {
   const t = await getTranslations('Landing.professionals');
-  const steps = [
-    { key: '1', Icon: BookOpen },
-    { key: '2', Icon: Camera },
-    { key: '3', Icon: SlidersHorizontal },
-  ] as const;
+  const visuals: ReactNode[] = [
+    <span key="story" className={MADE_BOOK}>
+      {story ? (
+        <StoryCover story={story} line="professionals" sizes="(min-width: 768px) 11rem, 6rem" />
+      ) : (
+        <>
+          <Image
+            src={`/samples/${MADE_EXAMPLE_SLUG}.webp`}
+            alt=""
+            fill
+            unoptimized
+            sizes="(min-width: 768px) 11rem, 6rem"
+            className="object-cover"
+          />
+          <span className="absolute inset-x-0 top-0 grid h-[24%] place-items-center px-2 text-center font-display text-[0.7rem] leading-tight font-semibold text-[#26324a] md:text-sm">
+            {t('madeStory')}
+          </span>
+        </>
+      )}
+    </span>,
+    <span key="photo" className="relative">
+      <span className="relative block aspect-square w-24 overflow-hidden rounded-2xl border-[3px] border-white shadow-[0_14px_28px_-10px_rgb(63_50_112/0.45)] md:w-44 md:border-[5px]">
+        <Image
+          src="/images/heroes/familias-foto.webp"
+          alt=""
+          fill
+          unoptimized
+          sizes="(min-width: 768px) 11rem, 6rem"
+          className="object-cover"
+        />
+      </span>
+      <span className="absolute -right-3 -bottom-3 block size-14 overflow-hidden rounded-full border-[3px] border-white bg-[#f2dcae] shadow-[0_8px_18px_-6px_rgb(63_50_112/0.5)] md:-right-5 md:-bottom-4 md:size-24 md:border-4">
+        <Image
+          src="/images/heroes/familias-pagina.webp"
+          alt=""
+          fill
+          unoptimized
+          sizes="6rem"
+          className="origin-[50%_42%] scale-[2.4] object-cover object-[50%_40%]"
+        />
+      </span>
+    </span>,
+    <span key="book" className={MADE_BOOK}>
+      <Image
+        src="/images/profesionales/sofia-dentista.webp"
+        alt=""
+        fill
+        unoptimized
+        sizes="(min-width: 768px) 11rem, 6rem"
+        className="object-cover"
+      />
+      <span className="absolute inset-x-0 top-0 grid h-[24%] place-items-center bg-[#f6d9a8] px-2 text-center font-display text-[0.7rem] leading-tight font-semibold text-[#26324a] md:text-sm">
+        {t('madeBook')}
+      </span>
+    </span>,
+  ];
+  const steps = ['1', '2', '3'] as const;
   return (
     <section
       aria-labelledby="made-to-measure"
-      className={cn('rounded-2xl bg-[#eee8fa] p-5 sm:p-6', className)}
+      className={cn('rounded-[1.75rem] bg-[#eee8fa] px-4 py-8 sm:px-8 md:py-10', className)}
     >
-      <h2 id="made-to-measure" className="text-xl leading-tight font-semibold text-[#3f3270]">
-        {t('madeTitle')}
-      </h2>
-      <ol className="mt-4 grid gap-4 md:grid-cols-3">
-        {steps.map(({ key, Icon }) => (
-          <li key={key} className="flex gap-3 rounded-xl bg-card p-4">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#eee8fa] text-[#5b4a99]">
-              <Icon className="size-5" aria-hidden="true" />
-            </span>
-            <span>
-              <span className="block font-semibold">
-                {key}. {t(`madeSteps.${key}.title`)}
-              </span>
-              <span className="mt-1 block text-sm text-muted-foreground">
-                {t(`madeSteps.${key}.text`)}
-              </span>
-            </span>
+      <div className="mx-auto max-w-2xl text-center">
+        <h2
+          id="made-to-measure"
+          className="text-[clamp(1.6rem,2.8vw,2.2rem)] leading-tight font-medium text-[#26324a]"
+        >
+          {title ?? t('madeTitle')}
+        </h2>
+        <p className="mt-2 text-muted-foreground">{t('madeSubtitle')}</p>
+      </div>
+      <ol className="mt-8 grid gap-6 md:grid-cols-3 md:gap-4">
+        {steps.map((key, index) => (
+          <li
+            key={key}
+            className="relative flex items-center gap-5 md:flex-col md:gap-0 md:text-center"
+          >
+            <div aria-hidden="true" className={MADE_VISUAL}>
+              {visuals[index]}
+            </div>
+            {index < steps.length - 1 && (
+              <ArrowRight
+                aria-hidden="true"
+                className="absolute top-32 -right-4 hidden size-6 text-[#5b4a99] md:block"
+              />
+            )}
+            <div className="md:mt-4">
+              <h3 className="flex items-center gap-2 text-xl leading-tight font-medium md:justify-center">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#5b4a99] font-sans text-sm font-bold text-white">
+                  {key}
+                </span>
+                {t(`madeSteps.${key}.title`)}
+              </h3>
+              <p className="mt-1 text-muted-foreground">{t(`madeSteps.${key}.text`)}</p>
+            </div>
           </li>
         ))}
       </ol>
+      <p className="mx-auto mt-8 flex max-w-2xl items-start justify-center gap-2 rounded-xl bg-white/70 px-4 py-3 text-sm font-medium text-[#3f3270] md:items-center">
+        <Lock className="mt-0.5 size-4 shrink-0 md:mt-0" aria-hidden="true" />
+        {t('madeTrust')}
+      </p>
+      {cta && <div className="mt-6 flex justify-center">{cta}</div>}
+      <p className="mt-3 text-center text-xs text-muted-foreground">{t('madeExample')}</p>
     </section>
   );
 }
