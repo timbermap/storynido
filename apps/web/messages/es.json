@@ -2851,6 +2851,8 @@
     "title": "El libro de tu peque empieza por <hl>su personaje</hl>",
     "lead": "Sube una foto y en unos 30 segundos lo ves dibujado. Ese personaje es el protagonista de su libro ilustrado.",
     "restart": "Volver a empezar",
+    "lastCharacter": "Ya dibujaste a {name}.",
+    "seeAgain": "Verlo otra vez",
     "photo": {
       "title": "Su foto",
       "name": "Nombre",

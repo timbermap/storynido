@@ -50,21 +50,31 @@ interface SavedCharacter {
   name: string;
   age: number;
   photoId: string | null;
+  /** Cuándo se dibujó (ms): pasado un día se olvida, como la foto. */
+  savedAt: number;
 }
 
 const SAVED_KEY = 'storynido.freeCharacter';
+/** Lo que se recuerda el personaje en este navegador: lo mismo que dura la foto. */
+const SAVED_TTL_MS = 24 * 60 * 60 * 1000;
 
 function readCharacter(): SavedCharacter | null {
   try {
     const raw = window.localStorage.getItem(SAVED_KEY);
     if (!raw) return null;
     const value = JSON.parse(raw) as Partial<SavedCharacter>;
+    // Viejo (o de antes de guardar la fecha): se olvida y la página arranca de cero.
+    if (typeof value.savedAt !== 'number' || Date.now() - value.savedAt > SAVED_TTL_MS) {
+      window.localStorage.removeItem(SAVED_KEY);
+      return null;
+    }
     return typeof value.childId === 'string' && typeof value.name === 'string'
       ? {
           childId: value.childId,
           name: value.name,
           age: typeof value.age === 'number' ? value.age : 4,
           photoId: typeof value.photoId === 'string' ? value.photoId : null,
+          savedAt: value.savedAt,
         }
       : null;
   } catch {
@@ -72,9 +82,9 @@ function readCharacter(): SavedCharacter | null {
   }
 }
 
-function rememberCharacter(value: SavedCharacter) {
+function rememberCharacter(value: Omit<SavedCharacter, 'savedAt'>) {
   try {
-    window.localStorage.setItem(SAVED_KEY, JSON.stringify(value));
+    window.localStorage.setItem(SAVED_KEY, JSON.stringify({ ...value, savedAt: Date.now() }));
   } catch {
     // Sin almacenamiento (incógnito estricto): no pasa nada, solo no se recuerda.
   }
@@ -155,16 +165,18 @@ export function FreeCharacter({
   const consentInput = useRef<HTMLInputElement>(null);
   const firstName = name.trim().split(/\s+/)[0] ?? '';
 
-  // Al volver a la página, su personaje sigue ahí (solo la sesión que lo dibujó puede verlo).
+  // Al volver a la página arranca de cero; si dibujó uno hace menos de un día, un link chico
+  // («Ver a Ignacio otra vez») lo vuelve a mostrar (solo la sesión que lo dibujó puede verlo).
+  const [lastSaved, setLastSaved] = useState<SavedCharacter | null>(null);
   useEffect(() => {
     const saved = readCharacter();
     if (!saved) return;
     const mounted = { current: true };
-    void (async () => {
-      const auth = getFirebaseAuth();
-      await auth.authStateReady();
-      if (mounted.current && auth.currentUser) await restore(saved);
-    })();
+    void getFirebaseAuth()
+      .authStateReady()
+      .then(() => {
+        if (mounted.current) setLastSaved(saved);
+      });
     return () => {
       mounted.current = false;
     };
@@ -222,9 +234,10 @@ export function FreeCharacter({
     }
   }
 
-  /** Vuelve a mostrar el personaje que este navegador ya dibujó (recargó o volvió más tarde). */
+  /** «Verlo otra vez»: muestra el personaje que este navegador dibujó hace menos de un día. */
   async function restore(saved: SavedCharacter): Promise<boolean> {
     try {
+      await getFirebaseAuth().authStateReady();
       const drawing = await api('getChildDrawing', { params: { childId: saved.childId } });
       const url = drawing.shareImageUrl ?? drawing.candidateUrl ?? drawing.imageUrl;
       if (!url) return false;
@@ -262,6 +275,8 @@ export function FreeCharacter({
     setPhase(0);
     setStep(2);
     try {
+      // Ya dibujó uno sin cuenta y empieza otro: sesión nueva (el tope es uno por sesión).
+      if (lastSaved && !childId) await leaveAnonymousSession();
       const user = await ensureSession();
       let id = childId;
       if (!id) {
@@ -295,7 +310,12 @@ export function FreeCharacter({
       const drawing = await api('generateChildDrawing', { params: { childId: id }, body: {} });
       setImageUrl(drawing.shareImageUrl ?? drawing.candidateUrl);
       setShareUrl(drawing.shareImageUrl ?? drawing.candidateUrl);
-      rememberCharacter({ childId: id, name: firstName, age, photoId: photo.id });
+      rememberCharacter({
+        childId: id,
+        name: firstName,
+        age,
+        photoId: photo.id,
+      });
       setStep(3);
     } catch (cause) {
       // Ya dibujó uno con este navegador: se lo mostramos en vez del aviso.
@@ -497,9 +517,10 @@ export function FreeCharacter({
    * cierra también la sesión anónima (el tope es un dibujo por sesión); el tope por IP sigue igual.
    * El personaje anterior no se borra del servidor: si entra con su cuenta desde esa sesión, se pierde.
    */
-  async function startOver() {
-    setBusy(true);
+  /** Olvida el personaje guardado y, sin cuenta, cierra la sesión anónima que lo dibujó. */
+  async function leaveAnonymousSession() {
     forgetCharacter();
+    setLastSaved(null);
     try {
       const auth = getFirebaseAuth();
       await auth.authStateReady();
@@ -507,6 +528,11 @@ export function FreeCharacter({
     } catch {
       // Si no se pudo cerrar la sesión, el próximo dibujo dirá que hace falta cuenta.
     }
+  }
+
+  async function startOver() {
+    setBusy(true);
+    await leaveAnonymousSession();
     setName('');
     setAge(4);
     setChildId(null);
@@ -1066,6 +1092,23 @@ export function FreeCharacter({
               drawing={step === 2 ? firstName || t('story.yourChild') : null}
             />
           </div>
+        )}
+
+        {lastSaved && step === 1 && !needsAccount && (
+          <p className="text-sm text-muted-foreground">
+            {t('lastCharacter', { name: lastSaved.name })}{' '}
+            <button
+              type="button"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+              onClick={() => {
+                void restore(lastSaved).then((shown) => {
+                  if (!shown) setLastSaved(null);
+                });
+              }}
+            >
+              {t('seeAgain', { name: lastSaved.name })}
+            </button>
+          </p>
         )}
 
         {needsAccount && step === 1 && (
