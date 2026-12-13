@@ -2851,6 +2851,8 @@
     "title": "O livro da criança começa pelo <hl>personagem</hl>",
     "lead": "Envie uma foto e em uns 30 segundos você o vê desenhado. Esse personagem é o protagonista do livro ilustrado.",
     "restart": "Começar de novo",
+    "lastCharacter": "Você já desenhou {name}.",
+    "seeAgain": "Ver de novo",
     "photo": {
       "title": "A foto",
       "name": "Nome",

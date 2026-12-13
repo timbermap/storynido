@@ -2851,6 +2851,8 @@
     "title": "Your child's book starts with <hl>their character</hl>",
     "lead": "Upload a photo and see them drawn in about 30 seconds. That character becomes the hero of their illustrated book.",
     "restart": "Start over",
+    "lastCharacter": "You already drew {name}.",
+    "seeAgain": "See it again",
     "photo": {
       "title": "Their photo",
       "name": "Name",
