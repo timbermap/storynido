@@ -3,8 +3,8 @@ import Image from 'next/image';
 /**
  * Imagen de cada tarjeta de «¿Para quién es?» (DECISIONS 375): el producto de la línea armado con
  * piezas reales del catálogo de muestra sobre un fondo liso, en vez de acuarelas de escenas.
- * Familias: tapa + página en la tablet. Celebraciones: invitación en el celular, banderín y mini
- * cuento. Profesionales: tres cuentos de una colección en abanico. Todo es decorativo (alt vacío):
+ * Familias: la página de Tomás en la tablet. Celebraciones: invitación en el celular, banderín y
+ * mini cuento de Tomás. Profesionales: el cuento de Sofía en el dentista. Todo es decorativo (alt vacío):
  * el título de la tarjeta ya dice a dónde lleva.
  *
  * Foto del chico (Sebas, 6 dic): cada tarjeta lleva en un borde la foto chiquita del mismo chico
@@ -61,14 +61,10 @@ export function FamiliesArt({ photoLabel }: { photoLabel?: string }) {
   return (
     <div className="absolute inset-0 bg-[#dcebe4]">
       {/* Tablet con una página del cuento. */}
-      <div className="absolute top-[14%] right-[8%] aspect-[4/3] w-[58%] rotate-[3deg] rounded-[9%/12%] bg-white p-[2.2%] shadow-[0_22px_40px_-18px_rgb(29_39_64/0.5)]">
+      <div className="absolute top-[16%] right-[10%] aspect-[4/3] w-[72%] rotate-[3deg] rounded-[9%/12%] bg-white p-[2.2%] shadow-[0_22px_40px_-18px_rgb(29_39_64/0.5)]">
         <div className="relative size-full overflow-hidden rounded-[6%/8%]">
           <Pic src="/images/secciones/pagina-cohete.webp" />
         </div>
-      </div>
-      {/* La tapa del libro, delante. */}
-      <div className={`${cover} top-[22%] left-[9%] aspect-[3/4] w-[38%] -rotate-[5deg]`}>
-        <Pic src="/samples/el-invento-que-se-escapo.webp" />
       </div>
       {photoLabel && (
         <ChildPhoto
@@ -132,14 +128,9 @@ export function EventsArt({ invite, photoLabel }: { invite?: string; photoLabel?
 export function ProfessionalsArt({ photoLabel }: { photoLabel?: string }) {
   return (
     <div className="absolute inset-0 bg-[#e6e0f5]">
-      <div className={`${cover} top-[20%] left-[8%] aspect-[3/4] w-[31%] -rotate-[8deg]`}>
-        <Pic src="/samples/el-rincon-de-la-calma.webp" />
-      </div>
-      <div className={`${cover} top-[20%] right-[8%] aspect-[3/4] w-[31%] rotate-[8deg]`}>
-        <Pic src="/samples/respiro-como-un-globo.webp" />
-      </div>
-      <div className={`${cover} top-[12%] left-[31%] z-[1] aspect-[3/4] w-[38%]`}>
-        <Pic src="/samples/mi-visita-al-dentista.webp" />
+      {/* El cuento de Sofía en el dentista: la misma nena de la foto (Sebas, 13 Dic 2026). */}
+      <div className={`${cover} top-[10%] right-[16%] z-[1] aspect-[3/4] w-[42%] rotate-[3deg]`}>
+        <Pic src="/images/profesionales/sofia-dentista.webp" />
       </div>
       {photoLabel && (
         <ChildPhoto

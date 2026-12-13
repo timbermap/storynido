@@ -164,7 +164,7 @@
       "scenePhotoLabel": "su foto",
       "sceneCharacterLabel": "su libro",
       "homeLeadDigital": "Subes una foto, eligen juntos la aventura y en minutos ves su cuento ilustrado. Si te encanta, lo recibes en digital al instante. El libro impreso llega muy pronto.",
-      "coverTitleMain": "Mateo y el cohete de cartón",
+      "coverTitleMain": "Tomás y el cohete de cartón",
       "coverTitleLeft": "Lucas en el valle de los dinosaurios",
       "coverTitleRight": "Sofía y el reino encantado"
     },
@@ -1767,7 +1767,7 @@
         "point2": "Invitación para WhatsApp y decoración para imprimir",
         "point3": "Eliges entre {count} temas de fiesta",
         "price": "{price} · kit digital completo, el cuento va incluido",
-        "photoAlt": "El kit de cumpleaños de Tomás: la invitación en un celular, un banderín, stickers y dos mini cuentos.",
+        "photoAlt": "El kit de cumpleaños de Tomás: la invitación en un celular, un banderín, stickers y su mini cuento.",
         "imageCaption": "Imagen ilustrativa",
         "badge": "Foto de muestra del kit"
       },
@@ -1924,20 +1924,6 @@
         }
       ],
       "howTitle": "Cómo funciona",
-      "steps": {
-        "1": {
-          "title": "Crea tu cuenta",
-          "text": "Una sola cuenta para todos tus proyectos y compras."
-        },
-        "2": {
-          "title": "Elige una colección",
-          "text": "Lectura, emociones, logros o primeras experiencias, con objetivos generales."
-        },
-        "3": {
-          "title": "Personaliza para cada niño",
-          "text": "Usa un alias y ajusta la extensión, la cantidad de texto y el nivel de lectura."
-        }
-      },
       "benefitsTitle": "Pensado para tu trabajo",
       "benefits": {
         "1": {
@@ -2112,20 +2098,25 @@
         }
       },
       "madeTitle": "Así se hace cada cuento a medida",
+      "madeSubtitle": "Tu paciente o alumno es el protagonista, con su cara y su nombre o alias.",
       "madeSteps": {
         "1": {
           "title": "Elige la historia",
-          "text": "Por perfil o por objetivo. Puedes hojear el ejemplo antes."
+          "text": "Por perfil o por objetivo."
         },
         "2": {
           "title": "Crea al protagonista",
-          "text": "Con 1 a 3 fotos de tu paciente o alumno, o eligiendo sus rasgos sin foto. Con alias y sin datos clínicos; las fotos se borran solas a los 30 días."
+          "text": "Con 1 a 3 fotos o eligiendo sus rasgos."
         },
         "3": {
           "title": "Ajusta y descarga",
-          "text": "Nivel de lectura, cantidad de texto y extensión para ese niño. Ves la vista previa gratis y pagas solo si te sirve."
+          "text": "A su nivel de lectura. Vista previa gratis."
         }
       },
+      "madeTrust": "Con alias y sin datos clínicos. Fotos con permiso de la familia, que se borran solas a los 30 días.",
+      "madeExample": "Ejemplo con Sofía, una nena inventada.",
+      "madeStory": "Mi visita al dentista",
+      "madeBook": "Sofía y su visita al dentista",
       "personaExamplesNote": "Son ejemplos: cada cuento sale con la cara y el nombre o alias de tu paciente o alumno."
     }
   },

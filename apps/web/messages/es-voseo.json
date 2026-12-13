@@ -425,18 +425,6 @@
       "title": "El cuento que trabaja con vos",
       "subtitle": "Tu alumno o paciente como protagonista, a su nivel de lectura y con el objetivo que estás trabajando: un sonido, una emoción o una rutina. Con alias y sin fotos si preferís. Nunca pedimos datos clínicos.",
       "note": "Ves los ejemplos sin cuenta. La necesitás para crear y guardar tus proyectos por niño.",
-      "steps": {
-        "1": {
-          "title": "Creá tu cuenta"
-        },
-        "2": {
-          "title": "Elegí una colección"
-        },
-        "3": {
-          "title": "Personalizá para cada niño",
-          "text": "Usá un alias y ajustá la extensión, la cantidad de texto y el nivel de lectura."
-        }
-      },
       "benefits": {
         "4": {
           "title": "El texto lo ajustás vos",
@@ -479,15 +467,13 @@
       "byGoalTitle": "O buscá por objetivo",
       "madeSteps": {
         "1": {
-          "title": "Elegí la historia",
-          "text": "Por perfil o por objetivo. Podés hojear el ejemplo antes."
+          "title": "Elegí la historia"
         },
         "2": {
           "title": "Creá al protagonista"
         },
         "3": {
-          "title": "Ajustá y descargá",
-          "text": "Nivel de lectura, cantidad de texto y extensión para ese niño. Ves la vista previa gratis y pagás solo si te sirve."
+          "title": "Ajustá y descargá"
         }
       }
     }

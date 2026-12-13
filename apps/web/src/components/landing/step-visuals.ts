@@ -32,17 +32,3 @@ export const EVENT_STEP_VISUALS: StepVisualSpec[] = [
   { kind: 'art', art: 'party-sample' },
   { kind: 'art', art: 'kit-download' },
 ];
-
-/** Profesionales: quien acompaña, las colecciones y un cuento por niño (lista de alias). */
-export const PROFESSIONAL_STEP_VISUALS: StepVisualSpec[] = [
-  { kind: 'art', art: 'pro-account' },
-  {
-    kind: 'covers',
-    covers: [
-      '/samples/chau-panal-pro.webp',
-      '/samples/mi-primer-dia-de-clases-pro.webp',
-      '/samples/hermano-mayor-pro.webp',
-    ],
-  },
-  { kind: 'art', art: 'pro-alias' },
-];
