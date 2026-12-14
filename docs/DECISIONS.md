@@ -3898,3 +3898,9 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 - **Ahora (Sebas eligió la opción A de la mesa, 14 dic):** cada tarjeta muestra la foto del chico, una flecha y SU libro con título (Sofía y su visita al dentista; Tomás y el cohete de cartón; El cumple de Tomás + la invitación), siguiendo DECISIONS 396. Subtítulo «Su foto se convierte en su propio libro. Elige para qué lo quieres.» Cada una suma una línea de qué se lleva (historias por objetivo; vista previa gratis y ebook al instante; invitación gratis antes de pagar) y un link con texto.
 - **Orden:** Profesionales, Familias, Celebraciones (Sebas, 14 dic). Reemplaza el orden de las tarjetas de DECISIONS 393; el lugar del bloque en la portada no cambia.
 - Maquetas y mesa: `auditorias/nuestra-propuesta-2026-12-13/` en los archivos del proyecto.
+
+## 399 — Los cuentos con objetivo terminan con el logro, no con el estribillo (14 dic)
+
+- **Problema**: en la medición del 7 dic (dentista, mesa 4/5) y en la ronda 3, la última página repetía el estribillo y el libro se quedaba sin cierre. La mesa pedía terminar con lo que el chico logró («¡Lo lograste, Gael!»).
+- **Decisión**: en los cuentos con objetivo, la última página celebra el logro con una frase propia y concreta. Si hay estribillo, puede sonar en esa página, pero la última frase es el logro. Sale de la revisión semanal del loop de mejora (14 dic).
+- **Límite**: solo cambia la regla del redactor; se mide en la próxima corrida del examen, sin gasto extra ahora.

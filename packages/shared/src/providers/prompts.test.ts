@@ -142,6 +142,8 @@ describe('plantillas de prompts', () => {
     expect(prompt).toContain('Un adulto cercano valida');
     expect(prompt).toContain('mágicamente');
     expect(buildStoryPrompt(base)).not.toContain('Un adulto cercano valida');
+    // Cierre con el logro, no con el estribillo (DECISIONS 399).
+    expect(prompt).toContain('la última frase del libro es el logro');
   });
 
   it('todos los libros usan un solo nombre para cada objeto o lugar central', () => {
