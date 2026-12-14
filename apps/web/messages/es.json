@@ -2955,6 +2955,30 @@
       "brand": "Hecho con StoryNido · haz el tuyo gratis en {link}",
       "message": "Mira a mi peque como personaje de cuento. Haz el del tuyo gratis: {url}"
     },
+    "reyes": {
+      "choose": "¿Qué quieres mandar?",
+      "kinds": {
+        "character": "Su personaje",
+        "reyes": "Carta de los Reyes"
+      },
+      "short": {
+        "curious": "Mil preguntas",
+        "proud": "Aprendió mucho",
+        "gift": "El mejor regalo"
+      },
+      "title": "Carta de los Reyes",
+      "greeting": "Para {name}:",
+      "greetingNoName": "Para ti:",
+      "bodies": {
+        "curious": "Este año te vimos compartir, ayudar y hacer mil preguntas. ¡Nunca dejes de preguntar! Los camellos te mandan saludos.",
+        "proud": "Los camellos nos contaron que este año aprendiste algo nuevo cada día. Estamos muy orgullosos de ti.",
+        "gift": "Gracias por esperarnos con tanta ilusión. Trajimos regalos, pero el mejor regalo de tu casa eres tú."
+      },
+      "signature": "Melchor, Gaspar y Baltasar",
+      "brand": "Hecho con StoryNido · haz la tuya gratis en {link}",
+      "message": "Los Reyes le escribieron una carta a mi peque. Haz la del tuyo gratis: {url}",
+      "alt": "Carta de los Reyes para {name}"
+    },
     "errors": {
       "badType": "Ese formato no sirve. Usa una foto JPG, PNG o WebP.",
       "tooLarge": "La foto supera los 15 MB.",

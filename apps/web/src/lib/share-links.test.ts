@@ -48,4 +48,17 @@ describe('enlaces medidos de lo compartido (DECISIONS 391)', () => {
       search: '?utm_source=tiktok&utm_medium=video&utm_campaign=personaje',
     });
   });
+
+  it('la carta de los Reyes abre el personaje gratis en modo carta (DECISIONS 403)', () => {
+    expect(shortLinkPiece('/reyes')).toBe('reyes');
+    expect(shortLinkPiece('/reis')).toBe('reyes');
+    expect(shortLinkLabel('reyes', 'es')).toBe('storynido.com/reyes');
+    expect(shortLinkDestination('reyes', '/es/personaje-gratis')).toEqual({
+      pathname: '/es/personaje-gratis',
+      search: '?carta=reyes&utm_source=imagen&utm_medium=share&utm_campaign=carta-reyes',
+    });
+    expect(shareUrl('reyes', '/es/personaje-gratis', 'menu', 'https://storynido.com')).toBe(
+      'https://storynido.com/es/personaje-gratis?carta=reyes&utm_source=whatsapp&utm_medium=share&utm_campaign=carta-reyes&utm_content=menu',
+    );
+  });
 });

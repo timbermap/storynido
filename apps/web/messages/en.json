@@ -2955,6 +2955,30 @@
       "brand": "Made with StoryNido · make yours free at {link}",
       "message": "Look at my little one as a storybook character. Make yours free: {url}"
     },
+    "reyes": {
+      "choose": "What would you like to send?",
+      "kinds": {
+        "character": "Their character",
+        "reyes": "Letter from the Three Kings"
+      },
+      "short": {
+        "curious": "So many questions",
+        "proud": "Learned so much",
+        "gift": "The best gift"
+      },
+      "title": "A letter from the Three Kings",
+      "greeting": "For {name}:",
+      "greetingNoName": "For you:",
+      "bodies": {
+        "curious": "This year we saw you share, help and ask a thousand questions. Never stop asking! The camels say hello.",
+        "proud": "The camels told us you learned something new every day this year. We are very proud of you.",
+        "gift": "Thank you for waiting for us with so much excitement. We brought presents, but the best gift in your home is you."
+      },
+      "signature": "Melchior, Caspar and Balthazar",
+      "brand": "Made with StoryNido · make yours free at {link}",
+      "message": "The Three Kings wrote my little one a letter. Make one for yours free: {url}",
+      "alt": "Letter from the Three Kings for {name}"
+    },
     "errors": {
       "badType": "That format doesn't work. Use a JPG, PNG or WebP photo.",
       "tooLarge": "The photo is over 15 MB.",

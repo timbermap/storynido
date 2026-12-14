@@ -2955,6 +2955,30 @@
       "brand": "Feito com StoryNido · faça o seu grátis em {link}",
       "message": "Olha meu pequeno como personagem de história. Faça o do seu grátis: {url}"
     },
+    "reyes": {
+      "choose": "O que você quer enviar?",
+      "kinds": {
+        "character": "O personagem",
+        "reyes": "Carta dos Reis Magos"
+      },
+      "short": {
+        "curious": "Mil perguntas",
+        "proud": "Aprendeu muito",
+        "gift": "O melhor presente"
+      },
+      "title": "Carta dos Reis Magos",
+      "greeting": "Para {name}:",
+      "greetingNoName": "Para você:",
+      "bodies": {
+        "curious": "Este ano vimos você dividir, ajudar e fazer mil perguntas. Nunca pare de perguntar! Os camelos mandam um abraço.",
+        "proud": "Os camelos nos contaram que este ano você aprendeu algo novo todo dia. Estamos muito orgulhosos de você.",
+        "gift": "Obrigado por nos esperar com tanta alegria. Trouxemos presentes, mas o melhor presente da sua casa é você."
+      },
+      "signature": "Melchior, Gaspar e Baltasar",
+      "brand": "Feito com StoryNido · faça a sua grátis em {link}",
+      "message": "Os Reis Magos escreveram uma carta para o meu pequeno. Faça a do seu grátis: {url}",
+      "alt": "Carta dos Reis Magos para {name}"
+    },
     "errors": {
       "badType": "Esse formato não serve. Use uma foto JPG, PNG ou WebP.",
       "tooLarge": "A foto passa de 15 MB.",

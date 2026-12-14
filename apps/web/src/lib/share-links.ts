@@ -14,6 +14,8 @@ export const SHARE_CAMPAIGNS = {
   character: 'personaje',
   /** Invitación gratis de Celebraciones con la franja (DECISIONS 356). */
   invitation: 'invitacion-gratis',
+  /** Carta de los Reyes gratis con el personaje (DECISIONS 403). */
+  reyes: 'carta-reyes',
 } as const;
 
 export type SharePiece = keyof typeof SHARE_CAMPAIGNS;
@@ -25,6 +27,12 @@ type Locale = 'es' | 'en' | 'pt';
 export const SHARE_TARGETS: Record<SharePiece, '/free-character' | '/events'> = {
   character: '/free-character',
   invitation: '/events',
+  reyes: '/free-character',
+};
+
+/** Parámetros propios de la pieza: la carta abre el personaje gratis en modo «Reyes». */
+const PIECE_PARAMS: Partial<Record<SharePiece, Record<string, string>>> = {
+  reyes: { carta: 'reyes' },
 };
 
 /**
@@ -34,6 +42,7 @@ export const SHARE_TARGETS: Record<SharePiece, '/free-character' | '/events'> = 
 export const SHORT_LINKS: Record<SharePiece, Record<Locale, string>> = {
   character: { es: '/gratis', en: '/free', pt: '/gratis' },
   invitation: { es: '/invitacion', en: '/invite', pt: '/convite' },
+  reyes: { es: '/reyes', en: '/three-kings', pt: '/reis' },
 };
 
 /** Ruta corta → pieza (para el proxy). */
@@ -86,6 +95,7 @@ function utm(
   medium = 'share',
 ): URLSearchParams {
   const params = new URLSearchParams({
+    ...PIECE_PARAMS[piece],
     utm_source: source,
     utm_medium: medium,
     utm_campaign: SHARE_CAMPAIGNS[piece],

@@ -699,6 +699,16 @@
       "brand": "Hecho con StoryNido · hacé el tuyo gratis en {link}",
       "message": "Mirá a mi peque como personaje de cuento. Hacé el del tuyo gratis: {url}"
     },
+    "reyes": {
+      "choose": "¿Qué querés mandar?",
+      "greetingNoName": "Para vos:",
+      "bodies": {
+        "proud": "Los camellos nos contaron que este año aprendiste algo nuevo cada día. Estamos muy orgullosos de vos.",
+        "gift": "Gracias por esperarnos con tanta ilusión. Trajimos regalos, pero el mejor regalo de tu casa sos vos."
+      },
+      "brand": "Hecho con StoryNido · hacé la tuya gratis en {link}",
+      "message": "Los Reyes le escribieron una carta a mi peque. Hacé la del tuyo gratis: {url}"
+    },
     "errors": {
       "badType": "Ese formato no sirve. Usá una foto JPG, PNG o WebP.",
       "account": "Ya dibujamos su personaje. Para seguir, guardalo en tu cuenta: es gratis.",
