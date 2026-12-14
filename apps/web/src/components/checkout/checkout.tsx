@@ -35,7 +35,7 @@ import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { CountryOptions } from '@/components/country-options';
 import { countryName } from '@/lib/country-names';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, formatWholePrice } from '@/lib/format';
 import { reorderStart } from '@/lib/reorder';
 import { cn } from '@/lib/utils';
 import { MAPS_API_KEY, type LatLng } from '@/lib/google-maps';
@@ -780,7 +780,7 @@ export function Checkout({
             <p className="text-sm text-muted-foreground">
               {t.rich('pack.offer', {
                 size: PACK_OFFERS[0].size,
-                price: formatPrice(PACK_OFFERS[0].priceMinor, 'USD', locale, orderCountry),
+                price: formatWholePrice(PACK_OFFERS[0].priceMinor, 'USD', locale, orderCountry),
                 unit: formatPrice(packUnitMinor(PACK_OFFERS[0]), 'USD', locale, orderCountry),
                 link: (chunks) => (
                   <Link href="/pack" className="font-semibold text-primary underline">
