@@ -51,6 +51,8 @@ export const STORY_GROUPS = [
       'nacimiento',
       'bebés',
       'cumpleaños',
+      // «La gran travesura de [Nombre]» (DECISIONS 402): un momento real de la familia.
+      'travesura',
     ],
     slugs: ['mi-primer-dia-de-clases'],
   },

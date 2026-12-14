@@ -116,6 +116,7 @@ describe('plantillas de prompts', () => {
     expect(anecdote).toContain('«Pintó un sol en la pared del pasillo porque estaba oscuro»');
     expect(anecdote).toContain('nunca de Martina');
     expect(anecdote).toContain('no lo cuentes como gracioso');
+    expect(anecdote).toContain('nunca se sube a escaleras');
     expect(anecdote).toContain('Cómo le dicen en casa: Tini');
     // Sin la travesura, el prompt no inventa una: queda como siempre.
     expect(buildStoryPrompt({ ...base, anecdote: true })).not.toContain('TODA la historia');
@@ -322,6 +323,21 @@ describe('escena de la portada', () => {
     expect(scene).toContain('Book cover illustration');
     expect(scene).not.toContain('Story world');
     expect(scene).not.toContain('title (');
+    expect(scene).not.toContain('real mischief');
+  });
+
+  it('«El día que…» muestra la travesura que contó la familia (DECISIONS 405)', () => {
+    const scene = coverScene(
+      'Tomás in the living room.',
+      'La gran travesura de Tomás',
+      null,
+      null,
+      null,
+      '  Decoró el arbolito con las medias de toda la familia ',
+    );
+    expect(scene).toContain('“Decoró el arbolito con las medias de toda la familia”');
+    expect(scene).toContain('never a different object or adventure');
+    expect(coverScene(undefined, 'x', null, null, null, '  ')).not.toContain('real mischief');
   });
 });
 

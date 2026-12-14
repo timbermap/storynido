@@ -262,7 +262,7 @@ const BRAND_CAST = {
       kid(
         'short curly brown hair',
         'light skin with rosy cheeks',
-        'a blue-and-white striped sweater and green trousers',
+        'a blue-and-white striped sweater, green trousers and brown sneakers',
         5,
         { skinTone: 'light', hairColor: 'light-brown', hairType: 'curly', glasses: true },
       ),
@@ -277,7 +277,7 @@ const BRAND_CAST = {
     ...kid(
       'straight dark-brown bob with bangs',
       'olive skin with freckles',
-      'a coral sweater and navy trousers',
+      'a coral sweater, navy trousers and white sneakers',
       6,
       { skinTone: 'medium', hairStyle: 'bangs' },
     ),
@@ -303,7 +303,7 @@ const BRAND_CAST = {
     ...kid(
       'light-brown hair in two tiny pigtails',
       'fair skin',
-      'ochre overalls over a white t-shirt',
+      'ochre overalls over a white t-shirt and small red shoes',
       2,
       { skinTone: 'very-light', hairColor: 'light-brown', hairStyle: 'pigtails' },
     ),
@@ -313,12 +313,18 @@ const BRAND_CAST = {
     he: false,
     age: 7,
     likes: ['los animales', 'pintar'],
-    ...kid('long black hair in two braids', 'medium-brown skin', 'a mint dress', 7, {
-      skinTone: 'brown',
-      hairColor: 'black',
-      hairLength: 'long',
-      hairStyle: 'two-braids',
-    }),
+    ...kid(
+      'long black hair in two braids',
+      'medium-brown skin',
+      'a mint dress, white socks and brown shoes',
+      7,
+      {
+        skinTone: 'brown',
+        hairColor: 'black',
+        hairLength: 'long',
+        hairStyle: 'two-braids',
+      },
+    ),
   },
 } as const;
 type CastKey = keyof typeof BRAND_CAST;
