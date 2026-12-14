@@ -450,6 +450,8 @@ export function narrativeRules(
       '- Un adulto cercano valida lo que siente («está bien necesitar un rato») y lo acompaña sin resolverlo por el protagonista.',
       '- Si hay una técnica (respirar, contar, apretar un almohadón), descríbela en pasos concretos con conteo y un estribillo corto que se repite al menos dos veces.',
       '- Si hay un refugio o un rincón, es un lugar al que se va para volver: el final muestra que el protagonista regresa a lo que estaba haciendo.',
+      // Revisión del loop 14 dic (DECISIONS 399): la mesa pedía cerrar con el logro, no con el estribillo.
+      '- La última página celebra lo que el protagonista logró, con una frase propia y concreta (por ejemplo «¡Lo lograste, Gael! Te quedaste quieto hasta el final»); si hay estribillo, puede sonar también en esa página, pero la última frase del libro es el logro, no el estribillo.',
       '- No uses la palabra «mágicamente» ni atajos mágicos: el cambio ocurre porque el protagonista hizo algo.',
     );
   } else {
