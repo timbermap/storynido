@@ -42,6 +42,7 @@ import {
   imageCheckFor,
   styleSheetFor,
   fillOutfitGaps,
+  sleepwearOnlyInBed,
   IMAGE_CONTRACT_CLAUSES,
   PREVIEW_ILLUSTRATED_PAGES,
   type BuyerReview,
@@ -1207,7 +1208,8 @@ Protagonist's look, for family resemblance: ${request.protagonistLook}.`
               ? `
 Protagonist's everyday outfit (the reference sheet): ${request.protagonistOutfit}. It is what the protagonist wears wherever it
 fits; plan a special outfit only where it does not fit (if it is already sleepwear, it fits bed and bedtime). Give every special
-outfit fixed colors and keep the text, the scenes and the outfits list in agreement.`
+outfit fixed colors and keep the text, the scenes and the outfits list in agreement. Prefer the everyday outfit: the illustrator
+copies the reference sheet, so every special outfit is a page that may come out in the wrong clothes.`
               : ''
           } One central place or object that recurs (a shelter, a ship, a lantern) is described once in continuityFacts with a fixed
 look, is always called by the same name, and is drawn the same way in every scene; repeat that fixed look word for word in the
@@ -1236,6 +1238,8 @@ Visual bible (English, fixed looks the illustrator repeats word for word):
   the place, weather or activity (in the water, in bed in pyjamas, in the rain, in the cold or snow, a sport, a costume or uniform the
   story names), each with a context and a fixed look suited to the protagonist's age. Never describe the everyday outfit, and never
   invent a uniform, costume or gear for a place (an academy, a mission, a trip) unless the story text says the protagonist puts it on.
+  Sleepwear only in bed: going to bed, asleep, a dream in bed or waking up in bed. A morning, a weekend or an evening around the house
+  (breakfast, playing, a mischief in the hallway) keeps the everyday outfit, and then neither the scene nor the text mentions pajamas.
   Empty array if none.
 - In each scene: props (names from props that appear in it), place (a name from places, or null), outfit (a context from outfits, or
   null for the everyday outfit) and shot (wide, medium, close-up or high angle, serving the beat; never the same shot three scenes in
@@ -1294,26 +1298,31 @@ ${request.prompt}${retryNote}`,
       props,
       places,
       outfits,
-      // Ropa sin huecos (DECISIONS 318).
-      scenes: fillOutfitGaps(
-        varyShots(
-          plan.scenes.map((scene, pageIndex) => ({
-            ...scene,
-            pageIndex,
-            personalDetail: scene.personalDetail ?? null,
-            wordless: request.age >= 3 && young ? Boolean(scene.wordless) : false,
-            props: (scene.props ?? []).filter((name) => known(props, name)),
-            place: scene.place && known(places, scene.place) ? scene.place : null,
-            outfit:
-              scene.outfit &&
-              outfits.some(
-                (item) => item.context.trim().toLowerCase() === scene.outfit?.trim().toLowerCase(),
-              )
-                ? scene.outfit
-                : null,
-            shot: scene.shot && SHOT_TYPES.includes(scene.shot) ? scene.shot : null,
-          })),
-        ),
+      // Ropa sin huecos (DECISIONS 318) y pijama solo en la cama (DECISIONS 407): va después, así
+      // un hueco entre dos escenas en pijama no la hereda si no está en la cama.
+      scenes: sleepwearOnlyInBed(
+        fillOutfitGaps(
+          varyShots(
+            plan.scenes.map((scene, pageIndex) => ({
+              ...scene,
+              pageIndex,
+              personalDetail: scene.personalDetail ?? null,
+              wordless: request.age >= 3 && young ? Boolean(scene.wordless) : false,
+              props: (scene.props ?? []).filter((name) => known(props, name)),
+              place: scene.place && known(places, scene.place) ? scene.place : null,
+              outfit:
+                scene.outfit &&
+                outfits.some(
+                  (item) =>
+                    item.context.trim().toLowerCase() === scene.outfit?.trim().toLowerCase(),
+                )
+                  ? scene.outfit
+                  : null,
+              shot: scene.shot && SHOT_TYPES.includes(scene.shot) ? scene.shot : null,
+            })),
+          ),
+        ).scenes,
+        outfits,
       ).scenes,
       usage,
     };

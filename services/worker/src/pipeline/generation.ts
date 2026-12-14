@@ -240,7 +240,9 @@ export interface QaLimits {
 export const DEFAULT_QA_LIMITS: QaLimits = {
   repairsPerPage: 2,
   minRepairsPerBook: 3,
-  repairShare: 0.3,
+  // La mitad de las páginas (DECISIONS 407; antes 0,3): en un libro de 10 páginas alcanzaba para
+  // redibujar una vez 4 de 11 imágenes, y la ropa, la gente de más o las letras quedaban.
+  repairShare: 0.5,
   repairBudgetUsdMicros: 1_500_000,
   concurrency: 4,
   bookReview: true,
@@ -374,6 +376,10 @@ export function placedLayout(
   return { ...layout, side: placement?.startsWith('top') ? 'top' : 'bottom' };
 }
 
+/** Quiénes se dibujan en una página del plan (DECISIONS 407). */
+export const ONLY_SCENE_PEOPLE =
+  'People: draw only the people this scene names (the main character and those in "Must be visible"); add no other clearly visible adult or child, not even in a doorway or behind a window. In a busy place (a school, a park, a party) everyone else stays small, far in the background and without detail.';
+
 /**
  * Escena de una página con lo que el plan pide ver y evitar. `layout`: el armado de la página
  * (pide la zona calma, el tercio que se funde en el papel o la ilustración entera).
@@ -393,6 +399,9 @@ function pageScene(
     ? ` Must be visible: ${scene.mustBeVisible.join(', ')}.`
     : '';
   const hidden = scene?.notVisible.length ? ` Do not show: ${scene.notVisible.join(', ')}.` : '';
+  // La gente justa (DECISIONS 407, Sofi entera: el redibujo de una página sumó un adulto que nadie
+  // pidió). Si el lugar está lleno de gente, el resto queda chico y lejos.
+  const people = scene ? ` ${ONLY_SCENE_PEOPLE}` : '';
   // Lo que no cambia entre páginas (objetos que se repiten, lugar) va en todas, con las mismas palabras.
   const continuity = scene?.continuityFacts.length
     ? ` Keep consistent with the other pages, drawn exactly the same way: ${scene.continuityFacts.join('; ')}.`
@@ -409,7 +418,7 @@ function pageScene(
   const calm = scene
     ? sceneNoteFor(layout ?? { kind: 'overlay', side: calmSideFor(scene.pageIndex) }, text)
     : '';
-  return `${prompt}${visible}${hidden}${continuity}${visuals}${outfit}${fix}${calm} No text, letters or words anywhere in the image.`;
+  return `${prompt}${visible}${hidden}${people}${continuity}${visuals}${outfit}${fix}${calm} No text, letters or words anywhere in the image.`;
 }
 
 /** Texto que se suma a la escena en cada reintento (1: ninguno). */

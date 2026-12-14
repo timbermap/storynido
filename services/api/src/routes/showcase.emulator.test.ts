@@ -162,7 +162,7 @@ describe('ejemplos de la mesa (DECISIONS 348)', () => {
     await db.doc('showcaseBooks/otra').set(preview({ storySlug: 'chau-panal' }));
     await db.doc('showcaseBooks/ingles').set(preview({ locale: 'en' }));
     await db.doc('showcaseBooks/pendiente').set(preview({ storySlug: 'hermano-mayor' }));
-    // Un libro viejo sin tipo es un libro completo: nunca sale como primeras páginas.
+    // Un libro viejo sin tipo es un libro completo: sale entero en la ficha de su cuento.
     const legacy: Partial<ShowcaseBook> = book({ storySlug: 'te-quiero-siempre' });
     delete legacy.kind;
     await db.doc('showcaseBooks/sin-tipo').set(legacy);
@@ -181,9 +181,12 @@ describe('ejemplos de la mesa (DECISIONS 348)', () => {
         anecdote: string | null;
       }[];
     }>();
-    // Las dos del dentista (la aprobada primero va primero), la de chau pañal; nunca la pendiente,
-    // la de otro idioma ni el libro viejo sin tipo.
-    expect(previews.map((item) => item.id)).toEqual(['vieja', 'nueva', 'otra']);
+    // Las dos del dentista (la aprobada primero va primero), la de chau pañal y el libro completo
+    // (sin tipo) en la ficha de su cuento (DECISIONS 406); nunca la pendiente ni la de otro idioma.
+    expect(previews.map((item) => item.id)).toEqual(['vieja', 'nueva', 'otra', 'sin-tipo']);
+    expect(previews.find((item) => item.id === 'sin-tipo')?.totalPages).toBe(
+      previews.find((item) => item.id === 'sin-tipo')?.pages.length,
+    );
     const dentista = previews.find((item) => item.id === 'nueva');
     expect(dentista?.totalPages).toBe(10);
     expect(dentista?.pages).toHaveLength(4);

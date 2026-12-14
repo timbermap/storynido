@@ -57,7 +57,7 @@ export default function ShowcasePage() {
     <>
       <PageHeader
         title="Ejemplos de la mesa"
-        text="Libros del golden set (chicos inventados) con nota de la mesa 4 o más, que el comprador compraría y sin fallas duras. Se muestran tal cual salieron, en la ficha de cada cuento y en «Cómo funciona». Las «Primeras páginas» (tapa y primeras páginas de un cuento, con un chico del elenco) se ven en «Hojeá las primeras páginas» de la ficha de su cuento apenas las aprobás."
+        text="Libros del golden set (chicos inventados) con nota de la mesa 4 o más, que el comprador compraría y sin fallas duras. Se muestran tal cual salieron, en la ficha de cada cuento y en «Cómo funciona». Apenas lo aprobás, cada libro se puede hojear en la ficha de su cuento: las «Primeras páginas» (tapa y primeras páginas, con un chico del elenco) terminan en un candado y los libros completos, en «Así termina el cuento». Si un chico tiene las dos versiones, se ve el libro completo."
       />
       {error && <Notice tone="error">{error}</Notice>}
       {actionError && <Notice tone="error">{actionError}</Notice>}
