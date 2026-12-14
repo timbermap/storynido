@@ -256,25 +256,33 @@
     },
     "audience": {
       "title": "Nossa proposta",
-      "subtitle": "A mesma magia, três formas de usar.",
+      "subtitle": "A foto vira o livro dele. Escolha para que você quer.",
+      "professionals": {
+        "title": "Profissionais",
+        "text": "Uma história para trabalhar medos, rotinas ou emoções com cada criança que você acompanha.",
+        "cta": "Saiba mais",
+        "forTitle": "Para profissionais",
+        "hook": "Histórias por objetivo · pronta em minutos",
+        "link": "Ver histórias para profissionais",
+        "bookTitle": "Sofía e a visita ao dentista"
+      },
       "families": {
         "title": "Famílias",
-        "text": "Uma história em que seu filho é o protagonista, para presentear ou ler juntos.",
+        "text": "Uma história só dela, para presentear ou ler juntos antes de dormir.",
         "cta": "Criar a história",
-        "forTitle": "Para famílias"
+        "forTitle": "Para famílias",
+        "hook": "Prévia grátis · ebook na hora",
+        "link": "Criar a história"
       },
       "events": {
         "title": "Celebrações",
-        "text": "A festa pronta: convite, decoração e uma história para cada convidado, com o seu filho como protagonista.",
+        "text": "Convite para WhatsApp, decoração e uma história de lembrança para cada convidado.",
         "cta": "Ver kits para celebrações",
         "artInvite": "Tomás faz 5 anos!",
-        "forTitle": "Para celebrações"
-      },
-      "professionals": {
-        "title": "Profissionais",
-        "text": "Histórias para cada criança que você acompanha, com coleções educativas.",
-        "cta": "Saiba mais",
-        "forTitle": "Para profissionais"
+        "forTitle": "Para celebrações",
+        "hook": "O convite é grátis antes de pagar",
+        "link": "Montar o kit da festa",
+        "bookTitle": "O aniversário de Tomás"
       },
       "illustrative": "Fotos e ilustrações de exemplo: as crianças não são clientes reais."
     },

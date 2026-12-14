@@ -256,25 +256,33 @@
     },
     "audience": {
       "title": "What we offer",
-      "subtitle": "The same magic, three ways to use it.",
+      "subtitle": "Their photo becomes their very own book. Choose what it's for.",
+      "professionals": {
+        "title": "Professionals",
+        "text": "A story to work on fears, routines or feelings with every child you support.",
+        "cta": "Learn more",
+        "forTitle": "For professionals",
+        "hook": "Stories by goal · ready in minutes",
+        "link": "See stories for professionals",
+        "bookTitle": "Sofía's Visit to the Dentist"
+      },
       "families": {
         "title": "Families",
-        "text": "A story where your child is the hero, to give or to read together.",
+        "text": "Their very own story, to give as a gift or read together at bedtime.",
         "cta": "Create their story",
-        "forTitle": "For families"
+        "forTitle": "For families",
+        "hook": "Free preview · instant ebook",
+        "link": "Create their story"
       },
       "events": {
         "title": "Celebrations",
-        "text": "The party, ready: invitation, decorations and a story for every guest, starring your child.",
+        "text": "WhatsApp invitation, decorations and a keepsake story for every guest.",
         "cta": "See celebration kits",
         "artInvite": "Tomás turns 5!",
-        "forTitle": "For celebrations"
-      },
-      "professionals": {
-        "title": "Professionals",
-        "text": "Stories for every child you support, with educational collections.",
-        "cta": "Learn more",
-        "forTitle": "For professionals"
+        "forTitle": "For celebrations",
+        "hook": "The invitation is free before you pay",
+        "link": "Build the party kit",
+        "bookTitle": "Tomás's Birthday"
       },
       "illustrative": "Sample photos and illustrations: these children are not real customers."
     },
