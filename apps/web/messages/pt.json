@@ -2016,6 +2016,10 @@
         "3": {
           "title": "Prévia grátis antes de pagar",
           "text": "Você vê a prévia da história sem pagar e só paga se quiser. Sem planos mensais nem mensalidades."
+        },
+        "4": {
+          "title": "Pacote consultório: {size} histórias por {price}",
+          "text": "{unit} cada, para usar em {months} meses."
         }
       },
       "pricingNote": "O desconto por volume é calculado com suas compras dos últimos dias; no impresso o teto é menor.",
@@ -2138,7 +2142,8 @@
       "madeExample": "Exemplo com Sofía, uma menina inventada.",
       "madeStory": "Minha visita ao dentista",
       "madeBook": "Sofía e sua visita ao dentista",
-      "personaExamplesNote": "São exemplos: cada história sai com o rosto e o nome ou apelido do seu paciente ou aluno."
+      "personaExamplesNote": "São exemplos: cada história sai com o rosto e o nome ou apelido do seu paciente ou aluno.",
+      "pricingPackCta": "Ver o pacote de {size} histórias"
     }
   },
   "Viewer": {
@@ -2295,7 +2300,8 @@
       "coupon": "Cupom {label}",
       "promotion": "Promoção {label}",
       "pro": "Desconto por volume {label}",
-      "bundle": "Desconto do kit completo {label}"
+      "bundle": "Desconto do kit completo {label}",
+      "pack": "História do seu pacote"
     },
     "shippingEta": "Frete (chega em {min} a {max} dias úteis)",
     "shippingTo": "Frete para {country} (chega em {min} a {max} dias úteis)",
@@ -2521,6 +2527,13 @@
       "error": "O PayPal não conseguiu processar o pagamento. Tente de novo ou com outro cartão.",
       "close": "Fechar",
       "declined": "Seu cartão foi recusado. Escolha outro cartão ou pague com PayPal."
+    },
+    "pack": {
+      "use": "Usar 1 história do meu pacote",
+      "left": "{remaining, plural, one {Resta # história} other {Restam # histórias}} de {size}. Vence em {date}.",
+      "confirm": "Confirmar com meu pacote",
+      "offer": "Faz várias histórias? <link>Pacote de {size} por {price}</link>, {unit} cada uma.",
+      "note": "Nada é cobrado agora: uma história sai do pacote."
     }
   },
   "Pro": {
@@ -3042,5 +3055,57 @@
     "limited": "Recebemos vários pedidos da sua conexão hoje. Tente de novo amanhã.",
     "alt": "Um livro infantil de capa dura em pé sobre uma mesa de madeira, com a lombada azul e as bordas das páginas à mostra.",
     "caption": "Imagem ilustrativa"
+  },
+  "Pack": {
+    "metaTitle": "Pacote consultório: 10 histórias personalizadas por US$ 99",
+    "metaDescription": "10 histórias em PDF com a criança como protagonista por US$ 99 (US$ 9,90 cada). Para terapeutas, professores e psicopedagogos. Use em 12 meses.",
+    "eyebrow": "Para consultórios e salas de aula",
+    "title": "{size} histórias personalizadas por {price}",
+    "subtitle": "{unit} cada história em PDF. Use quando quiser durante {months} meses, com cada criança que você acompanha.",
+    "compare": "Uma história avulsa custa a partir de {single}. Com o pacote, cada uma sai por {unit}.",
+    "loading": "Carregando…",
+    "signInTitle": "Entre para comprar o pacote",
+    "signInText": "O pacote fica na sua conta e é usado no pagamento de cada história.",
+    "buy": "Comprar o pacote · {price}",
+    "buyNote": "Pagamento único com cartão ou PayPal, em dólares. Sem assinatura.",
+    "error": "Não conseguimos iniciar o pagamento. Tente de novo.",
+    "paidTitle": "Pronto! Você tem {size} histórias no seu pacote.",
+    "paidText": "Crie uma história como sempre e, ao pagar, escolha “Usar 1 história do meu pacote”.",
+    "startFirst": "Criar a primeira",
+    "yourPacks": "Seus pacotes",
+    "row": "{remaining} de {size} histórias · vence em {date}",
+    "status": {
+      "active": "Ativo",
+      "used": "Usado",
+      "expired": "Vencido",
+      "refunded": "Reembolsado"
+    },
+    "howTitle": "Como funciona",
+    "how": {
+      "1": {
+        "title": "{size} histórias em PDF",
+        "text": "Cada uma com a criança como personagem, ilustrações e texto ajustado à idade e ao seu objetivo."
+      },
+      "2": {
+        "title": "{unit} cada",
+        "text": "Você paga o pacote uma vez. Cada história que você cria sai do pacote no pagamento, sem digitar o cartão de novo."
+      },
+      "3": {
+        "title": "Prévia grátis antes",
+        "text": "Você vê a prévia de cada história sem usar o pacote. Só usa quando gostar da história."
+      },
+      "4": {
+        "title": "Qualquer história do catálogo",
+        "text": "De Profissionais ou de Famílias, de qualquer tamanho. Não inclui o kit de Celebrações nem livros impressos."
+      }
+    },
+    "conditionsTitle": "Condições",
+    "conditions": {
+      "1": "O pacote vence {months} meses após a compra.",
+      "2": "Só pode ser usado com a sua conta: não se transfere nem se revende.",
+      "3": "Se uma história paga com o pacote for cancelada ou reembolsada, ela volta para o seu pacote.",
+      "4": "Se você ainda não usou nenhuma, devolvemos o pacote inteiro em até {days} dias: escreva pela Ajuda.",
+      "5": "O preço inclui impostos. Cobrado em dólares com cartão ou PayPal."
+    }
   }
 }

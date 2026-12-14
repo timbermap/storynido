@@ -3941,3 +3941,13 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 - **Mensajes cerrados:** la familia elige entre 3 textos, sin texto libre, así no hay nada que moderar.
 - **Medición:** campaña `carta-reyes` (`utm_source=imagen` con la dirección impresa, `whatsapp` con el mensaje), contada en el embudo semanal como lo compartido.
 - **Pendiente:** la versión paga (carta limpia para imprimir + mini cuento, US$4,99) necesita un producto que no sea un libro en el checkout; se propone aparte.
+
+## 404 — Pack consultorio: 10 cuentos en PDF por US$ 99 (14 dic)
+
+- **Por qué:** el estudio de mercado del 14 dic propuso un pack para profesionales, y Sebas aprobó el de 10 cuentos por US$ 99 (14 dic) aunque cada cuento (US$ 9,90) quede debajo del piso de 13,99 por ebook (DECISIONS 246). Es la única excepción al piso.
+- **Qué:** `PACK_OFFERS` (`consultorio-10`: 10 cuentos, US$ 99, vence a los 365 días, devolución completa en 14 días si no se usó ninguno). La colección `packs/{id}` guarda el saldo; solo la API la lee y la escribe.
+- **Compra:** página `/pack-consultorio` (`/practice-pack`, `/pacote-consultorio`) con el mismo PayPal embebido que un pedido. La referencia del cobro es `pack_<id>`: el webhook y la confirmación en la página activan el pack si el monto coincide (si no, alerta al admin y no se activa).
+- **Uso:** en el checkout de un cuento en PDF (Familias o Profesionales; no el kit de Celebraciones, ni impresos, ni otra copia) aparece «Usar 1 cuento de mi pack», marcado por defecto. El pedido queda en cero, con el libro descontado (`withPack`, motivo `pack`), sin cupón, y se confirma sin pasar por el cobrador (proveedor `pack`). El cuento se descuenta en la misma transacción que crea el pedido, del pack que vence antes.
+- **Devoluciones:** reembolsar desde el admin un pedido pagado con el pack devuelve el cuento al pack (auditado como `pack.release`). Un reembolso del pack en PayPal lo deja sin saldo; si ya se habían usado cuentos, avisa al admin.
+- **Números:** en el margen por producto y en el detalle del pedido, el ingreso de un cuento del pack es US$ 9,90 y la comisión, la parte que le toca del cobro del pack. Los packs aparecen en «Cobros PayPal» como `pack_<id>`.
+- **Profesionales:** el bloque de precios suma el pack con un botón a la página, y el checkout de una cuenta profesional sin pack lo menciona en una línea.

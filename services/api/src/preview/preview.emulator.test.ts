@@ -1715,6 +1715,7 @@ describe('checkout y pagos (fase 11)', () => {
       'reviews',
       'users',
       'printQuoteRequests',
+      'packs',
     ]) {
       await db.recursiveDelete(db.collection(name));
     }
@@ -2035,6 +2036,143 @@ describe('checkout y pagos (fase 11)', () => {
       'token-admin:admin',
     );
     expect(twice.statusCode).toBe(409);
+  });
+
+  it('pack de 10 cuentos: se compra, paga un cuento en PDF y el cuento vuelve si se reembolsa (DECISIONS 404)', async () => {
+    await approvedBook();
+    const get = (url: string, token = TOKEN) =>
+      app.inject({ method: 'GET', url, headers: auth(token) });
+    const offer = await app.inject({ method: 'GET', url: '/v1/packs/offer' });
+    expect(offer.statusCode).toBe(200);
+    expect(offer.json()).toMatchObject({
+      offers: [{ id: 'consultorio-10', size: 10, priceMinor: 9900, unitMinor: 990 }],
+    });
+
+    // Sin pack: el checkout no lo ofrece y no se puede usar.
+    const before = await post('/v1/checkout/quote', {
+      bookId: 'book-1',
+      format: 'digital',
+      country: 'MX',
+    });
+    expect(before.json<{ pack: unknown }>().pack).toBeNull();
+    expect((await checkout({ usePack: true })).statusCode).toBe(409);
+
+    const bought = await post('/v1/packs', { analyticsConsent: true });
+    expect(bought.statusCode).toBe(200);
+    const { packId, checkoutUrl } = bought.json<{ packId: string; checkoutUrl: string }>();
+    expect(checkoutUrl).toContain(`/es/pack-consultorio?pack=${packId}`);
+    // Pendiente de pago: todavía no aparece.
+    expect((await get('/v1/me/packs')).json<{ packs: unknown[] }>().packs).toEqual([]);
+
+    const paid = (id: string, amountMinor: number) => ({
+      id,
+      type: 'checkout.completed',
+      data: {
+        orderId: `pack_${packId}`,
+        sessionId: 'cs_pack',
+        paymentId: 'pay_pack',
+        amountMinor,
+        currency: 'USD',
+      },
+    });
+    // Lo cobrado no coincide: no se activa y avisa al admin.
+    await webhook(paid('evt_pack_bad', 100));
+    expect((await db.doc(`packs/${packId}`).get()).get('status')).toBe('pending_payment');
+    expect((await db.collection('adminAlerts').get()).size).toBe(1);
+
+    await webhook(paid('evt_pack', 9900));
+    const packs = (await get('/v1/me/packs')).json<{ packs: Record<string, unknown>[] }>().packs;
+    expect(packs).toMatchObject([{ id: packId, status: 'active', remaining: 10, usable: true }]);
+    expect(conversions.purchases).toContainEqual(
+      expect.objectContaining({ orderId: `pack_${packId}`, valueMinor: 9900 }),
+    );
+    // Otra cuenta no lo ve ni lo confirma.
+    expect(
+      (
+        await app.inject({
+          method: 'POST',
+          url: `/v1/packs/${packId}/confirm-payment`,
+          headers: auth('token-otra'),
+        })
+      ).statusCode,
+    ).toBe(404);
+
+    // El checkout lo ofrece y, usado, el cuento queda en cero.
+    const quote = await post('/v1/checkout/quote', {
+      bookId: 'book-1',
+      format: 'digital',
+      country: 'MX',
+      usePack: true,
+    });
+    expect(quote.json()).toMatchObject({
+      pack: { remaining: 10, size: 10 },
+      snapshot: { totalMinor: 0, discount: { reason: 'pack' } },
+    });
+    // El impreso no entra en el pack.
+    const print = await post('/v1/checkout/quote', {
+      bookId: 'book-1',
+      format: 'hardcover',
+      country: 'MX',
+      usePack: true,
+    });
+    expect(print.json<{ pack: unknown; snapshot: { totalMinor: number } }>()).toMatchObject({
+      pack: null,
+    });
+    expect(print.json<{ snapshot: { totalMinor: number } }>().snapshot.totalMinor).toBeGreaterThan(
+      0,
+    );
+
+    const res = await checkout({ usePack: true });
+    expect(res.statusCode).toBe(200);
+    const { orderId, checkoutUrl: orderUrl } = res.json<{ orderId: string; checkoutUrl: string }>();
+    expect(orderUrl).toContain(`/es/pedido/${orderId}`);
+    expect((await db.doc(`orders/${orderId}`).get()).data()).toMatchObject({
+      status: 'paid',
+      payment: { provider: 'pack' },
+      amounts: { totalMinor: 0 },
+      pack: { packId, unitMinor: 990 },
+    });
+    expect(events.events).toContainEqual(expect.objectContaining({ type: 'order.paid', orderId }));
+    expect((await db.doc(`packs/${packId}`).get()).get('remaining')).toBe(9);
+
+    // Reembolso del pedido desde el admin: no hay cobro, el cuento vuelve al pack.
+    const refund = await post(
+      `/v1/admin/orders/${orderId}/refund`,
+      { reason: 'Se equivocó de nombre' },
+      'token-admin:admin',
+    );
+    expect(refund.statusCode).toBe(200);
+    expect(refund.json<{ status: string }>().status).toBe('refunded');
+    expect((await db.doc(`packs/${packId}`).get()).get('remaining')).toBe(10);
+    expect(
+      (
+        await post(
+          `/v1/admin/orders/${orderId}/refund`,
+          { reason: 'Otra vez' },
+          'token-admin:admin',
+        )
+      ).statusCode,
+    ).toBe(409);
+    expect((await db.collection('auditLog').where('action', '==', 'pack.release').get()).size).toBe(
+      1,
+    );
+
+    // Reembolso del pack en PayPal: no se puede usar más.
+    await webhook({
+      id: 'evt_pack_refund',
+      type: 'refund.succeeded',
+      data: { paymentId: 'pay_pack', amountMinor: 9900 },
+    });
+    expect((await db.doc(`packs/${packId}`).get()).data()).toMatchObject({
+      status: 'refunded',
+      remaining: 0,
+    });
+    expect((await get('/v1/me/packs')).json<{ packs: unknown[] }>().packs).toMatchObject([
+      { id: packId, status: 'refunded', remaining: 0, usable: false },
+    ]);
+    // Otro libro ya no puede usarlo.
+    await approvedBook('book-2');
+    expect((await checkout({ bookId: 'book-2', usePack: true })).statusCode).toBe(409);
   });
 
   it('otra copia: mismo libro sin muestra nueva, solo impresa; un libro creado en digital no se reimprime', async () => {

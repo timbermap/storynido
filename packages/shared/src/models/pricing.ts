@@ -40,7 +40,7 @@ export const priceSnapshotSchema = z.object({
   subtotalMinor: z.number().int().nonnegative(),
   discount: z.object({
     minor: z.number().int().nonnegative(),
-    reason: z.enum(['coupon', 'promotion', 'pro', 'bundle']).nullable(),
+    reason: z.enum(['coupon', 'promotion', 'pro', 'bundle', 'pack']).nullable(),
     /** Código del cupón o nombre de la promoción. */
     label: z.string().nullable(),
   }),

@@ -25,6 +25,7 @@ import { addressSchema, bookStatusSchema } from '../models/commerce';
 import { KIT_PIECES, eventPricingSchema, kitSelectionSchema } from '../models/kit';
 import { accountTypeSchema, proProfileSchema } from '../models/users';
 import { pipelineStepSchema } from '../models/pipeline';
+import { PACK_OFFER_IDS, packStatusSchema } from '../models/packs';
 import { BOOK_PROGRESS_STAGES, GENERATION_KINDS } from '../models/generation-times';
 import { STORY_FONTS } from '../models/typography';
 import { QUOTE_ERRORS, priceSnapshotSchema } from '../models/pricing';
@@ -564,6 +565,8 @@ const checkoutItemBodySchema = z.object({
   couponCode: z.string().trim().toUpperCase().max(32).nullable().default(null),
   /** Eventos: piezas del kit y copias (digital). Sin kit, es un libro. */
   kit: kitSelectionSchema.nullable().default(null),
+  /** Pagar con un cuento del pack prepago (DECISIONS 404): el pedido queda en cero. */
+  usePack: z.boolean().default(false),
 });
 
 export const checkoutQuoteBodySchema = checkoutItemBodySchema.extend({
@@ -587,6 +590,14 @@ export const checkoutQuoteResponseSchema = z.object({
     .optional(),
   /** Moneda de referencia del país del pedido (el de envío, en un impreso). */
   local: z.object({ currency: currencySchema, rate: z.number().positive() }).nullish(),
+  /** Pack con cuentos que cubre este libro (DECISIONS 404): el checkout ofrece usarlo. */
+  pack: z
+    .object({
+      remaining: z.number().int().nonnegative(),
+      size: z.number().int().positive(),
+      validUntil: z.string(),
+    })
+    .nullish(),
 });
 
 /** Tarjetas impresas del kit (DECISIONS 140): un pedido aparte, de las piezas de un kit ya comprado. */
@@ -1131,6 +1142,38 @@ const trafficFunnelRowSchema = z.object({
 });
 
 /** Contrato compartido entre la API (Fastify) y los clientes (web, admin). */
+/** Oferta pública del pack de cuentos prepagos (DECISIONS 404). */
+export const packOfferSchema = z.object({
+  id: z.enum(PACK_OFFER_IDS),
+  size: z.number().int().positive(),
+  priceMinor: z.number().int().positive(),
+  unitMinor: z.number().int().positive(),
+  currency: z.literal('USD'),
+  validityDays: z.number().int().positive(),
+  refundDays: z.number().int().positive(),
+});
+
+export const publicPackSchema = z.object({
+  id: z.string(),
+  offerId: z.enum(PACK_OFFER_IDS),
+  status: packStatusSchema,
+  size: z.number().int().positive(),
+  remaining: z.number().int().nonnegative(),
+  priceMinor: z.number().int().positive(),
+  paidAt: z.string().nullable(),
+  validUntil: z.string().nullable(),
+  /** Se puede usar hoy (pagado, con cuentos y sin vencer). */
+  usable: z.boolean(),
+});
+
+export type PublicPack = z.infer<typeof publicPackSchema>;
+
+export const buyPackBodySchema = z.object({
+  offerId: z.enum(PACK_OFFER_IDS).default('consultorio-10'),
+  analyticsConsent: z.boolean().default(false),
+  siteLocale: localeSchema.nullable().default(null),
+});
+
 export const apiRoutes = {
   health: {
     method: 'GET',
@@ -2023,6 +2066,37 @@ export const apiRoutes = {
         })
         .nullable(),
     }),
+  },
+  packOffer: {
+    method: 'GET',
+    path: '/v1/packs/offer',
+    access: 'public',
+    summary: 'Pack de cuentos prepagos: cuántos cuentos, precio, vencimiento y devolución',
+    response: z.object({ offers: z.array(packOfferSchema) }),
+  },
+  myPacks: {
+    method: 'GET',
+    path: '/v1/me/packs',
+    access: 'user',
+    summary: 'Packs de la cuenta: cuentos que quedan y vencimiento',
+    response: z.object({ packs: z.array(publicPackSchema) }),
+  },
+  buyPack: {
+    method: 'POST',
+    path: '/v1/packs',
+    access: 'user',
+    summary: 'Compra un pack de cuentos: lo deja pendiente de pago y abre la sesión de pago',
+    body: buyPackBodySchema,
+    response: z.object({ packId: z.string(), checkoutUrl: z.string() }),
+  },
+  confirmPackPayment: {
+    method: 'POST',
+    path: '/v1/packs/:packId/confirm-payment',
+    access: 'user',
+    summary:
+      'Confirma el pago del pack aprobado en la página (PayPal embebido) sin esperar el webhook',
+    params: z.object({ packId: z.string().min(1) }),
+    response: publicPackSchema,
   },
   deleteAccount: {
     method: 'DELETE',

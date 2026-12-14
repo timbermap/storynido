@@ -186,7 +186,9 @@ export function registerAdminOrderRoutes(app: FastifyInstance): void {
     const costs = (data.costsUsdMicros ?? {}) as { ai?: number };
     const fx = await metrics.fx(utcDay());
     const currency = String(data.currency) as Currency;
-    const revenueUsd = toUsd(amounts.totalMinor, currency, fx);
+    // Pagado con el pack (DECISIONS 404): el ingreso es lo que vale ese cuento del pack.
+    const pack = data.pack as { unitMinor?: number; feeMinor?: number | null } | null | undefined;
+    const revenueUsd = toUsd(amounts.totalMinor + (pack?.unitMinor ?? 0), currency, fx);
     const taxUsd = toUsd(amounts.taxMinor, currency, fx);
     // Lo que gastó la IA de verdad: cada llamada (también reparaciones y rehechos de página) queda
     // en aiUsage con el pedido, igual que en la tabla de márgenes. `costsUsdMicros.ai` solo suma
@@ -206,7 +208,9 @@ export function registerAdminOrderRoutes(app: FastifyInstance): void {
     const feeUsd =
       typeof payment?.feeMinor === 'number'
         ? payment.feeMinor / 100
-        : estimatePaymentFeeUsd(revenueUsd, payment?.provider);
+        : typeof pack?.feeMinor === 'number'
+          ? pack.feeMinor / 100
+          : estimatePaymentFeeUsd(revenueUsd, payment?.provider);
     const round = (value: number) => Math.round(value * 100) / 100;
 
     const bookId = String(data.bookId);

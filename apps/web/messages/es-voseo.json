@@ -569,7 +569,10 @@
       "declined": "Tu tarjeta fue rechazada. Elegí otra tarjeta o pagá con PayPal."
     },
     "couponToggle": "¿Tenés un código?",
-    "couponPlaceholder": "Escribí tu código"
+    "couponPlaceholder": "Escribí tu código",
+    "pack": {
+      "offer": "¿Hacés varios cuentos? <link>Pack de {size} por {price}</link>, {unit} cada uno."
+    }
   },
   "Pro": {
     "activation": {
@@ -741,5 +744,25 @@
     "submit": "Avisame",
     "error": "No pudimos guardar tu correo. Probá de nuevo en un rato.",
     "limited": "Recibimos varios pedidos desde tu conexión hoy. Probá de nuevo mañana."
+  },
+  "Pack": {
+    "metaDescription": "10 cuentos en PDF con el niño como protagonista por US$ 99 (US$ 9,90 cada uno). Para psicopedagogas, fonoaudiólogas, docentes y terapeutas. Lo usás en 12 meses.",
+    "subtitle": "{unit} cada cuento en PDF. Lo usás cuando quieras durante {months} meses, con cada niño que acompañás.",
+    "signInTitle": "Ingresá para comprar el pack",
+    "buyNote": "Pagás una sola vez con tarjeta o PayPal, en dólares. Sin suscripción.",
+    "error": "No pudimos iniciar el pago. Intentá de nuevo.",
+    "paidTitle": "¡Listo! Tenés {size} cuentos en tu pack.",
+    "paidText": "Creá un cuento como siempre y, al pagar, elegí «Usar 1 cuento de mi pack».",
+    "how": {
+      "2": {
+        "text": "Pagás el pack una vez. Cada cuento que creás se descuenta del pack al pagarlo, sin volver a poner la tarjeta."
+      },
+      "3": {
+        "text": "Ves la vista previa de cada cuento sin gastar el pack. Solo lo usás cuando el cuento te gusta."
+      }
+    },
+    "conditions": {
+      "4": "Si todavía no usaste ninguno, te devolvemos el pack completo dentro de los {days} días: escribinos desde Ayuda."
+    }
   }
 }

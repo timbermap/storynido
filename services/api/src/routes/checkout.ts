@@ -85,6 +85,24 @@ export function registerCheckoutRoutes(app: FastifyInstance, checkout: CheckoutS
     checkout.confirmPayment(user(request).uid, (request.params as { orderId: string }).orderId),
   );
 
+  // Packs de cuentos prepagos (DECISIONS 404).
+  addRoute(app, apiRoutes.packOffer, {}, () => checkout.packs.offers());
+
+  addRoute(app, apiRoutes.myPacks, {}, (request) => checkout.packs.mine(user(request).uid));
+
+  addRoute(app, apiRoutes.buyPack, { appCheck: true }, (request) => {
+    const current = user(request);
+    return checkout.buyPack(
+      { uid: current.uid, email: current.email, anonymous: current.anonymous },
+      request.body as z.output<(typeof apiRoutes)['buyPack']['body']>,
+      origin(request),
+    );
+  });
+
+  addRoute(app, apiRoutes.confirmPackPayment, {}, (request) =>
+    checkout.confirmPack(user(request).uid, (request.params as { packId: string }).packId),
+  );
+
   addRoute(app, apiRoutes.adminRefundOrder, {}, (request) => {
     const current = user(request);
     return checkout.refund(
