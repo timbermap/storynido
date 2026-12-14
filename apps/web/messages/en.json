@@ -1365,7 +1365,16 @@
       "favorite": "What do they enjoy most?",
       "favoritePlaceholder": "Dancing in the kitchen on Sundays",
       "privacy": "Don't include last names, addresses, their school's name or other personal details.",
-      "skip": "Skip this step"
+      "skip": "Skip this step",
+      "tone": "How should the story feel?",
+      "toneHint": "It changes how the story is told, not the story or the lesson.",
+      "tones": {
+        "story": "As the story comes",
+        "funny": "Funnier",
+        "tender": "More tender",
+        "adventure": "More adventure",
+        "calm": "Calm, for bedtime"
+      }
     },
     "book": {
       "title": "Your book",

@@ -322,7 +322,8 @@
     "memories": {
       "title": "Hacelo realmente suyo",
       "subtitle": "Contanos algunos detalles reales y los convertimos en escenas del cuento. Todo es opcional.",
-      "moment": "¿Qué recuerdo o momento especial querés que aparezca?"
+      "moment": "¿Qué recuerdo o momento especial querés que aparezca?",
+      "tone": "¿Cómo querés que se sienta el cuento?"
     },
     "feedback": {
       "error": "No pudimos enviarlo. Intentalo de nuevo."

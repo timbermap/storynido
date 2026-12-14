@@ -1,4 +1,5 @@
 import type { BookEvent } from '../models/events';
+import type { StoryTone } from '../models/story-tone';
 import type { Locale } from '../i18n';
 import {
   avatarToSheet,
@@ -128,6 +129,41 @@ export interface StoryPromptInput {
   premise?: string | null;
   /** Cuento para dormir (etiqueta «dormir»): la energía baja y termina en la cama. */
   bedtime?: boolean;
+  /**
+   * Tono que eligió el adulto (DECISIONS 401), ya filtrado por la historia y la línea
+   * (`effectiveStoryTone`). `story` o sin valor: el tono propio de la historia.
+   */
+  tone?: StoryTone | null;
+}
+
+/**
+ * Cómo suena cada tono. Cambia el tono, nunca la idea de la historia, la enseñanza ni las reglas
+ * fijas. El humor es el de la serie de travesuras: con el protagonista, nunca de él (DECISIONS 400).
+ */
+const TONE_GUIDES: Record<Exclude<StoryTone, 'story'>, string> = {
+  funny: `Tono elegido por el adulto: DIVERTIDO. Que se ría en voz alta al menos tres veces: situaciones
+absurdas, exageraciones, sorpresas, sonidos graciosos y juegos de palabras simples para su edad. Nos
+reímos CON el protagonista, nunca de él: nada de burlas, apodos que lo ridiculicen ni que quede en
+vergüenza; ningún golpe, peligro ni lastimadura como chiste; nada de humor escatológico. Los adultos
+pueden ser graciosos, nunca torpes ni malhumorados. El final sigue siendo cálido.`,
+  tender: `Tono elegido por el adulto: TIERNO. Cálido y afectuoso: emociones nombradas con palabras simples,
+gestos de cariño de la familia que pidió el pedido (nunca de desconocidos), ritmo suave y un cierre
+que abraza. Sin dramatizar ni poner tristeza que la historia no tenga.`,
+  adventure: `Tono elegido por el adulto: CON MÁS AVENTURA. Más acción y suspenso apto para su edad: un desafío
+claro desde el principio, giros, alguna carrera contra el tiempo y un momento de «¿y ahora qué?».
+Nada que dé miedo de verdad, sin peligros reales ni violencia; el protagonista resuelve con su idea.`,
+  calm: `Tono elegido por el adulto: TRANQUILO, PARA DORMIR. Ritmo lento y frases suaves, la energía baja
+página a página, sin sustos, persecuciones ni ruidos fuertes. Imágenes de calma (luz tibia, respirar
+despacio) y un final en paz, idealmente acurrucado para dormir.`,
+};
+
+/** El bloque del tono para el planificador y el redactor (null = tono de la historia). */
+export function toneSection(tone: StoryTone | null | undefined): string {
+  if (!tone || tone === 'story') return '';
+  return `
+
+${TONE_GUIDES[tone]} El tono cambia cómo se cuenta: la idea de la historia, la enseñanza y las reglas
+de abajo no cambian.`;
 }
 
 /**
@@ -293,7 +329,7 @@ ${input.plan.promises
           : ''
       }`
     : '';
-  return `${body}${premiseSection}${memoriesSection}${eventSection}${goalSection}${practiceSection}${professionalSection}${planSection}
+  return `${body}${premiseSection}${memoriesSection}${toneSection(input.tone)}${eventSection}${goalSection}${practiceSection}${professionalSection}${planSection}
 
 Reglas obligatorias:
 - Escribe en ${language}.

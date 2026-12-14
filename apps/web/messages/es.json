@@ -1365,7 +1365,16 @@
       "favorite": "¿Qué es lo que más disfruta?",
       "favoritePlaceholder": "Bailar en la cocina los domingos",
       "privacy": "No incluyas apellidos, direcciones, el nombre de su escuela ni otros datos personales.",
-      "skip": "Saltar este paso"
+      "skip": "Saltar este paso",
+      "tone": "¿Cómo quieres que se sienta el cuento?",
+      "toneHint": "Cambia cómo se cuenta, no la historia ni la enseñanza.",
+      "tones": {
+        "story": "Como viene el cuento",
+        "funny": "Más divertido",
+        "tender": "Más tierno",
+        "adventure": "Más aventura",
+        "calm": "Tranquilo, para dormir"
+      }
     },
     "book": {
       "title": "Tu libro",

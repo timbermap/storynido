@@ -3913,3 +3913,13 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 - **Reglas:** reír con el chico, nunca de él; ningún peligro como chiste; adultos sin gritos ni vergüenza; la enseñanza se ve en la historia; solo el elenco inventado.
 - **Tapas:** tipográficas con la paleta de la marca y formas simples, sin IA, hasta tener las ilustraciones del elenco (pendiente del OK de gasto de Sebas).
 - Plan de la mesa: Claude Doc «Macanas con enseñanza: plan de redes y tráfico»; carpeta `redes/travesuras-2026-12/` en los archivos del proyecto.
+
+## 401 — Tono del cuento: «Como viene el cuento», más divertido, más tierno, más aventura o tranquilo para dormir (14 dic)
+
+- **Pedido de Sebas (14 dic):** sumar un tono al formulario («divertidos, macana, serio, aprendizaje, otros»). La mesa: «aprendizaje» ya es el paso Enseñanza; «macana» es un tipo de cuento («El día que…», la travesura real es toda la historia), no un tono; «serio» no se elige para un regalo.
+- **Qué:** `book.storyTone` (`STORY_TONES`: `story` por defecto, `funny`, `tender`, `adventure`, `calm`). En Familias es una fila de botones arriba del paso «Recuerdos», no un paso nuevo. El tono cambia cómo se cuenta; la idea de la historia, la enseñanza y las reglas fijas no cambian (`toneSection` en el prompt del planificador y del redactor).
+- **Qué historias lo aceptan (`storyTonesFor`):** duelo, tristeza, dormir, calma y regulación solo `story`, `tender` y `calm`; bebés sin `adventure`; Profesionales nunca elige tono (sus cuentos tienen que ser claros y literales). Si el tono guardado no corresponde, el libro usa el de la historia (`effectiveStoryTone`).
+- **Celebraciones:** no suma pregunta; el cuento sigue el tono que ya se elige para la invitación (dulce → tierno, aventurero → aventura; divertido deja el texto de siempre).
+- **«Tranquilo, para dormir»** activa las reglas del cuento para dormir (`bedtime`).
+- **Humor:** el de la serie de travesuras (DECISIONS 400): con el protagonista, nunca de él; ningún peligro ni lastimadura como chiste.
+- **Pendiente:** el juez del pedido todavía no controla el tono. Antes de producción se mide con 2 cuentos (cerca de US$1,50, con OK de Sebas).
