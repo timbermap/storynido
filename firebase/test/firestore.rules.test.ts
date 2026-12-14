@@ -600,6 +600,7 @@ describe('catálogo y configuración', () => {
     await seed('content/faq_es', { published: false });
     await seed('siteConfig/global', { mode: 'live' });
     await seed('coupons/BIENVENIDA', { active: true });
+    await seed('packs/p1', { ownerUid: 'alice', remaining: 10, status: 'active' });
     await seed('aiConfig/global', { textProvider: 'mock' });
     await seed('auditLog/a1', { action: 'test' });
     await seed('aiUsage/u1', { kind: 'story', costUsdMicros: 10 });
@@ -635,6 +636,14 @@ describe('catálogo y configuración', () => {
       await assertSucceeds(getDoc(doc(admin(), path)));
     }
     await assertFails(setDoc(doc(admin(), 'auditLog', 'a2'), { action: 'falso' }));
+  });
+
+  it('packs de cuentos: ni la dueña los lee ni los cambia desde el cliente (DECISIONS 404)', async () => {
+    await assertFails(getDoc(doc(alice(), 'packs', 'p1')));
+    await assertFails(updateDoc(doc(alice(), 'packs', 'p1'), { remaining: 99 }));
+    await assertFails(setDoc(doc(alice(), 'packs', 'p2'), { ownerUid: 'alice', remaining: 10 }));
+    await assertSucceeds(getDoc(doc(admin(), 'packs', 'p1')));
+    await assertFails(updateDoc(doc(admin(), 'packs', 'p1'), { remaining: 99 }));
   });
 
   it('uso y gasto de IA: solo lectura para admins; las cuotas no las ve nadie', async () => {

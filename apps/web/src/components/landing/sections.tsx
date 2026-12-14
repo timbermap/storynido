@@ -177,6 +177,7 @@ export function LandingChecklist({
   items,
   note,
   tone = 'white',
+  cta,
 }: {
   tone?: SectionTone;
   title: string;
@@ -184,6 +185,8 @@ export function LandingChecklist({
   /** `tag`: lo que aclara el estado de la pieza ("Disponible hoy", "Por cotización"). */
   items: { title: string; text?: string; tag?: { label: string; available: boolean } }[];
   note?: string;
+  /** Un enlace debajo de la lista (por ejemplo, «Ver el pack de 10 cuentos»). */
+  cta?: ReactNode;
 }) {
   return (
     <section className={cn(BAND[tone], 'py-20 lg:py-24')}>
@@ -236,6 +239,7 @@ export function LandingChecklist({
             </li>
           ))}
         </ul>
+        {cta && <div className="mt-8">{cta}</div>}
         {note && (
           <p className={cn('mt-8 max-w-2xl text-sm font-semibold', subtleTone(tone))}>{note}</p>
         )}

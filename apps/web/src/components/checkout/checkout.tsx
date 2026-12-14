@@ -8,6 +8,8 @@ import {
   TAX_ID_COUNTRIES,
   TAX_ID_REQUIRED_COUNTRIES,
   addressProblems,
+  PACK_OFFERS,
+  packUnitMinor,
   type Address,
   type BookFormat,
   type CountryCode,
@@ -130,9 +132,12 @@ export function Checkout({
   const [address, setAddress] = useState<AddressDraft>(EMPTY_ADDRESS);
   const [gift, setGift] = useState({ isGift: false, message: '' });
   const [coupon, setCoupon] = useState<string | null>(null);
+  // Pack de cuentos (DECISIONS 404): si la cuenta tiene uno que cubre este libro, se usa por defecto.
+  const [usePack, setUsePack] = useState(true);
   const [quote, setQuote] = useState<{
     snapshot: PriceSnapshot;
     couponError: string | null;
+    pack?: { remaining: number; size: number; validUntil: string } | null;
     availableFormats?: BookFormat[];
     formatPrices: { format: BookFormat; amountMinor: number }[];
     local: Offer['local'];
@@ -282,6 +287,7 @@ export function Checkout({
             country: orderCountry,
             quantity,
             couponCode: coupon,
+            usePack,
             sourceOrderId: reorderOf,
             shippingAddress: addressKey ? (JSON.parse(addressKey) as Address) : null,
           },
@@ -313,7 +319,22 @@ export function Checkout({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [bookId, format, quantity, orderCountry, coupon, reorderOf, signedIn, source, addressKey, t]);
+  }, [
+    bookId,
+    format,
+    quantity,
+    orderCountry,
+    coupon,
+    usePack,
+    reorderOf,
+    signedIn,
+    source,
+    addressKey,
+    t,
+  ]);
+  // El pack se ofrece solo si cubre lo que se está cotizando (cuento en PDF, no otra copia).
+  const packOffered = Boolean(quote?.pack) && !reorderOf;
+  const payWithPack = packOffered && usePack;
 
   async function pay() {
     setPaying(true);
@@ -323,7 +344,8 @@ export function Checkout({
         format,
         country: orderCountry,
         quantity,
-        couponCode: coupon,
+        couponCode: payWithPack ? null : coupon,
+        usePack: payWithPack,
         shippingAddress:
           shippingAddress && located
             ? { ...shippingAddress, placeId: located.placeId, pin: located.pin }
@@ -677,6 +699,32 @@ export function Checkout({
 
       <aside className="grid content-start gap-5 self-start rounded-2xl border bg-card p-6 lg:sticky lg:top-24">
         <h2 className="text-xl font-medium">{t('summaryTitle')}</h2>
+        {packOffered && quote?.pack && (
+          <label className="flex items-start gap-3 rounded-xl bg-mint-soft p-4 text-sm">
+            <input
+              type="checkbox"
+              checked={usePack}
+              onChange={(event) => {
+                setUsePack(event.target.checked);
+              }}
+              className="mt-0.5 size-4 accent-[var(--primary)]"
+            />
+            <span>
+              <span className="block font-semibold">{t('pack.use')}</span>
+              <span className="mt-0.5 block text-muted-foreground">
+                {t('pack.left', {
+                  remaining: quote.pack.remaining,
+                  size: quote.pack.size,
+                  date: new Intl.DateTimeFormat(locale, {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  }).format(new Date(quote.pack.validUntil)),
+                })}
+              </span>
+            </span>
+          </label>
+        )}
         {quote ? (
           <>
             <PriceSummary
@@ -720,9 +768,28 @@ export function Checkout({
             {t('calculating')}
           </p>
         )}
-        {quote && (
+        {quote && !payWithPack && (
           <CouponField id="coupon" coupon={coupon} error={quote.couponError} onApply={setCoupon} />
         )}
+        {/* Profesionales sin pack: el pack de 10 cuentos, solo para el PDF (DECISIONS 404). */}
+        {quote &&
+          !quote.pack &&
+          !reorderOf &&
+          format === 'digital' &&
+          pro?.accountType === 'professional' && (
+            <p className="text-sm text-muted-foreground">
+              {t.rich('pack.offer', {
+                size: PACK_OFFERS[0].size,
+                price: formatPrice(PACK_OFFERS[0].priceMinor, 'USD', locale, orderCountry),
+                unit: formatPrice(packUnitMinor(PACK_OFFERS[0]), 'USD', locale, orderCountry),
+                link: (chunks) => (
+                  <Link href="/pack" className="font-semibold text-primary underline">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+          )}
         {error && (
           <p role="alert" className="text-sm font-semibold text-destructive">
             {error}
@@ -743,10 +810,10 @@ export function Checkout({
           ) : (
             <Lock aria-hidden="true" />
           )}
-          {t('pay')}
+          {payWithPack ? t('pack.confirm') : t('pay')}
         </Button>
         <p className="text-xs text-muted-foreground">
-          {t('pricesUsd')} {t('payNote')}
+          {payWithPack ? t('pack.note') : `${t('pricesUsd')} ${t('payNote')}`}
         </p>
       </aside>
     </div>

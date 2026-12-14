@@ -177,6 +177,8 @@ export class MetricsService {
         const data = doc.data();
         const routing = data.printRouting as { totalCostUsdMinor?: number } | undefined;
         const amounts = (data.amounts ?? {}) as { totalMinor?: number; taxMinor?: number };
+        // Pagado con el pack (DECISIONS 404): el ingreso es lo que vale ese cuento del pack.
+        const pack = data.pack as { unitMinor?: number; feeMinor?: number | null } | null;
         const channel = typeof data.channel === 'string' ? data.channel : 'families';
         const snapshot = data.priceSnapshot as
           | { components?: { code: string }[]; discount?: { reason?: string | null } }
@@ -189,12 +191,17 @@ export class MetricsService {
           channel,
           country: String(data.country),
           currency: data.currency as Currency,
-          amounts: { totalMinor: amounts.totalMinor ?? 0, taxMinor: amounts.taxMinor ?? 0 },
+          amounts: {
+            totalMinor: (amounts.totalMinor ?? 0) + (pack?.unitMinor ?? 0),
+            taxMinor: amounts.taxMinor ?? 0,
+          },
           printCostUsdMinor: routing?.totalCostUsdMinor ?? null,
           paymentProvider: (data.payment as { provider?: string } | undefined)?.provider,
           ...(typeof (data.payment as { feeMinor?: unknown } | undefined)?.feeMinor === 'number'
             ? { paymentFeeUsdMinor: (data.payment as { feeMinor: number }).feeMinor }
-            : {}),
+            : typeof pack?.feeMinor === 'number'
+              ? { paymentFeeUsdMinor: pack.feeMinor }
+              : {}),
           product: metricsProductKey({
             channel,
             format:

@@ -382,6 +382,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Packs de cuentos prepagos (DECISIONS 404): saldo y pago solo por la API.
+    match /packs/{packId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     match /collections/{id} {
       allow read: if activeOrAdmin();
       allow write: if false;

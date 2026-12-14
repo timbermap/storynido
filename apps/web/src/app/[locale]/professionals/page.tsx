@@ -2,7 +2,7 @@ import { FreeCharacter } from '@/components/free-character/free-character';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { DEFAULT_PRO_DISCOUNTS, type Locale } from '@storynido/shared';
+import { DEFAULT_PRO_DISCOUNTS, PACK_OFFERS, packUnitMinor, type Locale } from '@storynido/shared';
 
 import { AuthLink } from '@/components/auth/auth-link';
 import { HeroArt } from '@/components/home/hero-photo';
@@ -20,6 +20,8 @@ import {
 import { PhotoPromise } from '@/components/landing/photo-promise';
 import { MadeToMeasure, PersonaGrid, madeExampleStory } from '@/components/professionals/personas';
 import { brand } from '@/lib/brand';
+import { formatPrice } from '@/lib/format';
+import { Link } from '@/i18n/navigation';
 import { localizedAlternates } from '@/lib/seo';
 import { lowestPrice } from '@/lib/offer';
 import { getOffer, getStories } from '@/lib/server/api';
@@ -55,6 +57,9 @@ export default async function ProfessionalsPage({ params }: Props) {
     getOffer(display.country, locale),
   ]);
   const price = lowestPrice(offer, locale, display.country, undefined, true);
+  const pack = PACK_OFFERS[0];
+  const packPrice = formatPrice(pack.priceMinor, 'USD', locale, display.country);
+  const packUnit = formatPrice(packUnitMinor(pack), 'USD', locale, display.country);
   // Descuentos por volumen (no hay suscripción): los escalones de fábrica de la cuenta.
   const [first, second, third] = DEFAULT_PRO_DISCOUNTS.tiers;
   const cta = (
@@ -115,8 +120,21 @@ export default async function ProfessionalsPage({ params }: Props) {
             }),
           },
           { title: t('pricing.3.title'), text: t('pricing.3.text') },
+          // Pack consultorio (DECISIONS 404): 10 cuentos por US$ 99.
+          {
+            title: t('pricing.4.title', { size: pack.size, price: packPrice }),
+            text: t('pricing.4.text', {
+              unit: packUnit,
+              months: Math.round(pack.validityDays / 30.4),
+            }),
+          },
         ]}
         note={t('pricingNote')}
+        cta={
+          <Link href="/pack" className={ctaClass}>
+            {t('pricingPackCta', { size: pack.size })}
+          </Link>
+        }
       />
       {/* «Cómo funciona» con el mismo bloque que las plantillas (Sebas, 13 Dic 2026). */}
       <section className="bg-mint-soft">

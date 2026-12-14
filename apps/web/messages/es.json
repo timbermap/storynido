@@ -2016,6 +2016,10 @@
         "3": {
           "title": "Pruebas gratis antes de pagar",
           "text": "Ves la vista previa del cuento sin pagar y solo pagas si lo quieres. Sin planes mensuales ni cuotas."
+        },
+        "4": {
+          "title": "Pack consultorio: {size} cuentos por {price}",
+          "text": "{unit} cada uno, para usar en {months} meses."
         }
       },
       "pricingNote": "El descuento por volumen se calcula con tus compras de los últimos días; en el impreso el tope es menor.",
@@ -2138,7 +2142,8 @@
       "madeExample": "Ejemplo con Sofía, una nena inventada.",
       "madeStory": "Mi visita al dentista",
       "madeBook": "Sofía y su visita al dentista",
-      "personaExamplesNote": "Son ejemplos: cada cuento sale con la cara y el nombre o alias de tu paciente o alumno."
+      "personaExamplesNote": "Son ejemplos: cada cuento sale con la cara y el nombre o alias de tu paciente o alumno.",
+      "pricingPackCta": "Ver el pack de {size} cuentos"
     }
   },
   "Viewer": {
@@ -2295,7 +2300,8 @@
       "coupon": "Cupón {label}",
       "promotion": "Promoción {label}",
       "pro": "Descuento por volumen {label}",
-      "bundle": "Descuento por kit completo {label}"
+      "bundle": "Descuento por kit completo {label}",
+      "pack": "Cuento de tu pack"
     },
     "shippingEta": "Envío (llega en {min} a {max} días hábiles)",
     "shippingTo": "Envío a {country} (llega en {min} a {max} días hábiles)",
@@ -2521,6 +2527,13 @@
       "error": "PayPal no pudo procesar el pago. Prueba de nuevo o con otra tarjeta.",
       "close": "Cerrar",
       "declined": "Tu tarjeta fue rechazada. Elige otra tarjeta o paga con PayPal."
+    },
+    "pack": {
+      "use": "Usar 1 cuento de mi pack",
+      "left": "Te {remaining, plural, one {queda # cuento} other {quedan # cuentos}} de {size}. Vence el {date}.",
+      "confirm": "Confirmar con mi pack",
+      "offer": "¿Haces varios cuentos? <link>Pack de {size} por {price}</link>, {unit} cada uno.",
+      "note": "No se cobra nada ahora: se descuenta un cuento del pack."
     }
   },
   "Pro": {
@@ -3042,5 +3055,57 @@
     "limited": "Recibimos varios pedidos desde tu conexión hoy. Inténtalo de nuevo mañana.",
     "alt": "Un libro infantil de tapa dura parado sobre una mesa de madera, con el lomo azul y el borde de las hojas a la vista.",
     "caption": "Imagen ilustrativa"
+  },
+  "Pack": {
+    "metaTitle": "Pack consultorio: 10 cuentos personalizados por US$ 99",
+    "metaDescription": "10 cuentos en PDF con el niño como protagonista por US$ 99 (US$ 9,90 cada uno). Para psicopedagogas, fonoaudiólogas, docentes y terapeutas. Lo usas en 12 meses.",
+    "eyebrow": "Para consultorios y aulas",
+    "title": "{size} cuentos personalizados por {price}",
+    "subtitle": "{unit} cada cuento en PDF. Lo usas cuando quieras durante {months} meses, con cada niño que acompañas.",
+    "compare": "Un cuento suelto cuesta desde {single}. Con el pack, cada uno sale {unit}.",
+    "loading": "Cargando…",
+    "signInTitle": "Ingresa para comprar el pack",
+    "signInText": "El pack queda en tu cuenta y se usa desde el pago de cada cuento.",
+    "buy": "Comprar el pack · {price}",
+    "buyNote": "Pagas una sola vez con tarjeta o PayPal, en dólares. Sin suscripción.",
+    "error": "No pudimos iniciar el pago. Intenta de nuevo.",
+    "paidTitle": "¡Listo! Tienes {size} cuentos en tu pack.",
+    "paidText": "Crea un cuento como siempre y, al pagar, elige «Usar 1 cuento de mi pack».",
+    "startFirst": "Crear el primero",
+    "yourPacks": "Tus packs",
+    "row": "{remaining} de {size} cuentos · vence el {date}",
+    "status": {
+      "active": "Activo",
+      "used": "Usado",
+      "expired": "Vencido",
+      "refunded": "Reembolsado"
+    },
+    "howTitle": "Cómo funciona",
+    "how": {
+      "1": {
+        "title": "{size} cuentos en PDF",
+        "text": "Cada uno con el niño como personaje, sus ilustraciones y el texto ajustado a su edad y a tu objetivo."
+      },
+      "2": {
+        "title": "{unit} cada uno",
+        "text": "Pagas el pack una vez. Cada cuento que creas se descuenta del pack al pagarlo, sin volver a poner la tarjeta."
+      },
+      "3": {
+        "title": "Vista previa gratis antes de usarlo",
+        "text": "Ves la vista previa de cada cuento sin gastar el pack. Solo lo usas cuando el cuento te gusta."
+      },
+      "4": {
+        "title": "Cualquier historia del catálogo",
+        "text": "De Profesionales o de Familias, de cualquier extensión. No incluye el kit de Celebraciones ni libros impresos."
+      }
+    },
+    "conditionsTitle": "Condiciones",
+    "conditions": {
+      "1": "El pack vence a los {months} meses de la compra.",
+      "2": "Se usa solo con tu cuenta: no se transfiere ni se revende.",
+      "3": "Si un cuento pagado con el pack se cancela o se reembolsa, el cuento vuelve a tu pack.",
+      "4": "Si todavía no usaste ninguno, te devolvemos el pack completo dentro de los {days} días: escríbenos desde Ayuda.",
+      "5": "El precio incluye impuestos. Se cobra en dólares con tarjeta o PayPal."
+    }
   }
 }

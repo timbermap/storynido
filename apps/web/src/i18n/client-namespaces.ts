@@ -31,4 +31,6 @@ export const CLIENT_NAMESPACES = [
   'Showcase',
   // Personaje gratis de la portada (components/free-character, DECISIONS 379).
   'FreeCharacter',
+  // Compra del pack de cuentos (components/pack, DECISIONS 404).
+  'Pack',
 ];

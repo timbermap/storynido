@@ -86,10 +86,16 @@ export function PaypalCheckoutDialog({
   orderId,
   checkoutUrl,
   onClose,
+  confirm,
+  onPaid,
 }: {
   orderId: string;
   checkoutUrl: string;
   onClose: () => void;
+  /** Otra compra que no es un pedido (el pack, DECISIONS 404): cómo se confirma el pago. */
+  confirm?: () => Promise<void>;
+  /** Y adónde se va después (por defecto, la página del pedido). */
+  onPaid?: () => void;
 }) {
   const t = useTranslations('Checkout.paypal');
   const locale = useLocale();
@@ -134,7 +140,8 @@ export function PaypalCheckoutDialog({
       setError(null);
       setState('confirming');
       try {
-        await api('confirmPayment', { params: { orderId } });
+        if (confirm) await confirm();
+        else await api('confirmPayment', { params: { orderId } });
       } catch (caught) {
         if (caught instanceof ApiError && caught.code === 'payment_declined') {
           // La tarjeta se aprobó pero se rechazó al cobrar: PayPal deja elegir otra sobre la misma
@@ -146,7 +153,8 @@ export function PaypalCheckoutDialog({
         }
         // Otro fallo de la confirmación inmediata: el webhook la hace igual, la página espera.
       }
-      router.push({ pathname: '/order/[orderId]', params: { orderId } });
+      if (onPaid) onPaid();
+      else router.push({ pathname: '/order/[orderId]', params: { orderId } });
     };
 
     loadSdk(locale)
@@ -192,7 +200,7 @@ export function PaypalCheckoutDialog({
       cancelled = true;
       for (const buttons of rendered) void buttons.close().catch(() => undefined);
     };
-  }, [token, orderId, router, t, locale]);
+  }, [token, orderId, router, t, locale, confirm, onPaid]);
 
   return createPortal(
     <div

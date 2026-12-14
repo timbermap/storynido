@@ -2016,6 +2016,10 @@
         "3": {
           "title": "Free previews before you pay",
           "text": "You see the story preview without paying and only pay if you want it. No monthly plans or fees."
+        },
+        "4": {
+          "title": "Practice pack: {size} stories for {price}",
+          "text": "{unit} each, to use within {months} months."
         }
       },
       "pricingNote": "The volume discount is based on your purchases over the last few days; for printed books the cap is lower.",
@@ -2138,7 +2142,8 @@
       "madeExample": "Example with Sofía, a made-up girl.",
       "madeStory": "My Visit to the Dentist",
       "madeBook": "Sofía's visit to the dentist",
-      "personaExamplesNote": "These are examples: each story comes with your patient’s or student’s face and name or alias."
+      "personaExamplesNote": "These are examples: each story comes with your patient’s or student’s face and name or alias.",
+      "pricingPackCta": "See the {size}-story pack"
     }
   },
   "Viewer": {
@@ -2295,7 +2300,8 @@
       "coupon": "Coupon {label}",
       "promotion": "Promotion {label}",
       "pro": "Volume discount {label}",
-      "bundle": "Full kit discount {label}"
+      "bundle": "Full kit discount {label}",
+      "pack": "Story from your pack"
     },
     "shippingEta": "Shipping (arrives in {min} to {max} business days)",
     "shippingTo": "Shipping to {country} (arrives in {min} to {max} business days)",
@@ -2521,6 +2527,13 @@
       "error": "PayPal couldn't process the payment. Try again or use another card.",
       "close": "Close",
       "declined": "Your card was declined. Choose another card or pay with PayPal."
+    },
+    "pack": {
+      "use": "Use 1 story from my pack",
+      "left": "{remaining, plural, one {# story} other {# stories}} left of {size}. Expires {date}.",
+      "confirm": "Confirm with my pack",
+      "offer": "Making several stories? <link>Pack of {size} for {price}</link>, {unit} each.",
+      "note": "Nothing is charged now: one story comes off your pack."
     }
   },
   "Pro": {
@@ -3042,5 +3055,57 @@
     "limited": "We've received several requests from your connection today. Please try again tomorrow.",
     "alt": "A hardcover children's book standing on a wooden table, with its navy spine and page edges showing.",
     "caption": "Illustrative image"
+  },
+  "Pack": {
+    "metaTitle": "Practice pack: 10 personalized stories for US$99",
+    "metaDescription": "10 PDF stories starring the child for US$99 (US$9.90 each). For therapists, teachers and tutors. Use them within 12 months.",
+    "eyebrow": "For practices and classrooms",
+    "title": "{size} personalized stories for {price}",
+    "subtitle": "{unit} per PDF story. Use them whenever you like for {months} months, with each child you support.",
+    "compare": "A single story starts at {single}. With the pack, each one is {unit}.",
+    "loading": "Loading…",
+    "signInTitle": "Sign in to buy the pack",
+    "signInText": "The pack stays in your account and you use it when paying for each story.",
+    "buy": "Buy the pack · {price}",
+    "buyNote": "One-time payment by card or PayPal, in US dollars. No subscription.",
+    "error": "We couldn’t start the payment. Please try again.",
+    "paidTitle": "Done! You have {size} stories in your pack.",
+    "paidText": "Create a story as usual and, at checkout, choose “Use 1 story from my pack”.",
+    "startFirst": "Create the first one",
+    "yourPacks": "Your packs",
+    "row": "{remaining} of {size} stories · expires {date}",
+    "status": {
+      "active": "Active",
+      "used": "Used up",
+      "expired": "Expired",
+      "refunded": "Refunded"
+    },
+    "howTitle": "How it works",
+    "how": {
+      "1": {
+        "title": "{size} PDF stories",
+        "text": "Each with the child as the character, illustrations and text adjusted to their age and your goal."
+      },
+      "2": {
+        "title": "{unit} each",
+        "text": "You pay for the pack once. Each story you create comes off the pack at checkout, without entering your card again."
+      },
+      "3": {
+        "title": "Free preview first",
+        "text": "You see each story’s preview without using the pack. You only use it when you like the story."
+      },
+      "4": {
+        "title": "Any story in the catalog",
+        "text": "Professionals or Families, any length. It doesn’t include the Celebrations kit or printed books."
+      }
+    },
+    "conditionsTitle": "Conditions",
+    "conditions": {
+      "1": "The pack expires {months} months after purchase.",
+      "2": "It can only be used with your account: it can’t be transferred or resold.",
+      "3": "If a story paid with the pack is cancelled or refunded, it goes back to your pack.",
+      "4": "If you haven’t used any yet, we refund the whole pack within {days} days: write to us from Help.",
+      "5": "The price includes taxes. Charged in US dollars by card or PayPal."
+    }
   }
 }

@@ -58,6 +58,8 @@ export const COLLECTIONS = {
   /** eventPricing/{país}: precio del kit de Eventos (diseño + licencia por pieza). */
   eventPricing: 'eventPricing',
   coupons: 'coupons',
+  /** packs/{packId}: packs de cuentos prepagos (DECISIONS 404, solo servidor). */
+  packs: 'packs',
   promotions: 'promotions',
   siteConfig: 'siteConfig',
   aiConfig: 'aiConfig',
