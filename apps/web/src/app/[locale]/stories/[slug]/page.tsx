@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, BookOpenText, Check, ShieldCheck, Truck } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, ChevronDown, ShieldCheck, Truck } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -18,7 +18,8 @@ import { ChristmasDeadline } from '@/components/stories/christmas-deadline';
 import { JsonLd } from '@/components/json-ld';
 import { FollowLinks } from '@/components/stories/follow-links';
 import { StickyCta } from '@/components/stories/sticky-cta';
-import { ShowcaseViewer, StoryPreviews } from '@/components/stories/showcase-book';
+import { ExampleBook } from '@/components/stories/example-book';
+import { ShowcaseViewer } from '@/components/stories/showcase-book';
 import { StoryCover } from '@/components/stories/story-cover';
 import { buttonVariants } from '@/components/ui/button';
 import { getPathname, Link } from '@/i18n/navigation';
@@ -36,6 +37,7 @@ import {
 } from '@/lib/server/api';
 import { getDisplayCountry } from '@/lib/server/request-context';
 import { absoluteUrl } from '@/lib/site';
+import { cn } from '@/lib/utils';
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -121,8 +123,10 @@ export default async function StoryPage({ params, searchParams }: Props) {
     showcase.find((book) => book.channel === (line ?? 'families')) ??
     showcase[0];
 
-  // «Hojeá las primeras páginas» (DECISIONS 405): los ejemplos aprobados de este cuento.
+  // «Hojeá las primeras páginas» (DECISIONS 405): los ejemplos aprobados de este cuento. Con
+  // ejemplo, el libro para hojear va en el lugar de la tapa del catálogo (DECISIONS 406).
   const storyPreviews = previews.filter((item) => item.storySlug === story.slug);
+  const hasPreviews = storyPreviews.length > 0;
 
   const amounts = offer?.formats.map((f) => f.amountMinor) ?? [];
   // Comparador: cada extensión que admite la historia, con sus páginas y en qué formatos sale.
@@ -195,28 +199,33 @@ export default async function StoryPage({ params, searchParams }: Props) {
         {line ? t(`backTo.${line}`) : t('back')}
       </Link>
 
-      <div className="mt-6 grid gap-8 md:grid-cols-[2fr_3fr] md:gap-14">
+      <div
+        className={cn(
+          'mt-6 grid gap-8 md:gap-14',
+          hasPreviews ? 'md:grid-cols-2 lg:grid-cols-[6fr_5fr]' : 'md:grid-cols-[2fr_3fr]',
+        )}
+      >
         <div className="md:sticky md:top-24 md:self-start">
-          <div className="mx-auto aspect-[3/4] w-full max-w-[14rem] overflow-hidden rounded-xl shadow-xl ring-1 ring-black/5 sm:max-w-sm">
-            <StoryCover
-              story={story}
-              line={line}
-              alt={story.title}
-              priority
-              sizes="(min-width: 768px) 24rem, 90vw"
-            />
-          </div>
-          {storyPreviews.length > 0 && (
-            <a
-              href="#hojear"
-              className={buttonVariants({
-                variant: 'outline',
-                className: 'mx-auto mt-4 flex w-fit',
-              })}
-            >
-              <BookOpenText className="size-4" aria-hidden="true" />
-              {tShowcase('previewButton')}
-            </a>
+          {hasPreviews ? (
+            <section id="hojear" aria-labelledby="preview-title" className="scroll-mt-28">
+              <h2 id="preview-title" className="sr-only">
+                {tShowcase('previewTitle')}
+              </h2>
+              <ExampleBook
+                previews={storyPreviews}
+                cta={<AuthLink {...createLink} className={buttonVariants({ size: 'sm' })} />}
+              />
+            </section>
+          ) : (
+            <div className="mx-auto aspect-[3/4] w-full max-w-[14rem] overflow-hidden rounded-xl shadow-xl ring-1 ring-black/5 sm:max-w-sm">
+              <StoryCover
+                story={story}
+                line={line}
+                alt={story.title}
+                priority
+                sizes="(min-width: 768px) 24rem, 90vw"
+              />
+            </div>
           )}
         </div>
 
@@ -248,41 +257,24 @@ export default async function StoryPage({ params, searchParams }: Props) {
             }
           />
 
-          {storyPreviews.length > 0 && (
-            <section
-              id="hojear"
-              aria-labelledby="preview-title"
-              className="grid scroll-mt-28 gap-3"
-            >
-              <h2 id="preview-title" className="text-xl font-medium">
-                {tShowcase('previewTitle')}
+          {/* Con ejemplo para hojear, las páginas ya muestran cómo empieza: sin otro fragmento. */}
+          {!hasPreviews && (
+            <section aria-labelledby="sample" className="rounded-xl border bg-card p-6 shadow-sm">
+              <h2
+                id="sample"
+                className="flex items-center gap-2 text-sm font-medium tracking-wide text-muted-foreground uppercase"
+              >
+                <BookOpen className="size-4" aria-hidden="true" />
+                {t('sample')}
               </h2>
-              <StoryPreviews
-                previews={storyPreviews}
-                cta={<AuthLink {...createLink} className={buttonVariants({ size: 'sm' })} />}
-              />
-              <p className="flex items-start gap-2 text-sm text-muted-foreground">
-                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
-                {tShowcase('previewNote')}
-              </p>
+              <blockquote className="mt-3 font-display text-xl leading-relaxed">
+                {story.excerpt}
+              </blockquote>
+              <p className="mt-3 text-sm text-muted-foreground">{t('sampleNote')}</p>
             </section>
           )}
 
-          <section aria-labelledby="sample" className="rounded-xl border bg-card p-6 shadow-sm">
-            <h2
-              id="sample"
-              className="flex items-center gap-2 text-sm font-medium tracking-wide text-muted-foreground uppercase"
-            >
-              <BookOpen className="size-4" aria-hidden="true" />
-              {t('sample')}
-            </h2>
-            <blockquote className="mt-3 font-display text-xl leading-relaxed">
-              {story.excerpt}
-            </blockquote>
-            <p className="mt-3 text-sm text-muted-foreground">{t('sampleNote')}</p>
-          </section>
-
-          {example && (
+          {example && !hasPreviews && (
             <section
               id="asi-queda"
               aria-labelledby="showcase-title"
@@ -363,62 +355,85 @@ export default async function StoryPage({ params, searchParams }: Props) {
             )
           )}
 
-          {line !== 'events' && lengthOptions.length > 1 && (
-            <section aria-labelledby="lengths">
-              <h2 id="lengths" className="text-xl font-medium">
-                {t('lengthsTitle')}
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">{t('lengthsText')}</p>
-              <ul className="mt-3 divide-y rounded-xl border bg-card">
-                {lengthOptions.map((option) => (
-                  <li
-                    key={option.length}
-                    className="grid gap-x-6 gap-y-2 px-5 py-4 sm:grid-cols-[1fr_auto] sm:items-center"
-                  >
-                    <div>
-                      <p className="flex flex-wrap items-baseline gap-x-3">
-                        <span className="font-semibold">{tLengths(`${option.length}.name`)}</span>
-                        <span className="text-sm text-muted-foreground">
-                          {t('pages', { count: option.pages })}
-                        </span>
-                      </p>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {tLengths(`${option.length}.text`)}
-                      </p>
-                    </div>
-                    {option.formats.length > 0 && (
-                      <ul
-                        aria-label={t('lengthFormats')}
-                        className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground/80 sm:flex-col sm:items-start sm:gap-y-0.5"
-                      >
-                        {option.formats.map((name) => (
-                          <li key={name} className="inline-flex items-center gap-1.5">
-                            <Check className="size-4 text-success" aria-hidden="true" />
-                            {name}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
+          {/* Extensiones y formatos plegados (DECISIONS 406): a la derecha quedan el cuento y el botón;
+              el resumen dice lo esencial sin abrirlo. */}
           {line !== 'events' && (
-            <FormatShowcase
-              printFormats={[...offered].filter((format) => format !== 'digital')}
-              headingLevel="h2"
-              headingClassName="text-xl font-medium"
-            />
-          )}
-
-          {/* El precio y el país de envío se ven en el creador y el pago; acá solo se avisa del envío. */}
-          {line !== 'events' && offer?.formats.some((format) => format.estimated) && (
-            <p className="flex items-start gap-2.5 text-sm text-muted-foreground">
-              <Truck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-              {t('shippingCalculated')}
-            </p>
+            <details className="group rounded-xl border bg-card">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 [&::-webkit-details-marker]:hidden">
+                <span>
+                  <span className="block font-semibold">{t('detailsTitle')}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {[
+                      pagesLabel(t, story.lengths, editorial),
+                      ...new Set(lengthOptions.flatMap((option) => option.formats)),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </span>
+                <ChevronDown
+                  className="size-5 shrink-0 text-muted-foreground transition group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <div className="grid gap-6 border-t px-5 py-5">
+                {lengthOptions.length > 1 && (
+                  <section aria-labelledby="lengths">
+                    <h3 id="lengths" className="font-semibold">
+                      {t('lengthsTitle')}
+                    </h3>
+                    <p className="mt-1 text-sm text-muted-foreground">{t('lengthsText')}</p>
+                    <ul className="mt-3 divide-y rounded-xl border bg-card">
+                      {lengthOptions.map((option) => (
+                        <li
+                          key={option.length}
+                          className="grid gap-x-6 gap-y-2 px-5 py-4 sm:grid-cols-[1fr_auto] sm:items-center"
+                        >
+                          <div>
+                            <p className="flex flex-wrap items-baseline gap-x-3">
+                              <span className="font-semibold">
+                                {tLengths(`${option.length}.name`)}
+                              </span>
+                              <span className="text-sm text-muted-foreground">
+                                {t('pages', { count: option.pages })}
+                              </span>
+                            </p>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                              {tLengths(`${option.length}.text`)}
+                            </p>
+                          </div>
+                          {option.formats.length > 0 && (
+                            <ul
+                              aria-label={t('lengthFormats')}
+                              className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground/80 sm:flex-col sm:items-start sm:gap-y-0.5"
+                            >
+                              {option.formats.map((name) => (
+                                <li key={name} className="inline-flex items-center gap-1.5">
+                                  <Check className="size-4 text-success" aria-hidden="true" />
+                                  {name}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                <FormatShowcase
+                  printFormats={[...offered].filter((format) => format !== 'digital')}
+                  headingLevel="h3"
+                  headingClassName="font-semibold"
+                />
+                {/* El precio y el país de envío se ven en el creador y el pago; acá solo se avisa del envío. */}
+                {offer?.formats.some((format) => format.estimated) && (
+                  <p className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                    <Truck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                    {t('shippingCalculated')}
+                  </p>
+                )}
+              </div>
+            </details>
           )}
 
           {line === 'events' && (

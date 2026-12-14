@@ -417,7 +417,8 @@
       "placeholder": "Escribe un nombre",
       "note": "Es un ejemplo: el dibujo es de nuestro personaje. Tu libro lleva a tu peque, con su propio dibujo.",
       "hint": "Escribe un nombre y verás todas las portadas con él."
-    }
+    },
+    "detailsTitle": "Extensiones y formato"
   },
   "Showcase": {
     "title": "Así queda un libro real",
@@ -430,14 +431,20 @@
     "howText": "Pedidos de prueba con niños inventados, tal cual salieron, sin retoques. Pasaron todos nuestros controles de calidad.",
     "seeBook": "Ver el libro completo",
     "previewTitle": "Hojea las primeras páginas",
-    "previewButton": "Hojear el cuento",
-    "previewText": "Así empieza este cuento con {name} ({age} años), un personaje inventado de StoryNido. El de tu hijo lleva su nombre, su cara y lo que más le gusta.",
-    "previewNote": "Páginas tal cual salieron, sin retoques. Pasaron nuestros controles de calidad y las aprobamos antes de mostrarlas.",
     "previewBadge": "Ejemplo",
     "previewRest": "{count, plural, one {Falta # página} other {Faltan # páginas}}: el resto se arma con tu hijo como protagonista",
     "previewPick": "Elige un ejemplo",
     "previewWith": "Con {name}",
-    "previewAnecdote": "Lo que contó la familia:"
+    "previewAnecdote": "Así se pidió este cuento:",
+    "exampleLabel": "Libro de ejemplo para hojear",
+    "exampleCaption": "Así salió con {name} ({age} años), un personaje inventado, sin retoques. El de tu hijo lleva su nombre, su cara y lo que más le gusta.",
+    "exampleCover": "Tapa",
+    "examplePage": "Página {number} de {total}",
+    "exampleRestLabel": "Páginas {from} a {total}",
+    "exampleEndLabel": "Fin",
+    "exampleEnd": "Así termina el cuento. El de tu hijo, con su nombre y su cara.",
+    "exampleZoom": "Ver en grande",
+    "exampleClose": "Cerrar"
   },
   "Formats": {
     "digital": "Ebook (PDF)",
