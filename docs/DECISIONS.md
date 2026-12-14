@@ -3923,3 +3923,13 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 - **«Tranquilo, para dormir»** activa las reglas del cuento para dormir (`bedtime`).
 - **Humor:** el de la serie de travesuras (DECISIONS 400): con el protagonista, nunca de él; ningún peligro ni lastimadura como chiste.
 - **Pendiente:** el juez del pedido todavía no controla el tono. Antes de producción se mide con 2 cuentos (cerca de US$1,50, con OK de Sebas).
+
+## 402 — «El día que…»: «La gran travesura de [Nombre]», la travesura real es toda la historia (14 dic)
+
+- **Idea de Sebas (14 dic):** la familia cuenta una travesura real («el día que Pepe hizo…») y se escribe un cuento entero alrededor. Hasta ahora el «momento especial» de «Recuerdos» solo sumaba una escena.
+- **Qué:** historia de catálogo `la-gran-travesura-de-nombre` (3 a 8 años, Familias, colección «Nuestros recuerdos») con la etiqueta `travesura` (`isMischiefStory`). Con esa etiqueta:
+  - En «Recuerdos» el momento pasa a ser obligatorio y se pregunta «¿Qué travesura hizo?» («¿Qué macana se mandó?» con voseo); no hay «Saltar este paso».
+  - El prompt (`anecdoteSection`) cuenta la travesura completa y donde pasó de verdad: la buena razón, el lío, la familia tranquila, el arreglo juntos y un final gracioso. Mismas reglas que DECISIONS 400; si la travesura real tuvo un peligro, no se cuenta como chiste.
+  - La muestra no arranca sin la travesura (error 422 antes de gastar IA).
+  - Tonos: el de la historia (divertido), más tierno o para dormir.
+- **Portada:** pendiente (`PENDING_COVER_SLUGS`): no se siembra hasta generarla con `generate-brand-images.ts` (Sofi en el pasillo con el sol pintado), que necesita el OK de gasto de Sebas y correr desde su Mac junto con `seed:cloud`.

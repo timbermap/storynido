@@ -1367,6 +1367,10 @@
       "privacy": "Don't include last names, addresses, their school's name or other personal details.",
       "skip": "Skip this step",
       "tone": "How should the story feel?",
+      "mischiefSubtitle": "This story is written from a real bit of mischief. Tell us about it and we will turn it into the whole story.",
+      "mischiefMoment": "What did they get up to? Tell us in 2 or 3 lines",
+      "mischiefPlaceholder": "Drew a giant sun on the hallway wall because it was too dark",
+      "mischiefHint": "We laugh with your child, never at them. If it involved any danger, we tell it without making it a joke.",
       "toneHint": "It changes how the story is told, not the story or the lesson.",
       "tones": {
         "story": "As the story comes",

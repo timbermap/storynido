@@ -1367,6 +1367,10 @@
       "privacy": "Não inclua sobrenomes, endereços, o nome da escola nem outros dados pessoais.",
       "skip": "Pular esta etapa",
       "tone": "Como você quer que a história seja?",
+      "mischiefSubtitle": "Esta história é escrita com uma travessura real do seu pequeno. Conte para nós e ela vira a história inteira.",
+      "mischiefMoment": "Que travessura ele fez? Conte em 2 ou 3 linhas",
+      "mischiefPlaceholder": "Desenhou um sol gigante na parede do corredor porque estava escuro",
+      "mischiefHint": "Rimos com o seu pequeno, nunca dele. Se a travessura teve algum perigo, contamos sem fazer piada.",
       "toneHint": "Muda o jeito de contar, não a história nem o ensinamento.",
       "tones": {
         "story": "Como a história é",

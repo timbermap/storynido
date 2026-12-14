@@ -101,6 +101,26 @@ describe('plantillas de prompts', () => {
     expect(buildStoryPrompt({ ...base, tone: 'calm' })).toContain('TRANQUILO, PARA DORMIR');
   });
 
+  it('«El día que…»: la travesura del momento especial es toda la trama (DECISIONS 402)', () => {
+    const memories = {
+      moment: 'Pintó un sol en la pared del pasillo porque estaba oscuro',
+      companion: null,
+      nickname: 'Tini',
+      favorite: null,
+    };
+    const normal = buildStoryPrompt({ ...base, memories });
+    expect(normal).toContain('Detalles reales de la familia');
+    expect(normal).not.toContain('es TODA la historia');
+    const anecdote = buildStoryPrompt({ ...base, memories, anecdote: true });
+    expect(anecdote).toContain('La travesura real que contó la familia es TODA la historia');
+    expect(anecdote).toContain('«Pintó un sol en la pared del pasillo porque estaba oscuro»');
+    expect(anecdote).toContain('nunca de Martina');
+    expect(anecdote).toContain('no lo cuentes como gracioso');
+    expect(anecdote).toContain('Cómo le dicen en casa: Tini');
+    // Sin la travesura, el prompt no inventa una: queda como siempre.
+    expect(buildStoryPrompt({ ...base, anecdote: true })).not.toContain('TODA la historia');
+  });
+
   it('el texto usa la ropa del dibujo y no inventa otra (DECISIONS 347)', () => {
     expect(buildStoryPrompt(base)).not.toContain('La ropa de');
     const prompt = buildStoryPrompt({ ...base, protagonistOutfit: 'pale blue pajamas' });

@@ -1367,6 +1367,10 @@
       "privacy": "No incluyas apellidos, direcciones, el nombre de su escuela ni otros datos personales.",
       "skip": "Saltar este paso",
       "tone": "¿Cómo quieres que se sienta el cuento?",
+      "mischiefSubtitle": "Este cuento se escribe con una travesura real de tu peque. Cuéntanosla y la convertimos en toda la historia.",
+      "mischiefMoment": "¿Qué travesura hizo? Cuéntala en 2 o 3 líneas",
+      "mischiefPlaceholder": "Pintó un sol gigante en la pared del pasillo porque estaba oscuro",
+      "mischiefHint": "Nos reímos con tu peque, nunca de él. Si la travesura tuvo algún peligro, la contamos sin hacer chiste.",
       "toneHint": "Cambia cómo se cuenta, no la historia ni la enseñanza.",
       "tones": {
         "story": "Como viene el cuento",
