@@ -428,7 +428,16 @@
     "coverAlt": "Capa de «{title}»",
     "pageAlt": "Página {number}: {text}",
     "howText": "Pedidos de teste com crianças inventadas, exatamente como saíram, sem retoques. Passaram por todos os nossos controles de qualidade.",
-    "seeBook": "Ver o livro completo"
+    "seeBook": "Ver o livro completo",
+    "previewTitle": "Folheie as primeiras páginas",
+    "previewButton": "Folhear a história",
+    "previewText": "Assim começa esta história com {name} ({age} anos), um personagem inventado da StoryNido. No livro do seu filho, o protagonista tem o nome, o rosto e o que ele mais gosta.",
+    "previewNote": "Páginas exatamente como saíram, sem retoques. Passaram pelos nossos controles de qualidade e as aprovamos antes de mostrar.",
+    "previewBadge": "Exemplo",
+    "previewRest": "{count, plural, one {Falta # página} other {Faltam # páginas}}: o resto é feito com o seu filho como protagonista",
+    "previewPick": "Escolha um exemplo",
+    "previewWith": "Com {name}",
+    "previewAnecdote": "O que a família contou:"
   },
   "Formats": {
     "digital": "Ebook (PDF)",

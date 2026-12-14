@@ -22,6 +22,13 @@
  * corrida anterior (`<caso>-v1-lamina.webp`) y no las vuelve a dibujar.
  *
  * Regla de la mesa: cada fallo nuevo que se escapa suma un caso acá, una cláusula y un test.
+ *
+ * Primeras páginas (DECISIONS 405): --set primeras corre los pedidos de PREVIEW_CASES (el chico del
+ * elenco de la tapa de cada cuento) y dibuja PREVIEW_PAGES páginas; después showcase:import
+ * --primeras-paginas los sube para «Hojeá las primeras páginas» de la ficha de cada cuento.
+ *
+ *   pnpm eval:pedidos --set primeras                              # estima los 10 cuentos
+ *   pnpm eval:pedidos --set primeras --only primeras-mi-visita-al-dentista --yes
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -29,6 +36,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import {
+  PREVIEW_PAGES,
   CHARACTER_REFERENCE_SCENE,
   CONTRACT_CLAUSES,
   DEFAULT_EDITORIAL_CONFIG,
@@ -94,18 +102,22 @@ import sharp from 'sharp';
 import {
   SEED_DRAFT_STORIES,
   SEED_NEW_STORIES,
+  SEED_PENDING_COVER_STORIES,
   SEED_PRO_STORIES,
   SEED_STORIES,
   SEED_STYLES,
 } from '../../../firebase/seed-data/catalog';
 import { VertexClient, VertexImageProvider, VertexTextProvider } from '../src/gcp/vertex';
 import { composePage } from '../src/compose-page';
-import { CASES, orderSummary } from './pedidos-cases';
+import { CASES, PREVIEW_CASES, orderSummary } from './pedidos-cases';
 
 const { values } = parseArgs({
   options: {
     only: { type: 'string' },
-    pages: { type: 'string', default: '3' },
+    /** golden (los fallos y una muestra de cada línea) o primeras (DECISIONS 405). */
+    set: { type: 'string', default: 'golden' },
+    /** Sin --pages: 3 en el golden set, PREVIEW_PAGES en primeras. */
+    pages: { type: 'string' },
     budget: { type: 'string', default: '8' },
     images: { type: 'boolean', default: true },
     'no-images': { type: 'boolean', default: false },
@@ -130,9 +142,21 @@ if (values.project.startsWith('timbermap')) {
   process.exit(1);
 }
 
+if (values.set !== 'golden' && values.set !== 'primeras') {
+  console.error('--set acepta: golden, primeras');
+  process.exit(1);
+}
+const preview = values.set === 'primeras';
+const source = preview ? PREVIEW_CASES : CASES;
 const ids = values.only?.split(',');
-const cases = ids ? CASES.filter((item) => ids.includes(item.id)) : CASES;
-const stories = [...SEED_STORIES, ...SEED_NEW_STORIES, ...SEED_PRO_STORIES, ...SEED_DRAFT_STORIES];
+const cases = ids ? source.filter((item) => ids.includes(item.id)) : source;
+const stories = [
+  ...SEED_STORIES,
+  ...SEED_NEW_STORIES,
+  ...SEED_PRO_STORIES,
+  ...SEED_DRAFT_STORIES,
+  ...SEED_PENDING_COVER_STORIES,
+];
 const unknown = cases.filter(
   (item) =>
     !stories.some((story) => story.slug === item.story) ||
@@ -144,7 +168,7 @@ if (unknown.length > 0) {
 }
 
 const withImages = values.images && !values['no-images'];
-const pagesToDraw = Number(values.pages);
+const pagesToDraw = Number(values.pages ?? (preview ? PREVIEW_PAGES : 3));
 const runs = Math.max(1, Math.floor(Number(values.runs)) || 1);
 const withRedraw = values.redraw && !values['no-redraw'];
 const ARMS = ['base', 'ficha'] as const;

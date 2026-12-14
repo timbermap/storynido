@@ -238,3 +238,207 @@ export function orderSummary(testCase: PedidoCase, storyTitle: string, styleName
     .filter(Boolean)
     .join('\n');
 }
+
+/** Un rasgo que siempre se dibuja (los anteojos rojos de Tomás). */
+const withFeature = (
+  base: Pick<PedidoCase, 'sheet' | 'traits'>,
+  feature: string,
+): Pick<PedidoCase, 'sheet' | 'traits'> => ({
+  ...base,
+  sheet: { ...base.sheet, distinctiveFeatures: [...base.sheet.distinctiveFeatures, feature] },
+});
+
+/**
+ * Elenco de la marca (DECISIONS 157): los chicos inventados de las tapas del catálogo, con la misma
+ * descripción que generate-brand-images. Nunca chicos ni fotos reales.
+ */
+const BRAND_CAST = {
+  tomas: {
+    name: 'Tomás',
+    he: true,
+    age: 5,
+    likes: ['los cohetes', 'los dinosaurios'],
+    ...withFeature(
+      kid(
+        'short curly brown hair',
+        'light skin with rosy cheeks',
+        'a blue-and-white striped sweater and green trousers',
+        5,
+        { skinTone: 'light', hairColor: 'light-brown', hairType: 'curly', glasses: true },
+      ),
+      'round red glasses',
+    ),
+  },
+  martina: {
+    name: 'Martina',
+    he: false,
+    age: 6,
+    likes: ['dibujar', 'los gatos'],
+    ...kid(
+      'straight dark-brown bob with bangs',
+      'olive skin with freckles',
+      'a coral sweater and navy trousers',
+      6,
+      { skinTone: 'medium', hairStyle: 'bangs' },
+    ),
+  },
+  benja: {
+    name: 'Benja',
+    he: true,
+    age: 4,
+    likes: ['los autitos', 'la pelota'],
+    ...kid(
+      'short black coily hair',
+      'warm dark-brown skin',
+      'a mustard t-shirt, blue jeans and red sneakers',
+      4,
+      { skinTone: 'deep', hairColor: 'black', hairLength: 'very-short', hairType: 'coily' },
+    ),
+  },
+  lola: {
+    name: 'Lola',
+    he: false,
+    age: 2,
+    likes: ['los patitos', 'las burbujas'],
+    ...kid(
+      'light-brown hair in two tiny pigtails',
+      'fair skin',
+      'ochre overalls over a white t-shirt',
+      2,
+      { skinTone: 'very-light', hairColor: 'light-brown', hairStyle: 'pigtails' },
+    ),
+  },
+  sofi: {
+    name: 'Sofi',
+    he: false,
+    age: 7,
+    likes: ['los animales', 'pintar'],
+    ...kid('long black hair in two braids', 'medium-brown skin', 'a mint dress', 7, {
+      skinTone: 'brown',
+      hairColor: 'black',
+      hairLength: 'long',
+      hairStyle: 'two-braids',
+    }),
+  },
+} as const;
+type CastKey = keyof typeof BRAND_CAST;
+
+/** Lo que pide cada cuento de «Primeras páginas» además del protagonista. */
+interface PreviewStory {
+  story: string;
+  /** El chico de la tapa del catálogo (STORY_CAST); los de Profesionales no tienen tapa del elenco. */
+  cast: CastKey;
+  channel: Channel;
+  /** Edades del cuento: el chico del elenco se ajusta a ellas. */
+  ages: readonly [number, number];
+  /** La edad con que lo dibuja la tapa del catálogo, si no es la del elenco. */
+  age?: number;
+  /** Para dos ejemplos del mismo cuento (dos travesuras distintas). */
+  variant?: string;
+  goal?: string;
+  memories?: Partial<Memories>;
+}
+
+/**
+ * «Hojeá las primeras páginas» (DECISIONS 405). Primero «La gran travesura» con dos travesuras de la
+ * serie de redes (Sebas, 14 dic: «La gran travesura, con 2 ejemplos»): la anécdota real que cuenta la
+ * familia es toda la historia (DECISIONS 402). Después, los de Profesionales (el pack consultorio) y
+ * los de temporada; cada uno se dibuja solo con el OK de gasto de Sebas (--only). El estilo es el de
+ * las tapas del catálogo.
+ */
+export const PREVIEW_STORIES: readonly PreviewStory[] = [
+  {
+    story: 'la-gran-travesura-de-nombre',
+    variant: 'tomas',
+    cast: 'tomas',
+    channel: 'families',
+    ages: [3, 8],
+    memories: {
+      moment:
+        'En Navidad faltaban adornos y decoró el arbolito con las medias de toda la familia; la de papá quedó arriba, como estrella',
+    },
+  },
+  {
+    story: 'la-gran-travesura-de-nombre',
+    variant: 'sofi',
+    cast: 'sofi',
+    channel: 'families',
+    ages: [3, 8],
+    age: 6,
+    memories: {
+      moment:
+        'Un domingo dibujó con crayones un sol gigante en la pared del pasillo para que la casa estuviera más alegre',
+    },
+  },
+  {
+    story: 'mi-visita-al-dentista',
+    cast: 'martina',
+    channel: 'professionals',
+    ages: [3, 8],
+    goal: 'conocer el consultorio y los pasos de la consulta antes de ir',
+  },
+  {
+    story: 'voy-al-medico-y-me-vacunan',
+    cast: 'tomas',
+    channel: 'professionals',
+    ages: [3, 9],
+    goal: 'anticipar una consulta y una vacuna',
+  },
+  {
+    story: 'el-jardin-de-las-emociones',
+    cast: 'sofi',
+    channel: 'professionals',
+    ages: [3, 9],
+    goal: 'reconocer y nombrar lo que siente',
+  },
+  {
+    story: 'esperar-mi-turno',
+    cast: 'benja',
+    channel: 'professionals',
+    ages: [3, 7],
+    goal: 'esperar su turno con calma',
+  },
+  { story: 'el-volcan-del-enojo', cast: 'sofi', channel: 'families', ages: [3, 5] },
+  { story: 'mi-primer-dia-de-clases', cast: 'martina', channel: 'families', ages: [3, 5] },
+  { story: 'hermano-mayor', cast: 'benja', channel: 'families', ages: [3, 5] },
+  { story: 'la-navidad-de-nombre', cast: 'lola', channel: 'families', ages: [1, 4] },
+  {
+    story: 'el-rincon-de-la-calma',
+    cast: 'tomas',
+    channel: 'professionals',
+    ages: [4, 8],
+    goal: 'encontrar la calma cuando algo lo desborda',
+  },
+  { story: 'aventura-espacial', cast: 'tomas', channel: 'families', ages: [3, 5] },
+];
+
+/** Estilo de las tapas del catálogo (gouache editorial): las páginas se ven como la tapa. */
+const PREVIEW_STYLE = 'gouache-editorial';
+
+/** El pedido de «Primeras páginas» de un cuento: el chico del elenco, con la edad del cuento. */
+export function previewCase(item: PreviewStory): PedidoCase {
+  const cast = BRAND_CAST[item.cast];
+  const age = Math.min(item.ages[1], Math.max(item.ages[0], item.age ?? cast.age));
+  return {
+    id: `primeras-${item.story}${item.variant ? `-${item.variant}` : ''}`,
+    covers: `Primeras páginas de «${item.story}» con ${cast.name} (DECISIONS 405)`,
+    channel: item.channel,
+    story: item.story,
+    style: PREVIEW_STYLE,
+    name: cast.name,
+    he: cast.he,
+    age,
+    country: 'MX',
+    likes: [...cast.likes],
+    ...(item.goal ? { goal: item.goal } : {}),
+    ...(item.memories ? { memories: item.memories } : {}),
+    sheet: { ...cast.sheet, apparentAge: `about ${String(age)} years old` },
+    traits: cast.traits,
+  };
+}
+
+export const PREVIEW_CASES: PedidoCase[] = PREVIEW_STORIES.map(previewCase);
+
+/** Un pedido del golden set o de «Primeras páginas» por su id. */
+export const findCase = (id: string): PedidoCase | undefined =>
+  [...CASES, ...PREVIEW_CASES].find((item) => item.id === id);

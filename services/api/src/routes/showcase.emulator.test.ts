@@ -17,6 +17,7 @@ const ADMIN = 'token-admin:admin';
 type App = Awaited<ReturnType<typeof createTestApp>>['app'];
 
 const book = (overrides: Partial<ShowcaseBook> = {}): ShowcaseBook => ({
+  kind: 'book',
   storySlug: 'el-sonido-escondido',
   channel: 'professionals',
   locale: 'es',
@@ -139,5 +140,83 @@ describe('ejemplos de la mesa (DECISIONS 348)', () => {
     expect(body.approvedByLocale).toEqual({ es: 1 });
     expect(body.books).toHaveLength(2);
     expect((await app.inject({ method: 'GET', url: '/v1/admin/showcase' })).statusCode).toBe(401);
+  });
+
+  it('las primeras páginas se ven por cuento, varias por cuento, sin abrir la sección (DECISIONS 405)', async () => {
+    const preview = (overrides: Partial<ShowcaseBook> = {}) =>
+      book({
+        kind: 'preview',
+        storySlug: 'mi-visita-al-dentista',
+        pages: [1, 2, 3, 4].map((n) => ({
+          file: `pagina-${String(n)}.webp`,
+          text: `Página ${String(n)}`,
+        })),
+        totalPages: 10,
+        anecdote: 'Pintó un sol en la pared',
+        ...overrides,
+      });
+    await db
+      .doc('showcaseBooks/vieja')
+      .set(preview({ status: 'approved', reviewedAt: new Date(Date.now() - 60_000) }));
+    await db.doc('showcaseBooks/nueva').set(preview());
+    await db.doc('showcaseBooks/otra').set(preview({ storySlug: 'chau-panal' }));
+    await db.doc('showcaseBooks/ingles').set(preview({ locale: 'en' }));
+    await db.doc('showcaseBooks/pendiente').set(preview({ storySlug: 'hermano-mayor' }));
+    // Un libro viejo sin tipo es un libro completo: nunca sale como primeras páginas.
+    const legacy: Partial<ShowcaseBook> = book({ storySlug: 'te-quiero-siempre' });
+    delete legacy.kind;
+    await db.doc('showcaseBooks/sin-tipo').set(legacy);
+    for (const id of ['nueva', 'otra', 'ingles', 'sin-tipo']) {
+      expect((await setStatus(id, 'approved')).statusCode).toBe(200);
+    }
+
+    const res = await app.inject({ method: 'GET', url: '/v1/catalog/previews?locale=es' });
+    expect(res.statusCode).toBe(200);
+    const { previews } = res.json<{
+      previews: {
+        id: string;
+        storySlug: string;
+        totalPages: number;
+        pages: unknown[];
+        anecdote: string | null;
+      }[];
+    }>();
+    // Las dos del dentista (la aprobada primero va primero), la de chau pañal; nunca la pendiente,
+    // la de otro idioma ni el libro viejo sin tipo.
+    expect(previews.map((item) => item.id)).toEqual(['vieja', 'nueva', 'otra']);
+    const dentista = previews.find((item) => item.id === 'nueva');
+    expect(dentista?.totalPages).toBe(10);
+    expect(dentista?.pages).toHaveLength(4);
+    expect(dentista).toMatchObject({ anecdote: 'Pintó un sol en la pared' });
+
+    // Las primeras páginas no cuentan para abrir «Así queda un libro real».
+    expect(
+      (await app.inject({ method: 'GET', url: '/v1/catalog/showcase?locale=es' })).json(),
+    ).toEqual({ open: false, books: [] });
+    const admin = (
+      await app.inject({ method: 'GET', url: '/v1/admin/showcase', headers: auth(ADMIN) })
+    ).json<{
+      approvedByLocale: object;
+      books: { id: string; kind: string; totalPages: number | null }[];
+    }>();
+    expect(admin.approvedByLocale).toEqual({ es: 1 });
+    expect(admin.books.find((item) => item.id === 'sin-tipo')?.kind).toBe('book');
+    expect(admin.books.find((item) => item.id === 'nueva')).toMatchObject({
+      kind: 'preview',
+      totalPages: 10,
+    });
+
+    // Las imágenes de unas primeras páginas aprobadas se sirven como las de un libro.
+    await providers
+      .storage()
+      .upload(
+        { bucket: 'assets', path: showcaseFilePath('nueva', 'pagina-4.webp') },
+        new Uint8Array([1, 2, 3]),
+        'image/webp',
+      );
+    expect(
+      (await app.inject({ method: 'GET', url: '/v1/catalog/showcase/nueva/pagina-4.webp' }))
+        .statusCode,
+    ).toBe(200);
   });
 });

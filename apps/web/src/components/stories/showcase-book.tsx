@@ -2,10 +2,12 @@
 
 import { splitCoverTitle } from '@storynido/shared';
 import { useTranslations } from 'next-intl';
+import { useState, type ReactNode } from 'react';
 
 import { BookViewer, type ViewerPage } from '@/components/book/book-viewer';
 import { CoverTitle } from '@/components/stories/story-cover';
-import type { ShowcaseBookView } from '@/lib/server/api';
+import { cn } from '@/lib/utils';
+import type { ShowcaseBookView, StoryPreviewView } from '@/lib/server/api';
 
 /**
  * Un libro de ejemplo aprobado por la mesa (DECISIONS 348): la tapa y las páginas armadas tal cual
@@ -42,6 +44,115 @@ export function ShowcaseViewer({ book }: { book: ShowcaseBookView }) {
             })
       }
     />
+  );
+}
+
+/** Id de la página bloqueada del final de «Hojeá las primeras páginas». */
+const REST_KEY = 'rest';
+
+/**
+ * «Hojeá las primeras páginas» (DECISIONS 405): la tapa y las primeras páginas de un libro de ejemplo
+ * con un chico inventado del elenco, tal cual salieron, y al final una página bloqueada que dice
+ * cuántas faltan, con el botón para crear el de tu hijo.
+ */
+export function StoryPreviewViewer({
+  preview,
+  cta,
+}: {
+  preview: StoryPreviewView;
+  cta: ReactNode;
+}) {
+  const t = useTranslations('Showcase');
+  const rest = Math.max(0, preview.totalPages - preview.pages.length);
+  const pages: ViewerPage[] = [
+    { key: 'cover', kind: 'cover', imageUrl: preview.cover, text: null },
+    ...preview.pages.map((page, index): ViewerPage => ({
+      key: `page-${String(index + 1)}`,
+      kind: 'story',
+      imageUrl: page.image,
+      text: null,
+      number: index + 1,
+      composed: true,
+      layout: { kind: 'overlay', side: 'top' },
+    })),
+    ...(rest > 0
+      ? [
+          {
+            key: REST_KEY,
+            kind: 'story',
+            imageUrl: null,
+            text: null,
+            number: preview.pages.length + 1,
+            composed: true,
+          } satisfies ViewerPage,
+        ]
+      : []),
+  ];
+  return (
+    <BookViewer
+      title={preview.title}
+      coverName={preview.childName}
+      pages={pages}
+      badge={t('previewBadge')}
+      lockedLabel={t('previewRest', { count: rest })}
+      actions={(page) => (page.key === REST_KEY ? cta : null)}
+      imageAlt={(page) =>
+        page.kind === 'cover'
+          ? t('coverAlt', { title: preview.title })
+          : page.key === REST_KEY
+            ? t('previewRest', { count: rest })
+            : t('pageAlt', {
+                number: page.number ?? 0,
+                text: preview.pages[(page.number ?? 1) - 1]?.text ?? '',
+              })
+      }
+    />
+  );
+}
+
+/**
+ * Los ejemplos de un cuento (DECISIONS 405): con más de uno (dos travesuras distintas), una fila de
+ * botones con el nombre de cada protagonista elige cuál se hojea.
+ */
+export function StoryPreviews({ previews, cta }: { previews: StoryPreviewView[]; cta: ReactNode }) {
+  const t = useTranslations('Showcase');
+  const [selected, setSelected] = useState(0);
+  const preview = previews[Math.min(selected, previews.length - 1)];
+  if (!preview) return null;
+  return (
+    <div className="grid gap-3">
+      <p className="text-sm text-muted-foreground">
+        {t('previewText', { name: preview.childName, age: preview.age })}
+      </p>
+      {previews.length > 1 && (
+        <div role="group" aria-label={t('previewPick')} className="flex flex-wrap gap-2">
+          {previews.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={index === selected}
+              onClick={() => {
+                setSelected(index);
+              }}
+              className={cn(
+                'min-h-11 rounded-full border px-4 text-sm font-semibold transition',
+                index === selected
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'bg-card hover:border-primary',
+              )}
+            >
+              {t('previewWith', { name: item.childName })}
+            </button>
+          ))}
+        </div>
+      )}
+      {preview.anecdote && (
+        <blockquote className="rounded-xl border-l-4 border-primary bg-card px-4 py-3 text-sm">
+          <span className="font-semibold">{t('previewAnecdote')}</span> «{preview.anecdote}»
+        </blockquote>
+      )}
+      <StoryPreviewViewer key={preview.id} preview={preview} cta={cta} />
+    </div>
   );
 }
 

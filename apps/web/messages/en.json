@@ -428,7 +428,16 @@
     "coverAlt": "Cover of “{title}”",
     "pageAlt": "Page {number}: {text}",
     "howText": "Test orders with made-up children, exactly as they came out, no touch-ups. They passed all our quality checks.",
-    "seeBook": "See the whole book"
+    "seeBook": "See the whole book",
+    "previewTitle": "Flip through the first pages",
+    "previewButton": "Look inside",
+    "previewText": "This is how the story begins with {name} ({age}), a made-up StoryNido character. Your child’s book has their name, their face and the things they love most.",
+    "previewNote": "Pages exactly as they came out, no touch-ups. They passed our quality checks and we approved them before showing them.",
+    "previewBadge": "Example",
+    "previewRest": "{count, plural, one {# more page} other {# more pages}}, with your child as the hero",
+    "previewPick": "Pick an example",
+    "previewWith": "With {name}",
+    "previewAnecdote": "What the family told us:"
   },
   "Formats": {
     "digital": "Ebook (PDF)",

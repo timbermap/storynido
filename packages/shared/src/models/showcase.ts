@@ -9,6 +9,12 @@
  * - Sebas aprueba cada libro en el admin antes de publicarlo.
  * - La sección («Así queda un libro real») queda oculta hasta tener SHOWCASE_MIN_BOOKS aprobados
  *   en ese idioma.
+ *
+ * Primeras páginas (DECISIONS 405, 14 dic 2026, Sebas: «para los cuentos que tenemos armados, no
+ * convendría poner un visor de vista previa?»): el mismo libro de ejemplo, pero solo la tapa y las
+ * primeras PREVIEW_PAGES páginas de cada cuento del catálogo, con un chico inventado del elenco de
+ * marca. Pasa por las mismas reglas y la misma aprobación; se ve en la ficha de su cuento sin
+ * esperar a otros libros (no cuenta para SHOWCASE_MIN_BOOKS) y el resto del libro va bloqueado.
  */
 import { z } from 'zod';
 
@@ -19,6 +25,16 @@ import { channelSchema } from './channels';
 export const SHOWCASE_MIN_BOOKS = 3;
 /** Nota mínima de la mesa (la del juez más bajo, de 1 a 5). */
 export const SHOWCASE_MIN_SCORE = 4;
+
+/** Páginas del cuento que se dibujan para «Hojeá las primeras páginas». */
+export const PREVIEW_PAGES = 4;
+/** Con menos páginas dibujadas no hay nada que hojear: no se sube. */
+export const PREVIEW_MIN_PAGES = 3;
+
+/** Libro completo («Así queda un libro real») o solo sus primeras páginas (ficha del cuento). */
+export const SHOWCASE_KINDS = ['book', 'preview'] as const;
+export const showcaseKindSchema = z.enum(SHOWCASE_KINDS);
+export type ShowcaseKind = z.infer<typeof showcaseKindSchema>;
 
 export const SHOWCASE_STATUSES = ['pending', 'approved', 'rejected'] as const;
 export const showcaseStatusSchema = z.enum(SHOWCASE_STATUSES);
@@ -44,6 +60,8 @@ export type ShowcasePanel = z.infer<typeof showcasePanelSchema>;
 
 /** showcaseBooks/{id}: un libro del golden set candidato a ejemplo público (solo servidor). */
 export const showcaseBookSchema = z.object({
+  /** Los libros subidos antes del 14 dic no lo traen: son libros completos. */
+  kind: showcaseKindSchema.default('book'),
   storySlug: z.string(),
   channel: channelSchema,
   locale: localeSchema,
@@ -55,6 +73,10 @@ export const showcaseBookSchema = z.object({
   /** Archivos en Storage: la tapa y las páginas armadas, como las ve el cliente. */
   cover: z.string(),
   pages: z.array(z.object({ file: z.string(), text: z.string() })),
+  /** Primeras páginas: cuántas páginas tiene el cuento entero (las demás van bloqueadas). */
+  totalPages: z.number().int().nullish(),
+  /** Lo que contó la familia (la travesura de «El día que…», DECISIONS 402), si el cuento lo pide. */
+  anecdote: z.string().nullish(),
   panel: showcasePanelSchema,
   /** De qué corrida del golden set salió. */
   source: z.object({
@@ -72,6 +94,34 @@ export const showcaseBookSchema = z.object({
   createdAt: z.date(),
 });
 export type ShowcaseBook = z.infer<typeof showcaseBookSchema>;
+
+/** El tipo de un libro guardado (los anteriores al 14 dic no lo traen). */
+export const showcaseKindOf = (book: { kind?: ShowcaseKind | null }): ShowcaseKind =>
+  book.kind ?? 'book';
+
+/** Ejemplos de primeras páginas que se ofrecen por cuento (p. ej. dos travesuras distintas). */
+export const PREVIEW_MAX_PER_STORY = 3;
+
+/**
+ * Las primeras páginas aprobadas de cada cuento: las `perStory` más recientes, y entre ellas la que
+ * se aprobó primero va primero. `items` ya viene filtrado por idioma y por aprobado.
+ */
+export function latestPreviews<T extends { book: { storySlug: string; reviewedAt: Date | null } }>(
+  items: readonly T[],
+  perStory = PREVIEW_MAX_PER_STORY,
+): T[] {
+  const at = (item: T) => item.book.reviewedAt?.getTime() ?? 0;
+  const bySlug = new Map<string, T[]>();
+  for (const item of items) {
+    bySlug.set(item.book.storySlug, [...(bySlug.get(item.book.storySlug) ?? []), item]);
+  }
+  return [...bySlug.values()].flatMap((group) =>
+    [...group]
+      .sort((a, b) => at(b) - at(a))
+      .slice(0, perStory)
+      .sort((a, b) => at(a) - at(b)),
+  );
+}
 
 /** Lo mínimo de una fila de resultados.json de eval:pedidos para decidir si califica. */
 export interface ShowcaseCandidate {
