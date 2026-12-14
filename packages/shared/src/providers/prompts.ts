@@ -358,10 +358,13 @@ ${input.plan.scenes
         // dentro de la bañera, el texto no la saca del agua en esa página.
         isBathScene(scene)
           ? ' · pasa DENTRO de la bañera: en esta página no sale del agua ni se seca'
-          : ''
+          : scene.outfit
+            ? ` · ropa: ${scene.outfit}`
+            : ''
       }${scene.wordless ? ' · SIN TEXTO: "text" vacío (""), el dibujo cuenta solo' : ''}`,
   )
-  .join('\n')}${
+  .join('\n')}
+Ropa: el protagonista lleva su ropa de siempre; el texto nombra otra ropa (pijama, malla, abrigo, disfraz) solo en las páginas marcadas con «ropa:».${
         input.plan.promises?.length
           ? `
 Lo que se planta y se paga (respétalo: la pista o el objeto aparece antes y vuelve a servir después):
@@ -830,6 +833,115 @@ export function fillOutfitGaps<T extends { pageIndex: number; outfit?: string | 
   return { scenes: result, filled };
 }
 
+/** Ropa de dormir (DECISIONS 407), sobre el texto ya plegado (sin tildes, en minúsculas). */
+const SLEEPWEAR_WORDS =
+  /\b(pajamas?|pyjamas?|pijamas?|piyamas?|nightgown|nightdress|nightie|sleepwear|onesie|camison|camisola)\b/;
+
+/**
+ * El protagonista en la cama o a la hora de dormir. «Bedroom» o «dormitorio» solos no cuentan: ahí
+ * también se juega de día. «Noche» tampoco: de noche por la casa vale la ropa de siempre.
+ */
+const BED_WORDS =
+  /\b(bed|bedtime|asleep|wakes up|waking up|wake up|woke up|goodnight|good night|lullaby|cama|camita|dormir\w*|duerme\w*|dormid[oa]s?|despierta\w*|despertar\w*|acostad[oa]s?|acostarse|buenas noches|dorme|dormindo|acorda|acordou|acordando|deitad[oa]s?|boa noite|sleepover|pajama party|pyjama party|pijamada|fiesta de pijamas?)\b/;
+
+/** ¿Es ropa de dormir? Se mira el contexto y el aspecto que escribió el plan. */
+export function isSleepwear(outfit: { context: string; look: string }): boolean {
+  return SLEEPWEAR_WORDS.test(foldText(`${outfit.context} ${outfit.look}`));
+}
+
+/**
+ * ¿La escena pasa en la cama o a la hora de dormir? Se mira lo que pasa (objetivo, lugar y lo que
+ * tiene que verse), no los hechos de continuidad: esos se repiten en todas las páginas.
+ */
+export function isBedScene(
+  scene: Pick<ScenePlan, 'sceneGoal' | 'mustBeVisible'> & { place?: string | null },
+): boolean {
+  return BED_WORDS.test(
+    foldText([scene.sceneGoal, scene.place ?? '', ...scene.mustBeVisible].join(' · ')),
+  );
+}
+
+const SLEEPWEAR = String.raw`(?:pajamas?|pyjamas?|pijamas?|piyamas?|nightgown|nightdress|nightie|sleepwear|onesie|camis[oó]n|camisola)`;
+const PATTERNS = String.raw`(?:stars|dots|polka dots|moons|clouds|stripes|hearts|dinosaurs|bears|unicorns|print|pattern|estrellas|estrelas|lunares|bolinhas|lunas|luas|nubes|nuvens|rayas|listras|corazones|dinosaurios|dinossauros|ositos|unicornios)`;
+/** «in her pink pajamas with stars», «wearing pyjamas» (en inglés, como lo que tiene que verse). */
+const SLEEPWEAR_PHRASE_EN = new RegExp(
+  String.raw`\s*,?\s*\b(?:still\s+)?(?:in|wearing|dressed in)\s+(?:(?:her|his|their|the|a|an)\s+)?(?:(?!(?:in|at|on|with|and|by|to|from|near|of|while)\b)[\p{L}-]+\s+){0,3}?${SLEEPWEAR}(?:\s+(?:top|bottoms|pants|trousers|shirt|set))?(?:\s+with\s+(?:[\p{L}-]+\s+){0,2}?${PATTERNS})?`,
+  'giu',
+);
+/** «todavía en pijama», «con su pijama de estrellas», «ainda de pijama» (el objetivo va en el idioma del pedido). */
+const SLEEPWEAR_PHRASE_ES_PT = new RegExp(
+  String.raw`\s*,?\s*(?<![\p{L}])(?:(?:todav[ií]a|a[uú]n|ainda)\s+)?(?:en|con|de|em|com)\s+(?:(?:su|el|la|un|una|o|a|seu|sua)\s+)?${SLEEPWEAR}s?(?:\s+(?:de|con|com)\s+(?:[\p{L}]+\s+)?${PATTERNS})?(?:\s+puest[oa])?`,
+  'giu',
+);
+
+const tidy = (value: string) =>
+  value
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/([,;])\s*(?=[,;.])/g, '')
+    .replace(/^[\s,;]+|[\s,;]+$/g, '');
+
+/**
+ * Saca la frase de la pijama. Entre comas («Sofi, todavía en pijama, camina») se van las dos comas;
+ * si no, queda la puntuación de alrededor.
+ */
+function stripSleepwear(value: string): string {
+  const mark = '\u0000';
+  const cut = (text: string, pattern: RegExp) =>
+    text.replace(pattern, (match) => (match.trimStart().startsWith(',') ? mark : ''));
+  return tidy(
+    cut(cut(value, SLEEPWEAR_PHRASE_EN), SLEEPWEAR_PHRASE_ES_PT)
+      .replace(new RegExp(`${mark}\\s*,`, 'g'), '')
+      .replaceAll(mark, ''),
+  );
+}
+
+/** Saca la ropa de dormir de una frase del plan; si igual la nombra, devuelve null. */
+function withoutSleepwear(value: string): string | null {
+  const cleaned = stripSleepwear(value);
+  return cleaned && !SLEEPWEAR_WORDS.test(foldText(cleaned)) ? cleaned : null;
+}
+
+/**
+ * Pijama solo en la cama (DECISIONS 407, Sofi entera, 14 dic: el plan la puso en pijama en 7 de 10
+ * páginas de un domingo a la mañana por la casa; el dibujo seguía la lámina, con el vestido, y la
+ * revisión reprobaba la ropa en la tapa y en cuatro páginas aun después de redibujarlas). Una escena
+ * con ropa de dormir que no pasa en la cama ni a la hora de dormir vuelve a la ropa de la lámina, y
+ * la frase de la pijama sale de lo que tiene que verse, de los hechos de continuidad y del objetivo
+ * (así el texto y la revisión no la piden). Va después de {@link fillOutfitGaps}.
+ */
+export function sleepwearOnlyInBed<
+  T extends Pick<ScenePlan, 'pageIndex' | 'sceneGoal' | 'mustBeVisible' | 'continuityFacts'> & {
+    outfit?: string | null;
+    place?: string | null;
+  },
+>(
+  scenes: readonly T[],
+  outfits: readonly { context: string; look: string }[],
+): { scenes: T[]; cleared: number[] } {
+  const sleepwear = outfits.filter(isSleepwear).map((item) => item.context);
+  const cleared: number[] = [];
+  const result = scenes.map((scene) => {
+    const outfit = scene.outfit;
+    if (!outfit || !sleepwear.some((context) => sameName(context, outfit)) || isBedScene(scene)) {
+      return { ...scene };
+    }
+    cleared.push(scene.pageIndex);
+    const keep = (items: readonly string[]) =>
+      items.map(withoutSleepwear).filter((item): item is string => item !== null);
+    return {
+      ...scene,
+      outfit: null,
+      sceneGoal: stripSleepwear(scene.sceneGoal) || scene.sceneGoal,
+      mustBeVisible: keep(scene.mustBeVisible),
+      continuityFacts: scene.continuityFacts.filter(
+        (fact) => !SLEEPWEAR_WORDS.test(foldText(fact)),
+      ),
+    };
+  });
+  return { scenes: result, cleared };
+}
+
 /**
  * Objetos de la portada (Angelica: la tapa nadando libre y el interior siempre dentro de una
  * burbuja). Un objeto de la biblia visual que aparece en la mitad o más de las escenas va también
@@ -1052,6 +1164,16 @@ export function isBathScene(
 }
 
 /**
+ * Objetos de la biblia visual que suelen salir con letras (DECISIONS 407: la caja de crayones de
+ * Sofi salió con «los crayones» escrito aun después de redibujarla). Se piden lisos desde el primer
+ * dibujo, no recién en el tercer intento ({@link NO_TEXT_OBJECTS_HINT}).
+ */
+const TEXT_PRONE_PROP =
+  /\b(box|boxes|book|books|storybook|notebook|sketchbook|sign|signs|signpost|poster|posters|label|labels|package|packet|parcel|bottle|jar|tube|can|carton|card|cards|letter|letters|envelope|map|calendar|menu|newspaper|magazine|crayons?|markers?|paints?|caja|libro|cuaderno|cartel|etiqueta|paquete|botella|frasco|tarjeta|carta|mapa|calendario|revista|crayones|marcadores|pinturas|caixa|livro|caderno|placa|garrafa|cartao|giz de cera)\b/;
+
+const PLAIN_SURFACES = 'plain surfaces with no letters, numbers, words or logos';
+
+/**
  * Objetos, lugar y encuadre de una escena, con el aspecto fijo de la biblia visual. Solo entra lo
  * que la escena incluye: un objeto que no está en la escena no se nombra (si se nombra, se dibuja).
  * Los planes anteriores a la biblia no traen nada y el prompt queda como antes.
@@ -1076,7 +1198,10 @@ export function visualBibleNote(
   if (props.length > 0) {
     parts.push(
       ` Recurring objects in this scene (draw each exactly like this, the same on every page): ${props
-        .map((prop) => `${prop.name}: ${prop.look}`)
+        .map(
+          (prop) =>
+            `${prop.name}: ${prop.look}${TEXT_PRONE_PROP.test(foldText(`${prop.name} ${prop.look}`)) ? ` (${PLAIN_SURFACES})` : ''}`,
+        )
         .join('; ')}.`,
     );
   }

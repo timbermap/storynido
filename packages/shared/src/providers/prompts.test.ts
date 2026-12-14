@@ -20,6 +20,9 @@ import {
   hairstyleOf,
   lookMustKeep,
   isBathScene,
+  isBedScene,
+  isSleepwear,
+  sleepwearOnlyInBed,
   pageOutfitNote,
   languageName,
   lessonsBlock,
@@ -977,5 +980,109 @@ describe('arreglos del paso 2 (DECISIONS 352)', () => {
     );
     expect(kept.missing).toEqual([]);
     expect(withRequestedMarks(look, 'light skin').missing).toEqual([]);
+  });
+});
+
+describe('libros largos: pijama solo en la cama y objetos sin letras (DECISIONS 407)', () => {
+  const pajamas = { context: 'in pajamas at home', look: 'soft lilac pajamas with white stars' };
+  const scene = (
+    pageIndex: number,
+    outfit: string | null,
+    sceneGoal: string,
+    mustBeVisible: string[] = [],
+    continuityFacts: string[] = [],
+  ) => ({
+    pageIndex,
+    sceneGoal,
+    emotionalBeat: 'curiosidad',
+    mustBeVisible,
+    notVisible: [],
+    continuityFacts,
+    wordBudget: 20,
+    personalDetail: null,
+    outfit,
+    place: null,
+  });
+
+  it('reconoce la ropa de dormir y la escena en la cama', () => {
+    expect(isSleepwear(pajamas)).toBe(true);
+    expect(isSleepwear({ context: 'in the water', look: 'yellow swimsuit' })).toBe(false);
+    expect(isSleepwear({ context: 'night', look: 'a long camisón celeste' })).toBe(true);
+    expect(isBedScene(scene(0, null, 'Sofi se despierta temprano el domingo'))).toBe(true);
+    expect(isBedScene(scene(0, null, 'Goodnight', ['Sofi tucked in bed']))).toBe(true);
+    expect(isBedScene(scene(0, null, 'Sofi entra al pasillo', ['Sofi in her bedroom']))).toBe(
+      false,
+    );
+    expect(isBedScene(scene(0, null, 'Sofi desayuna', ['Sofi at the kitchen table']))).toBe(false);
+  });
+
+  it('la pijama de un domingo por la casa vuelve a la ropa de la lámina (Sofi entera, 14 dic)', () => {
+    const context = pajamas.context;
+    const { scenes, cleared } = sleepwearOnlyInBed(
+      [
+        scene(0, context, 'Sofi se despierta y mira la pared blanca', ['Sofi in bed']),
+        scene(
+          1,
+          context,
+          'Sofi, todavía en pijama, camina por el pasillo',
+          ['Sofi in the hallway in her lilac pajamas with stars, holding a yellow crayon'],
+          ['Sofi wears lilac pajamas with white stars', 'the hallway wall is white'],
+        ),
+        scene(2, null, 'Sofi dibuja un sol', ['Sofi drawing a big sun on the wall']),
+        scene(3, context, 'Mamá encuentra el sol', ["Sofi's lilac pajamas", 'Mamá smiling']),
+      ],
+      [pajamas, { context: 'in the water', look: 'yellow swimsuit' }],
+    );
+    expect(cleared).toEqual([1, 3]);
+    expect(scenes.map((item) => item.outfit)).toEqual([context, null, null, null]);
+    expect(scenes[1]?.sceneGoal).toBe('Sofi camina por el pasillo');
+    expect(scenes[1]?.mustBeVisible).toEqual(['Sofi in the hallway, holding a yellow crayon']);
+    expect(scenes[1]?.continuityFacts).toEqual(['the hallway wall is white']);
+    // Lo que solo nombraba la pijama se saca; lo demás queda.
+    expect(scenes[3]?.mustBeVisible).toEqual(['Mamá smiling']);
+    // La escena en la cama no se toca.
+    expect(scenes[0]?.mustBeVisible).toEqual(['Sofi in bed']);
+  });
+
+  it('otra ropa especial (el agua) no se toca', () => {
+    const { cleared } = sleepwearOnlyInBed(
+      [scene(0, 'in the water', 'Lola nada', ['Lola swimming in the sea'])],
+      [{ context: 'in the water', look: 'yellow swimsuit' }],
+    );
+    expect(cleared).toEqual([]);
+  });
+
+  it('el texto nombra otra ropa solo en las páginas marcadas', () => {
+    const prompt = buildStoryPrompt({
+      ...base,
+      age: 5,
+      plan: {
+        theme: 'Travesura',
+        arc: 'Del pasillo a la cama',
+        scenes: [scene(0, null, 'Pasillo'), scene(1, 'in bed in pajamas', 'Cama')],
+      },
+    });
+    expect(prompt).toContain('Página 2: Cama (curiosidad) · ropa: in bed in pajamas');
+    expect(prompt).not.toContain('Página 1: Pasillo (curiosidad) · ropa');
+    expect(prompt).toContain('solo en las páginas marcadas con «ropa:»');
+  });
+
+  it('los objetos que suelen llevar letras se piden lisos', () => {
+    const note = visualBibleNote(
+      {
+        props: [
+          { name: 'crayon box', look: 'a small yellow cardboard box' },
+          { name: 'red ball', look: 'a shiny red rubber ball' },
+        ],
+        places: [],
+        outfits: [],
+      },
+      { ...scene(0, null, 'Sofi'), props: ['crayon box', 'red ball'] },
+    );
+    expect(note).toContain(
+      'crayon box: a small yellow cardboard box (plain surfaces with no letters, numbers, words or logos)',
+    );
+    expect(note).toContain('red ball: a shiny red rubber ball.');
+    expect(note).not.toContain('red rubber ball (plain');
   });
 });
