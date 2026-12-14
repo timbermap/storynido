@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   latestPreviews,
+  storyExamples,
   showcaseKindOf,
   showcaseReasons,
   type ShowcaseCandidate,
@@ -73,5 +74,29 @@ describe('primeras páginas de cada cuento (DECISIONS 405)', () => {
     ];
     expect(latestPreviews(items, 1).map((entry) => entry.id)).toEqual(['a2', 'b1']);
     expect(latestPreviews(items).map((entry) => entry.id)).toEqual(['a3', 'a4', 'a2', 'b1']);
+  });
+});
+
+describe('libros completos en la ficha del cuento (DECISIONS 406)', () => {
+  const item = (
+    id: string,
+    storySlug: string,
+    childName: string,
+    kind: 'book' | 'preview',
+    at: number,
+  ) => ({ id, book: { kind, storySlug, childName, reviewedAt: new Date(at) } });
+
+  it('el libro completo reemplaza las primeras páginas del mismo chico', () => {
+    const items = [
+      item('martina-primeras', 'cumple', 'Martina', 'preview', 1),
+      item('sofi-primeras', 'travesura', 'Sofi', 'preview', 2),
+      item('martina-completo', 'cumple', ' martina ', 'book', 3),
+      item('simon-completo', 'estribillo', 'Simón', 'book', 4),
+    ];
+    expect(storyExamples(items).map((entry) => entry.id)).toEqual([
+      'sofi-primeras',
+      'martina-completo',
+      'simon-completo',
+    ]);
   });
 });

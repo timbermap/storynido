@@ -3,7 +3,7 @@ import {
   SHOWCASE_FILE_PATTERN,
   SHOWCASE_MIN_BOOKS,
   apiRoutes,
-  latestPreviews,
+  storyExamples,
   normalizeFirestoreData,
   showcaseFilePath,
   showcaseKindOf,
@@ -52,8 +52,8 @@ export function toPublicPreview(id: string, book: ShowcaseBook): PublicStoryPrev
   };
 }
 
-/** Aprobados de un tipo y un idioma, en el orden en que se aprobaron. */
-async function approved(app: FastifyInstance, kind: ShowcaseKind, locale?: Locale) {
+/** Aprobados de unos tipos y un idioma, en el orden en que se aprobaron. */
+async function approved(app: FastifyInstance, kinds: readonly ShowcaseKind[], locale?: Locale) {
   const snapshot = await app.deps.db
     .collection(COLLECTIONS.showcaseBooks)
     .where('status', '==', 'approved')
@@ -63,7 +63,7 @@ async function approved(app: FastifyInstance, kind: ShowcaseKind, locale?: Local
     .filter(
       (item) =>
         item.book.eligible &&
-        showcaseKindOf(item.book) === kind &&
+        kinds.includes(showcaseKindOf(item.book)) &&
         (!locale || item.book.locale === locale),
     )
     .sort((a, b) => (a.book.reviewedAt?.getTime() ?? 0) - (b.book.reviewedAt?.getTime() ?? 0));
@@ -78,7 +78,7 @@ export function registerShowcaseRoutes(app: FastifyInstance): void {
 
   addRoute(app, apiRoutes.catalogShowcase, {}, async (request) => {
     const { locale } = request.query as { locale: Locale };
-    const books = await approved(app, 'book', locale);
+    const books = await approved(app, ['book'], locale);
     const open = books.length >= SHOWCASE_MIN_BOOKS;
     return {
       open,
@@ -86,10 +86,11 @@ export function registerShowcaseRoutes(app: FastifyInstance): void {
     };
   });
 
-  // Primeras páginas (DECISIONS 405): cada una se ve en la ficha de su cuento apenas se aprueba.
+  // Primeras páginas (DECISIONS 405) y libros completos (DECISIONS 406): cada uno se ve en la
+  // ficha de su cuento apenas se aprueba.
   addRoute(app, apiRoutes.catalogPreviews, {}, async (request) => {
     const { locale } = request.query as { locale: Locale };
-    const previews = latestPreviews(await approved(app, 'preview', locale));
+    const previews = storyExamples(await approved(app, ['preview', 'book'], locale));
     return { previews: previews.map(({ id, book }) => toPublicPreview(id, book)) };
   });
 
@@ -159,7 +160,7 @@ export function registerShowcaseRoutes(app: FastifyInstance): void {
       .limit(60)
       .get();
     const approvedByLocale: Record<string, number> = {};
-    for (const { book } of await approved(app, 'book')) {
+    for (const { book } of await approved(app, ['book'])) {
       approvedByLocale[book.locale] = (approvedByLocale[book.locale] ?? 0) + 1;
     }
     return {

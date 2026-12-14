@@ -123,6 +123,31 @@ export function latestPreviews<T extends { book: { storySlug: string; reviewedAt
   );
 }
 
+/**
+ * Los ejemplos de la ficha de cada cuento (DECISIONS 406): las primeras páginas y también los libros
+ * completos aprobados de ese cuento, que terminan en «Así termina el cuento». Si el mismo chico tiene
+ * las dos versiones, queda el libro completo. Después, las `perStory` más recientes por cuento.
+ */
+export function storyExamples<
+  T extends {
+    book: {
+      kind?: ShowcaseKind | null;
+      storySlug: string;
+      childName: string;
+      reviewedAt: Date | null;
+    };
+  },
+>(items: readonly T[], perStory = PREVIEW_MAX_PER_STORY): T[] {
+  const key = (item: T) =>
+    `${item.book.storySlug}\u0000${item.book.childName.trim().toLowerCase()}`;
+  const isFull = (item: T) => showcaseKindOf(item.book) === 'book';
+  const full = new Set(items.filter(isFull).map(key));
+  return latestPreviews(
+    items.filter((item) => isFull(item) || !full.has(key(item))),
+    perStory,
+  );
+}
+
 /** Lo mínimo de una fila de resultados.json de eval:pedidos para decidir si califica. */
 export interface ShowcaseCandidate {
   caseId: string;
