@@ -323,7 +323,11 @@
       "title": "Hacelo realmente suyo",
       "subtitle": "Contanos algunos detalles reales y los convertimos en escenas del cuento. Todo es opcional.",
       "moment": "¿Qué recuerdo o momento especial querés que aparezca?",
-      "tone": "¿Cómo querés que se sienta el cuento?"
+      "tone": "¿Cómo querés que se sienta el cuento?",
+      "mischiefSubtitle": "Este cuento se escribe con una macana real de tu peque. Contánosla y la convertimos en toda la historia.",
+      "mischiefMoment": "¿Qué macana se mandó? Contala en 2 o 3 líneas",
+      "mischiefPlaceholder": "Pintó un sol gigante en la pared del pasillo porque estaba oscuro",
+      "mischiefHint": "Nos reímos con tu peque, nunca de él. Si la macana tuvo algún peligro, la contamos sin hacer chiste."
     },
     "feedback": {
       "error": "No pudimos enviarlo. Intentalo de nuevo."

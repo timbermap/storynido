@@ -25,6 +25,8 @@ export function storyTonesFor(
 ): StoryTone[] {
   if (!story || channel === 'professionals') return [];
   const tags = story.tags.map((tag) => tag.toLowerCase());
+  // «El día que…»: ya es divertida; se puede contar más tierna o para dormir, no con más aventura.
+  if (tags.includes('travesura')) return ['story', 'tender', 'calm'];
   if (tags.some((tag) => QUIET_TAGS.includes(tag)) || tags.includes('historia social')) {
     return ['story', 'tender', 'calm'];
   }
@@ -52,3 +54,13 @@ export const STORY_TONE_FOR_INVITATION: Record<'fun' | 'sweet' | 'adventurous', 
   sweet: 'tender',
   adventurous: 'adventure',
 };
+
+/**
+ * «El día que…» (DECISIONS 402): historias cuya trama ES la travesura real que cuenta la familia
+ * en el campo «momento especial». Se marcan con esta etiqueta en el catálogo.
+ */
+export const MISCHIEF_TAG = 'travesura';
+
+export function isMischiefStory(story: { tags: readonly string[] } | null | undefined): boolean {
+  return Boolean(story?.tags.includes(MISCHIEF_TAG));
+}

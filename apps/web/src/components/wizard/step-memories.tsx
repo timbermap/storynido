@@ -7,6 +7,7 @@ import { useState } from 'react';
 import {
   MEMORY_KEYS,
   MEMORY_MAX_LENGTH,
+  isMischiefStory,
   storyTonesFor,
   type Memories,
   type StoryTone,
@@ -31,6 +32,9 @@ export function StepMemories({ nav, data }: { nav: StepNav; data: WizardData }) 
   // Tono del cuento (DECISIONS 401): solo los que acepta la historia elegida en esta línea.
   const story = data.stories.find((item) => item.slug === data.book.storyId) ?? null;
   const tones = storyTonesFor(story, nav.line);
+  // «El día que…» (DECISIONS 402): la travesura es la trama, así que el «momento» es obligatorio.
+  const mischief = isMischiefStory(story);
+  const missingMischief = mischief && !values.moment?.trim();
   const [tone, setTone] = useState<StoryTone>(
     tones.includes(data.book.storyTone) ? data.book.storyTone : 'story',
   );
@@ -56,7 +60,13 @@ export function StepMemories({ nav, data }: { nav: StepNav; data: WizardData }) 
   }
 
   return (
-    <WizardShell {...nav} title={t('title')} subtitle={t('subtitle')} onNext={next}>
+    <WizardShell
+      {...nav}
+      title={t('title')}
+      subtitle={mischief ? t('mischiefSubtitle') : t('subtitle')}
+      onNext={next}
+      nextDisabled={missingMischief}
+    >
       <div className="grid gap-6">
         {tones.length > 0 && (
           <fieldset className="grid gap-2">
@@ -97,13 +107,16 @@ export function StepMemories({ nav, data }: { nav: StepNav; data: WizardData }) 
           return (
             <div key={key} className="grid gap-2">
               <label htmlFor={id} className="font-bold">
-                {t(key)}
+                {mischief && key === 'moment' ? t('mischiefMoment') : t(key)}
               </label>
               <textarea
                 id={id}
                 rows={key === 'moment' ? 3 : 2}
                 maxLength={MEMORY_MAX_LENGTH}
-                placeholder={t(`${key}Placeholder`)}
+                required={mischief && key === 'moment'}
+                placeholder={
+                  mischief && key === 'moment' ? t('mischiefPlaceholder') : t(`${key}Placeholder`)
+                }
                 value={value}
                 aria-describedby={`${id}-count`}
                 onChange={(event) => {
@@ -117,15 +130,19 @@ export function StepMemories({ nav, data }: { nav: StepNav; data: WizardData }) 
             </div>
           );
         })}
-        <Button
-          variant="ghost"
-          className="justify-self-start"
-          onClick={() => {
-            void save(data.book.memories ?? EMPTY);
-          }}
-        >
-          {t('skip')}
-        </Button>
+        {mischief ? (
+          <p className="text-sm text-muted-foreground">{t('mischiefHint')}</p>
+        ) : (
+          <Button
+            variant="ghost"
+            className="justify-self-start"
+            onClick={() => {
+              void save(data.book.memories ?? EMPTY);
+            }}
+          >
+            {t('skip')}
+          </Button>
+        )}
       </div>
     </WizardShell>
   );

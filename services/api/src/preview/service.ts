@@ -4,6 +4,7 @@ import { encodeIllustration, watermarkPreview, type ProviderRegistry } from '@st
 import {
   withChildName,
   effectiveStoryTone,
+  isMischiefStory,
   STORY_TONE_FOR_INVITATION,
   type StoryTone,
   COLLECTIONS,
@@ -916,6 +917,14 @@ export class PreviewService {
 
     // Recuerdos guiados: se moderan antes de entrar al prompt.
     const memories = hasMemories(book.memories) ? book.memories : null;
+    // «El día que…» (DECISIONS 402): sin la travesura no hay cuento; se pide antes de gastar.
+    if (isMischiefStory(story) && !memories?.moment?.trim()) {
+      throw new AppError(
+        422,
+        'validation_failed',
+        'Para este cuento falta la travesura: cuéntala en el paso «Recuerdos» e intenta de nuevo.',
+      );
+    }
     if (memories) {
       const verdict = await track(
         'moderation',
@@ -1049,6 +1058,8 @@ export class PreviewService {
       // «Tranquilo, para dormir» usa las reglas del cuento para dormir (DECISIONS 401).
       bedtime: story.tags.includes('dormir') || tone === 'calm',
       tone,
+      // «El día que…» (DECISIONS 402): la travesura del «momento especial» es la trama.
+      anecdote: isMischiefStory(story),
       memories,
       event,
       goal,

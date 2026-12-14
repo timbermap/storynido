@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  isMischiefStory,
   STORY_TONE_FOR_INVITATION,
   STORY_TONES,
   effectiveStoryTone,
@@ -42,5 +43,13 @@ describe('tono del cuento (DECISIONS 401)', () => {
     expect(STORY_TONE_FOR_INVITATION.fun).toBe('story');
     expect(STORY_TONE_FOR_INVITATION.sweet).toBe('tender');
     expect(STORY_TONE_FOR_INVITATION.adventurous).toBe('adventure');
+  });
+
+  it('«El día que…» se reconoce por la etiqueta y no suma aventura (DECISIONS 402)', () => {
+    const mischief = { tags: ['travesura', 'humor', 'familia'] };
+    expect(isMischiefStory(mischief)).toBe(true);
+    expect(isMischiefStory(adventure)).toBe(false);
+    expect(isMischiefStory(null)).toBe(false);
+    expect(storyTonesFor(mischief, 'families')).toEqual(['story', 'tender', 'calm']);
   });
 });

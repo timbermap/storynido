@@ -134,6 +134,44 @@ export interface StoryPromptInput {
    * (`effectiveStoryTone`). `story` o sin valor: el tono propio de la historia.
    */
   tone?: StoryTone | null;
+  /**
+   * «El día que…» (DECISIONS 402): la travesura real del campo «momento especial» es TODA la
+   * historia, no un detalle, y pasa donde pasó de verdad.
+   */
+  anecdote?: boolean;
+}
+
+/**
+ * La travesura real como trama (DECISIONS 402). Mismas reglas que la serie de travesuras
+ * (DECISIONS 400): reírse con el protagonista, nunca de él, y ningún peligro como chiste.
+ */
+export function anecdoteSection(childName: string, memories: Memories | null | undefined): string {
+  const moment = memories?.moment?.trim();
+  if (!moment) return '';
+  const others = memoriesBlock({ ...memories, moment: null } as Memories);
+  return `
+
+La travesura real que contó la familia es TODA la historia, no un detalle:
+«${moment}»
+Cuéntala completa y en orden: la buena razón que tenía ${childName} (siempre la tiene, y es lo que
+da risa y ternura), qué hizo, cómo se descubrió, cómo reaccionó la familia con calma, cómo lo
+arreglaron juntos y un final cálido con una última sorpresa graciosa. Pasa donde pasó de verdad (la
+casa, el jardín, la escuela), con las personas que nombra la familia; no la lleves a otro mundo.
+Puedes exagerar para que dé risa (la espuma llega al techo, el perro con corbata posa como modelo),
+pero los hechos de la travesura son los que contó la familia.
+- Nos reímos CON ${childName}, nunca de ${childName}: sin burlas, sin vergüenza, sin «qué tonto».
+- Si la travesura real tuvo un peligro (remedios, productos de limpieza, fuego, enchufes, alturas,
+  agua sin un adulto, la calle, escaparse o perderse), no lo cuentes como gracioso: cámbialo por
+  una travesura parecida y sin peligro que conserve la idea, o cuéntalo con un adulto que cuida.
+- Nadie grita, castiga ni amenaza: el adulto respira, pregunta y arregla junto a ${childName}.
+- La enseñanza se ve en lo que pasa (pedir permiso, decir la verdad, reparar); nada de moraleja.
+- Nunca agregues datos personales que no estén acá (apellidos, escuela, dirección).${
+    others
+      ? `
+Otros detalles reales de la familia (úsalos si encajan, si no, omítelos):
+${others}`
+      : ''
+  }`;
 }
 
 /**
@@ -245,8 +283,11 @@ escenario del libro y sus personajes son los de la historia:
 ${premise}`
     : '';
   const memories = memoriesBlock(input.memories);
-  const memoriesSection = memories
-    ? `
+  const anecdote = input.anecdote ? anecdoteSection(input.childName, input.memories) : '';
+  const memoriesSection = anecdote
+    ? anecdote
+    : memories
+      ? `
 
 Detalles reales de la familia (intégralos con naturalidad en escenas concretas; usa el apodo en
 los diálogos; si alguno no encaja, omítelo; nunca agregues datos personales que no estén acá):
@@ -256,7 +297,7 @@ lugar y con los personajes de la historia elegida: llévalos a ese mundo, nunca 
 por el del recuerdo. Por ejemplo, en un cuento de la selva la espuma de la bañera se vuelve un
 chapuzón en el río y el «hola» a la jirafa del zoológico se lo dice a un animal de la selva. Ninguna
 página pasa en la casa salvo que la historia elegida pase ahí (o sea para dormir y termine en la cama).`
-    : '';
+      : '';
   const event = input.event;
   const eventSection = event
     ? `
