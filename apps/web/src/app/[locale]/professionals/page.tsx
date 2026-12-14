@@ -20,7 +20,7 @@ import {
 import { PhotoPromise } from '@/components/landing/photo-promise';
 import { MadeToMeasure, PersonaGrid, madeExampleStory } from '@/components/professionals/personas';
 import { brand } from '@/lib/brand';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, formatWholePrice } from '@/lib/format';
 import { Link } from '@/i18n/navigation';
 import { localizedAlternates } from '@/lib/seo';
 import { lowestPrice } from '@/lib/offer';
@@ -58,7 +58,7 @@ export default async function ProfessionalsPage({ params }: Props) {
   ]);
   const price = lowestPrice(offer, locale, display.country, undefined, true);
   const pack = PACK_OFFERS[0];
-  const packPrice = formatPrice(pack.priceMinor, 'USD', locale, display.country);
+  const packPrice = formatWholePrice(pack.priceMinor, 'USD', locale, display.country);
   const packUnit = formatPrice(packUnitMinor(pack), 'USD', locale, display.country);
   // Descuentos por volumen (no hay suscripción): los escalones de fábrica de la cuenta.
   const [first, second, third] = DEFAULT_PRO_DISCOUNTS.tiers;

@@ -15,6 +15,17 @@ export function formatPrice(
   return formatMoney({ amountMinor, currency }, intlLocale(locale, country));
 }
 
+/** Un precio redondo sin centavos («US$ 99» en vez de «US$ 99,00»), para titulares. */
+export function formatWholePrice(
+  amountMinor: number,
+  currency: Currency,
+  locale: Locale,
+  country: CountryCode,
+): string {
+  const text = formatPrice(amountMinor, currency, locale, country);
+  return amountMinor % 100 === 0 ? text.replace(/[.,]00(?!\d)/, '') : text;
+}
+
 export function formatDate(date: Date | string, locale: Locale, country: CountryCode): string {
   return new Intl.DateTimeFormat(intlLocale(locale, country), { dateStyle: 'long' }).format(
     new Date(date),

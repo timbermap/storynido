@@ -6,7 +6,7 @@ import { PACK_OFFERS, packUnitMinor, type Locale } from '@storynido/shared';
 
 import { PackPurchase } from '@/components/pack/pack-purchase';
 import { LandingChecklist } from '@/components/landing/sections';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, formatWholePrice } from '@/lib/format';
 import { lowestPrice } from '@/lib/offer';
 import { localizedAlternates } from '@/lib/seo';
 import { getOffer } from '@/lib/server/api';
@@ -39,7 +39,7 @@ export default async function PackPage({ params }: Props) {
     getTranslations('Pack'),
     getOffer(display.country, locale),
   ]);
-  const price = formatPrice(OFFER.priceMinor, 'USD', locale, display.country);
+  const price = formatWholePrice(OFFER.priceMinor, 'USD', locale, display.country);
   const unit = formatPrice(packUnitMinor(OFFER), 'USD', locale, display.country);
   const single = lowestPrice(offer, locale, display.country, undefined, true);
 
