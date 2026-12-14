@@ -37,6 +37,7 @@ import { parseArgs } from 'node:util';
 
 import {
   PREVIEW_PAGES,
+  isMischiefStory,
   CHARACTER_REFERENCE_SCENE,
   CONTRACT_CLAUSES,
   DEFAULT_EDITORIAL_CONFIG,
@@ -61,6 +62,8 @@ import {
   checkTextContract,
   coverScene,
   coverSetting,
+  coverOutfit,
+  coverProps,
   describeCharacter,
   describeLookCharacter,
   describeTraits,
@@ -390,6 +393,8 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
           storyAges: { min: story.ageMin, max: story.ageMax },
           premise: story.summary.es || null,
           bedtime: story.tags.includes('dormir'),
+          // Como el pedido real: «El día que…» cuenta la travesura entera (DECISIONS 402).
+          anecdote: isMischiefStory(story),
           memories,
           event,
           goal: testCase.goal ?? null,
@@ -853,7 +858,15 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
       const cover = await drawChecked(
         'tapa',
         'tapa',
-        `${coverScene(draft.pages[0]?.illustrationPrompt, draft.title, coverSetting(storyPlan))}${castMember && castSheet ? coverCastNote(castMember) : ''}`,
+        `${coverScene(
+          draft.pages[0]?.illustrationPrompt,
+          draft.title,
+          coverSetting(storyPlan),
+          // Como la muestra real: la ropa especial y los objetos que vuelven también van en la tapa.
+          coverOutfit(storyPlan),
+          coverProps(storyPlan),
+          isMischiefStory(story) ? testCase.memories?.moment : null,
+        )}${castMember && castSheet ? coverCastNote(castMember) : ''}`,
         1,
         0,
         null,

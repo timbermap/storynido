@@ -163,6 +163,10 @@ pero los hechos de la travesura son los que contó la familia.
 - Si la travesura real tuvo un peligro (remedios, productos de limpieza, fuego, enchufes, alturas,
   agua sin un adulto, la calle, escaparse o perderse), no lo cuentes como gracioso: cámbialo por
   una travesura parecida y sin peligro que conserve la idea, o cuéntalo con un adulto que cuida.
+- No agregues peligros que la familia no contó: ${childName} nunca se sube a escaleras, sillas,
+  bancos altos ni muebles para la travesura (en la prueba del 14 dic, un sol pintado en la pared
+  terminó con la nena sola en una escalera). Hace todo a su altura; si algo queda alto, lo alcanza
+  un adulto de la familia.
 - Nadie grita, castiga ni amenaza: el adulto respira, pregunta y arregla junto a ${childName}.
 - La enseñanza se ve en lo que pasa (pedir permiso, decir la verdad, reparar); nada de moraleja.
 - Nunca agregues datos personales que no estén acá (apellidos, escuela, dirección).${
@@ -500,7 +504,7 @@ export function narrativeRules(
     '- Lógica: todo lo que pasa tiene sentido físico y un motivo (un castillo enorme no llega a las rodillas; nada aparece sin explicación) y cada persona se nombra siempre con el mismo género («la doctora» en todas las páginas si es mujer).',
     TOUCH_STORY_RULE,
     '- Cada objeto o lugar importante se llama siempre igual y es el mismo en todas las páginas: una sola metáfora central, no varias. Lo mismo con lo que lleva el protagonista: si son anteojos, siempre «anteojos» (o «glasses»), sin sinónimos para no repetir. Nada de sinónimos rebuscados para no repetir una palabra: la pelota es «la pelota» (o «ball»), nunca «el esférico», «la esfera», «el cuero» ni «the sphere», «the leather»; si se repite mucho, usa un pronombre o reescribe la frase.',
-    '- El protagonista nunca hace como algo bueno lo que un chico podría imitar y lastimarse (saltar en la cama para alcanzar algo, pararse sobre una silla o un sillón, trepar muebles o estantes, hacer la vertical, el puente, la voltereta o cualquier pose invertida o de arqueo, meterse en terrenos ajenos, saltar o lanzarse hacia una ventana, un balcón o una altura). Si el cuento lo muestra, es para que un adulto ayude o para buscar otra forma.',
+    '- El protagonista nunca hace como algo bueno lo que un chico podría imitar y lastimarse (saltar en la cama para alcanzar algo, pararse sobre una silla o un sillón, subirse a una escalera de mano o a un banco alto, trepar muebles o estantes, hacer la vertical, el puente, la voltereta o cualquier pose invertida o de arqueo, meterse en terrenos ajenos, saltar o lanzarse hacia una ventana, un balcón o una altura). Si el cuento lo muestra, es para que un adulto ayude o para buscar otra forma.',
     POSE_STORY_RULE,
     FANTASY_STORY_RULE,
   ];
@@ -855,7 +859,15 @@ export function coverScene(
   setting?: string | null,
   outfit?: string | null,
   props?: string | null,
+  /**
+   * «El día que…» (DECISIONS 402): la travesura real que contó la familia. La tapa la muestra (en la
+   * prueba del 14 dic, la de las medias en el arbolito salió con una llave en la chimenea).
+   */
+  mischief?: string | null,
 ): string {
+  const prank = mischief?.trim()
+    ? ` This book tells one real mischief, exactly as the family told it: “${mischief.trim()}”. The cover shows that mischief and its result, with the main character proud of the idea, funny and warm, nothing broken, dangerous or messy beyond what the family told; never a different object or adventure.`
+    : '';
   const recurring = props
     ? ` The cover shows the main character with ${props}, exactly as on most inside pages: the cover and the pages tell the same story.`
     : '';
@@ -870,7 +882,7 @@ export function coverScene(
     : firstScene
       ? ` Story world, for the setting and mood only; do not copy this composition: ${firstScene.trim().replace(/\.+$/, '')}. Use only places from the story; never invent new landscapes.`
       : '';
-  return `Book cover illustration: the main character large and centered in one of the story's own places, caught in the middle of the story's central activity or its happiest moment, with genuine emotion and body language (never the stiff standing pose of the reference sheet), with a clear focal point and a different composition from the first page. Besides the main character, only the companion or the named characters of the story may appear (a party book may show its guests): no teachers, classmates, staff, crowds or passers-by who are not named.${place}${clothes}${recurring}${concept} Draw it with exactly the same art technique, line, texture, color treatment and character proportions as the inside pages and the reference sheet: the cover is never more stylized, more inked or more dramatic than the pages. Keep the top 40% as calm, simple background with no lettering and no head or face in it: the title is typeset there later.`;
+  return `Book cover illustration: the main character large and centered in one of the story's own places, caught in the middle of the story's central activity or its happiest moment, with genuine emotion and body language (never the stiff standing pose of the reference sheet), with a clear focal point and a different composition from the first page. Besides the main character, only the companion or the named characters of the story may appear (a party book may show its guests): no teachers, classmates, staff, crowds or passers-by who are not named.${place}${prank}${clothes}${recurring}${concept} Draw it with exactly the same art technique, line, texture, color treatment and character proportions as the inside pages and the reference sheet: the cover is never more stylized, more inked or more dramatic than the pages. Keep the top 40% as calm, simple background with no lettering and no head or face in it: the title is typeset there later.`;
 }
 
 /** Datos de ejemplo para probar una plantilla desde el admin (sin datos reales ni IA). */

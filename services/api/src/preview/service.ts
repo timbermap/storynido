@@ -2214,6 +2214,7 @@ export class PreviewService {
           coverSetting(preview.plan),
           coverOutfit(preview.plan),
           coverProps(preview.plan),
+          isMischiefStory(story) ? book.memories?.moment : null,
         ),
         ...preview.pages.slice(0, PREVIEW_ILLUSTRATED_PAGES).map(
           (page, at) =>
@@ -3230,6 +3231,7 @@ export class PreviewService {
               coverSetting(preview.plan),
               coverOutfit(preview.plan),
               coverProps(preview.plan),
+              isMischiefStory(story) ? book.memories?.moment : null,
             )
           : `${preview.pages[target]?.illustrationPrompt ?? ''}${
               look

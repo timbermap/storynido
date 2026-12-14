@@ -545,10 +545,7 @@ const BABY_BASE = {
  * Historias nuevas cuya portada todavía no se generó (`generate-brand-images.ts`): no se siembran
  * hasta tenerla, para no publicar una portada de otro chico. Hoy no hay ninguna pendiente.
  */
-export const PENDING_COVER_SLUGS: readonly string[] = [
-  // «El día que…» (DECISIONS 402): la portada se genera con el OK de gasto de Sebas.
-  'la-gran-travesura-de-nombre',
-];
+export const PENDING_COVER_SLUGS: readonly string[] = [];
 
 const DRAFT_STORIES: SeedStory[] = [
   {

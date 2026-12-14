@@ -3932,7 +3932,7 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
   - El prompt (`anecdoteSection`) cuenta la travesura completa y donde pasó de verdad: la buena razón, el lío, la familia tranquila, el arreglo juntos y un final gracioso. Mismas reglas que DECISIONS 400; si la travesura real tuvo un peligro, no se cuenta como chiste.
   - La muestra no arranca sin la travesura (error 422 antes de gastar IA).
   - Tonos: el de la historia (divertido), más tierno o para dormir.
-- **Portada:** pendiente (`PENDING_COVER_SLUGS`): no se siembra hasta generarla con `generate-brand-images.ts` (Sofi en el pasillo con el sol pintado), que necesita el OK de gasto de Sebas y correr desde su Mac junto con `seed:cloud`.
+- **Portada:** generada el 14 dic con el OK de gasto de Sebas (`generate-brand-images.ts`, Sofi en el pasillo con el sol pintado, US$ 0,07); la historia ya se siembra (DECISIONS 405). En el filtro «Elige la aventura» va en «Momentos» (etiqueta `travesura`).
 
 ## 403 — Carta de los Reyes gratis con el personaje (storynido.com/reyes) (14 dic)
 
@@ -3959,3 +3959,8 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 - **Web:** la ficha del cuento muestra «Hojeá las primeras páginas» apenas hay uno aprobado (botón «Hojear el cuento» bajo la tapa): el mismo visor de la muestra, rótulo «Ejemplo», las páginas tal cual salieron y al final una página bloqueada con cuántas faltan y el botón para crear el de tu hijo. Hasta 3 ejemplos por cuento (`PREVIEW_MAX_PER_STORY`), con botones por protagonista. Si el cuento se arma con una anécdota (la travesura, DECISIONS 402), se muestra lo que contó la familia.
 - **Cómo se hacen:** `eval:pedidos --set primeras --only <caso>` dibuja con el chico del elenco de la tapa del catálogo (`PREVIEW_STORIES`, estilo gouache editorial, `PREVIEW_PAGES` = 4) y `showcase:import <corrida> --primeras-paginas --yes` los sube «por aprobar». Las corridas ya hechas del golden set también se suben así, sin gastar IA. Solo en español por ahora (el texto va armado en la imagen).
 - **Primeros:** Sebas eligió «La gran travesura, con 2 ejemplos» (14 dic): Tomás y el arbolito de medias, y Sofi y el sol en la pared, las travesuras de la serie de redes (DECISIONS 400). Cada cuento nuevo se dibuja con su OK de gasto (~US$ 1 por cuento).
+- **Primera prueba (14 dic, US$ 1,81):** los dos ejemplos de «La gran travesura» sacaron 2/5 en la mesa y no se subieron. Tomás: la tapa mostró una llave en la chimenea en vez del arbolito con medias, y en dos páginas aparecía descalzo. Sofi: en la página 4 se subía sola a una escalera. Arreglos:
+  - `eval:pedidos` no pasaba `anecdote`, así que no medía el mismo cuento que el pedido real. Ahora lo pasa, igual que la tapa con su ropa y sus objetos.
+  - `coverScene` recibe la travesura que contó la familia y la tapa la muestra, en la muestra y en el redibujo de la tapa.
+  - La regla de seguridad del cuento nombra las escaleras y los bancos altos. La de la anécdota prohíbe agregar peligros que la familia no contó.
+  - El elenco de marca lleva calzado en su ficha.
