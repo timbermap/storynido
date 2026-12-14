@@ -1365,7 +1365,16 @@
       "favorite": "Do que mais gosta?",
       "favoritePlaceholder": "Dançar na cozinha aos domingos",
       "privacy": "Não inclua sobrenomes, endereços, o nome da escola nem outros dados pessoais.",
-      "skip": "Pular esta etapa"
+      "skip": "Pular esta etapa",
+      "tone": "Como você quer que a história seja?",
+      "toneHint": "Muda o jeito de contar, não a história nem o ensinamento.",
+      "tones": {
+        "story": "Como a história é",
+        "funny": "Mais divertida",
+        "tender": "Mais carinhosa",
+        "adventure": "Mais aventura",
+        "calm": "Tranquila, para dormir"
+      }
     },
     "book": {
       "title": "Seu livro",

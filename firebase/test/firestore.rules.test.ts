@@ -364,6 +364,9 @@ describe('books', () => {
         updatedAt: serverTimestamp(),
       }),
     );
+    // Tono del cuento (DECISIONS 401): solo los de la lista.
+    await assertSucceeds(updateDoc(ref, { storyTone: 'funny', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { storyTone: 'serio', updatedAt: serverTimestamp() }));
     // Eventos: cumpleaños con fecha, edad y temática; nada más.
     const event = { type: 'birthday', date: '2026-12-05', turningAge: 6, theme: 'dinosaurios' };
     await assertSucceeds(updateDoc(ref, { event, updatedAt: serverTimestamp() }));

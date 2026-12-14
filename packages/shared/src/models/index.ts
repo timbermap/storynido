@@ -31,3 +31,4 @@ export * from './style-sheets';
 export * from './price-table';
 export * from './page-layout';
 export * from './showcase';
+export * from './story-tone';

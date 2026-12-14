@@ -86,6 +86,21 @@ describe('plantillas de prompts', () => {
     expect(prompt).toContain('saltar en la cama');
   });
 
+  it('el tono elegido entra al prompt y el de la historia no agrega nada (DECISIONS 401)', () => {
+    expect(buildStoryPrompt(base)).not.toContain('Tono elegido por el adulto');
+    expect(buildStoryPrompt({ ...base, tone: 'story' })).not.toContain(
+      'Tono elegido por el adulto',
+    );
+    const funny = buildStoryPrompt({ ...base, tone: 'funny' });
+    expect(funny).toContain('Tono elegido por el adulto: DIVERTIDO');
+    expect(funny).toContain('nunca de él');
+    expect(funny).toContain('ningún golpe, peligro ni lastimadura como chiste');
+    expect(funny).toContain('la idea de la historia, la enseñanza y las reglas');
+    expect(buildStoryPrompt({ ...base, tone: 'tender' })).toContain('TIERNO');
+    expect(buildStoryPrompt({ ...base, tone: 'adventure' })).toContain('CON MÁS AVENTURA');
+    expect(buildStoryPrompt({ ...base, tone: 'calm' })).toContain('TRANQUILO, PARA DORMIR');
+  });
+
   it('el texto usa la ropa del dibujo y no inventa otra (DECISIONS 347)', () => {
     expect(buildStoryPrompt(base)).not.toContain('La ropa de');
     const prompt = buildStoryPrompt({ ...base, protagonistOutfit: 'pale blue pajamas' });

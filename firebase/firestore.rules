@@ -216,6 +216,8 @@ service cloud.firestore {
         && d.get('useDrawing', false) is bool
         && validAvatar(d.get('avatar', null))
         && validMemories(d.get('memories', null))
+        // Tono del cuento (STORY_TONES, DECISIONS 401); los libros anteriores no lo tienen.
+        && d.get('storyTone', 'story') in ['story', 'funny', 'tender', 'adventure', 'calm']
         && validEvent(d.get('event', null))
         && optString(d.get('goal', null), 80)
         // Profesionales: sonido o palabras para practicar (CHILD_LIMITS.practiceMaxLength).
@@ -244,7 +246,7 @@ service cloud.firestore {
 
       allow update: if ownsExisting()
         && resource.data.status in ['draft', 'preview_ready']
-        && changesOnly(['childId', 'storyId', 'styleId', 'lessonIds', 'customLesson', 'language', 'dedication', 'wizardStep', 'wizardStepKey', 'photoIds', 'characterMode', 'avatar', 'useDrawing', 'memories', 'event', 'goal', 'practice', 'length', 'textDensity', 'readingLevel', 'contentType', 'updatedAt'])
+        && changesOnly(['childId', 'storyId', 'styleId', 'lessonIds', 'customLesson', 'language', 'dedication', 'wizardStep', 'wizardStepKey', 'photoIds', 'characterMode', 'avatar', 'useDrawing', 'memories', 'storyTone', 'event', 'goal', 'practice', 'length', 'textDensity', 'readingLevel', 'contentType', 'updatedAt'])
         && isNow('updatedAt')
         && validBookEdits();
 

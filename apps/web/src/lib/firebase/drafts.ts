@@ -44,6 +44,7 @@ export type BookEdits = Partial<
     | 'avatar'
     | 'useDrawing'
     | 'memories'
+    | 'storyTone'
     | 'event'
     | 'goal'
     | 'practice'
@@ -178,7 +179,14 @@ export async function createDraft(
  */
 export function unsavedDraft(uid: string, preset: DraftPreset): Book & { id: string } {
   const now = new Date();
-  return { ...draftFields(uid, preset), id: '', createdAt: now, updatedAt: now };
+  // El tono no va al crear el documento (las reglas no lo esperan): se guarda en «Recuerdos».
+  return {
+    ...draftFields(uid, preset),
+    storyTone: 'story',
+    id: '',
+    createdAt: now,
+    updatedAt: now,
+  };
 }
 
 /** Lo que copia "Repetir configuración": historia aparte, nada del niño ni de sus fotos. */
