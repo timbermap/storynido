@@ -3891,3 +3891,10 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 - **Antes:** el personaje gratis quedaba guardado en el navegador (`localStorage` `storynido.freeCharacter` + la sesión anónima) y cada visita lo volvía a mostrar en el paso 3, sin vencimiento. Sebas: «no se resetea de ninguna forma».
 - **Ahora:** al recargar o volver, la página muestra el formulario vacío (paso 1). Si dibujó uno hace menos de 24 h (lo que dura la foto), abajo aparece una línea chica «Ya dibujaste a Ignacio. Verlo otra vez» que lo vuelve a mostrar. Pasadas las 24 h se olvida solo; lo guardado antes de este cambio (sin fecha) se olvida al entrar.
 - Si empieza otro sin cuenta, se cierra la sesión anónima del anterior (el tope es un dibujo por sesión; el tope por IP por día sigue igual). «Hacer otro personaje» (#308) queda igual.
+
+## 398 — «Nuestra propuesta»: libros con título, qué se lleva y orden Profesionales, Familias, Celebraciones (14 dic)
+
+- **Antes:** las tapas de muestra se veían sin título (la franja de arriba viene vacía) y se leían como escenas: Profesionales parecía un dibujo del dentista y Familias era una página en una tablet. El subtítulo («Una misma magia, tres formas de usarla») no decía qué hace el producto y cada tarjeta terminaba en una flecha suelta.
+- **Ahora (Sebas eligió la opción A de la mesa, 14 dic):** cada tarjeta muestra la foto del chico, una flecha y SU libro con título (Sofía y su visita al dentista; Tomás y el cohete de cartón; El cumple de Tomás + la invitación), siguiendo DECISIONS 396. Subtítulo «Su foto se convierte en su propio libro. Elige para qué lo quieres.» Cada una suma una línea de qué se lleva (historias por objetivo; vista previa gratis y ebook al instante; invitación gratis antes de pagar) y un link con texto.
+- **Orden:** Profesionales, Familias, Celebraciones (Sebas, 14 dic). Reemplaza el orden de las tarjetas de DECISIONS 393; el lugar del bloque en la portada no cambia.
+- Maquetas y mesa: `auditorias/nuestra-propuesta-2026-12-13/` en los archivos del proyecto.
