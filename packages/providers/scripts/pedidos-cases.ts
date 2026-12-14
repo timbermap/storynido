@@ -264,7 +264,8 @@ const BRAND_CAST = {
         'light skin with rosy cheeks',
         'a blue-and-white striped sweater, green trousers and brown sneakers',
         5,
-        { skinTone: 'light', hairColor: 'light-brown', hairType: 'curly', glasses: true },
+        // Castaño oscuro como el retrato del sitio: con light-brown salió rubio (14 dic).
+        { skinTone: 'light', hairColor: 'dark-brown', hairType: 'curly', glasses: true },
       ),
       'round red glasses',
     ),
