@@ -36,6 +36,11 @@ const POSTS: Record<Locale, Record<string, () => Promise<PostModule>>> = {
     'cuento-para-trabajar-la-r': () => import('./es/cuento-para-trabajar-la-r.mdx'),
     'un-cuento-para-cada-alumno': () => import('./es/un-cuento-para-cada-alumno.mdx'),
     'storynido-o-gemini-storybook': () => import('./es/storynido-o-gemini-storybook.mdx'),
+    // Serie «Las travesuras de Tomás y Sofía» (14 Dic 2026): cuentos cortos gratis para Pinterest y SEO.
+    'cuentos-cortos-de-travesuras': () => import('./es/cuentos-cortos-de-travesuras.mdx'),
+    'cuento-sofia-pinto-la-pared': () => import('./es/cuento-sofia-pinto-la-pared.mdx'),
+    'cuento-tomas-arbolito-con-medias': () => import('./es/cuento-tomas-arbolito-con-medias.mdx'),
+    'cuento-sofia-lechuga-camellos': () => import('./es/cuento-sofia-lechuga-camellos.mdx'),
   },
   en: {
     'personalized-books-and-reading': () => import('./en/personalized-books-and-reading.mdx'),

@@ -3904,3 +3904,12 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
 - **Problema**: en la medición del 7 dic (dentista, mesa 4/5) y en la ronda 3, la última página repetía el estribillo y el libro se quedaba sin cierre. La mesa pedía terminar con lo que el chico logró («¡Lo lograste, Gael!»).
 - **Decisión**: en los cuentos con objetivo, la última página celebra el logro con una frase propia y concreta. Si hay estribillo, puede sonar en esa página, pero la última frase es el logro. Sale de la revisión semanal del loop de mejora (14 dic).
 - **Límite**: solo cambia la regla del redactor; se mide en la próxima corrida del examen, sin gasto extra ahora.
+
+## 400 — Serie «Las travesuras de Tomás y Sofía»: cuentos cortos gratis en el blog (14 dic)
+
+- **Por qué:** el estudio de mercado del 14 dic dice que falta tráfico, no producto. La mesa eligió las travesuras («macanas») con enseñanza como ángulo orgánico: se comparten, se buscan («cuentos cortos divertidos», «cuento corto de Navidad/Reyes») y llevan a «El día que…». Sebas aprobó el plan el 14 dic.
+- **Qué:** 3 cuentos completos (pared, arbolito con medias, lechuga para los camellos) y una página de la serie en `/es/blog/`. Cada uno de 600 palabras o más, con preguntas para charlar y el botón «Empezar gratis». Solo en español: sin versiones en otros idiomas con el slug en español (ver la indexación de nov/dic).
+- **Palabra:** el nombre público es «travesuras» (en México «macana» es un garrote); «macana» queda para los textos de Argentina y Uruguay en redes.
+- **Reglas:** reír con el chico, nunca de él; ningún peligro como chiste; adultos sin gritos ni vergüenza; la enseñanza se ve en la historia; solo el elenco inventado.
+- **Tapas:** tipográficas con la paleta de la marca y formas simples, sin IA, hasta tener las ilustraciones del elenco (pendiente del OK de gasto de Sebas).
+- Plan de la mesa: Claude Doc «Macanas con enseñanza: plan de redes y tráfico»; carpeta `redes/travesuras-2026-12/` en los archivos del proyecto.
