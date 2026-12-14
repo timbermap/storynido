@@ -3933,3 +3933,11 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
   - La muestra no arranca sin la travesura (error 422 antes de gastar IA).
   - Tonos: el de la historia (divertido), más tierno o para dormir.
 - **Portada:** pendiente (`PENDING_COVER_SLUGS`): no se siembra hasta generarla con `generate-brand-images.ts` (Sofi en el pasillo con el sol pintado), que necesita el OK de gasto de Sebas y correr desde su Mac junto con `seed:cloud`.
+
+## 403 — Carta de los Reyes gratis con el personaje (storynido.com/reyes) (14 dic)
+
+- **Por qué:** el estudio de mercado del 14 dic eligió la carta de los Reyes para la temporada (Sebas, 14 dic). Primero la versión gratis, porque trae gente: como el personaje gratis (DECISIONS 379), se comparte por WhatsApp con la franja de StoryNido.
+- **Qué:** en el resultado del personaje gratis, del 1 de diciembre al 6 de enero (o si se entra por `storynido.com/reyes`, `/three-kings`, `/reis`), se elige «Su personaje» o «Carta de los Reyes». La carta (1080×1350, `reyes-card.ts`) lleva su dibujo en un marco dorado, «Para {nombre}:», uno de 3 mensajes y la firma de Melchor, Gaspar y Baltasar. Se arma en el navegador: sin IA, sin servidor y sin la foto.
+- **Mensajes cerrados:** la familia elige entre 3 textos, sin texto libre, así no hay nada que moderar.
+- **Medición:** campaña `carta-reyes` (`utm_source=imagen` con la dirección impresa, `whatsapp` con el mensaje), contada en el embudo semanal como lo compartido.
+- **Pendiente:** la versión paga (carta limpia para imprimir + mini cuento, US$4,99) necesita un producto que no sea un libro en el checkout; se propone aparte.
