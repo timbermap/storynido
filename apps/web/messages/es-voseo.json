@@ -764,5 +764,9 @@
     "conditions": {
       "4": "Si todavía no usaste ninguno, te devolvemos el pack completo dentro de los {days} días: escribinos desde Ayuda."
     }
+  },
+  "Showcase": {
+    "previewTitle": "Hojeá las primeras páginas",
+    "previewPick": "Elegí un ejemplo"
   }
 }

@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, Check, ShieldCheck, Truck } from 'lucide-react';
+import { ArrowLeft, BookOpen, BookOpenText, Check, ShieldCheck, Truck } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -18,7 +18,7 @@ import { ChristmasDeadline } from '@/components/stories/christmas-deadline';
 import { JsonLd } from '@/components/json-ld';
 import { FollowLinks } from '@/components/stories/follow-links';
 import { StickyCta } from '@/components/stories/sticky-cta';
-import { ShowcaseViewer } from '@/components/stories/showcase-book';
+import { ShowcaseViewer, StoryPreviews } from '@/components/stories/showcase-book';
 import { StoryCover } from '@/components/stories/story-cover';
 import { buttonVariants } from '@/components/ui/button';
 import { getPathname, Link } from '@/i18n/navigation';
@@ -32,6 +32,7 @@ import {
   getOffer,
   getShowcase,
   getStory,
+  getStoryPreviews,
 } from '@/lib/server/api';
 import { getDisplayCountry } from '@/lib/server/request-context';
 import { absoluteUrl } from '@/lib/site';
@@ -86,6 +87,7 @@ export default async function StoryPage({ params, searchParams }: Props) {
     editorial,
     showcase,
     tShowcase,
+    previews,
   ] = await Promise.all([
     getStory(locale, slug),
     getOffer(display.country, locale),
@@ -98,6 +100,7 @@ export default async function StoryPage({ params, searchParams }: Props) {
     getEditorial(),
     getShowcase(locale),
     getTranslations('Showcase'),
+    getStoryPreviews(locale),
   ]);
   if (!story) notFound();
   // Enseñanza con la que se llegó o que se tocó acá: acompaña al usuario hasta el asistente.
@@ -117,6 +120,9 @@ export default async function StoryPage({ params, searchParams }: Props) {
     showcase.find((book) => book.storySlug === story.slug) ??
     showcase.find((book) => book.channel === (line ?? 'families')) ??
     showcase[0];
+
+  // «Hojeá las primeras páginas» (DECISIONS 405): los ejemplos aprobados de este cuento.
+  const storyPreviews = previews.filter((item) => item.storySlug === story.slug);
 
   const amounts = offer?.formats.map((f) => f.amountMinor) ?? [];
   // Comparador: cada extensión que admite la historia, con sus páginas y en qué formatos sale.
@@ -200,6 +206,18 @@ export default async function StoryPage({ params, searchParams }: Props) {
               sizes="(min-width: 768px) 24rem, 90vw"
             />
           </div>
+          {storyPreviews.length > 0 && (
+            <a
+              href="#hojear"
+              className={buttonVariants({
+                variant: 'outline',
+                className: 'mx-auto mt-4 flex w-fit',
+              })}
+            >
+              <BookOpenText className="size-4" aria-hidden="true" />
+              {tShowcase('previewButton')}
+            </a>
+          )}
         </div>
 
         <div className="space-y-6">
@@ -229,6 +247,26 @@ export default async function StoryPage({ params, searchParams }: Props) {
               />
             }
           />
+
+          {storyPreviews.length > 0 && (
+            <section
+              id="hojear"
+              aria-labelledby="preview-title"
+              className="grid scroll-mt-28 gap-3"
+            >
+              <h2 id="preview-title" className="text-xl font-medium">
+                {tShowcase('previewTitle')}
+              </h2>
+              <StoryPreviews
+                previews={storyPreviews}
+                cta={<AuthLink {...createLink} className={buttonVariants({ size: 'sm' })} />}
+              />
+              <p className="flex items-start gap-2 text-sm text-muted-foreground">
+                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+                {tShowcase('previewNote')}
+              </p>
+            </section>
+          )}
 
           <section aria-labelledby="sample" className="rounded-xl border bg-card p-6 shadow-sm">
             <h2

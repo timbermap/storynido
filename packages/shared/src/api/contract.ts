@@ -35,7 +35,7 @@ import { PHOTO_STATUSES } from '../models/users';
 import { orderStatusSchema } from '../order-status';
 import { PHOTO_RULES, photoRejectionReasonSchema } from '../providers/photo';
 import { roleSchema } from '../roles';
-import { showcasePanelSchema, showcaseStatusSchema } from '../models/showcase';
+import { showcaseKindSchema, showcasePanelSchema, showcaseStatusSchema } from '../models/showcase';
 
 /** Etapas del login que se cuentan (analítica propia: en el login no corre Google Analytics). */
 /** `viewed`: alguien vio el panel de ingresar (sin método ni vía: `none`). */
@@ -866,8 +866,20 @@ export const publicShowcaseBookSchema = z.object({
 });
 export type PublicShowcaseBook = z.infer<typeof publicShowcaseBookSchema>;
 
+/**
+ * «Hojeá las primeras páginas» de un cuento (DECISIONS 405): la tapa y las primeras páginas de un
+ * libro de ejemplo con un chico inventado; `totalPages` dice cuántas tiene el cuento entero.
+ */
+export const publicStoryPreviewSchema = publicShowcaseBookSchema.extend({
+  totalPages: z.number().int(),
+  /** Lo que contó la familia (la travesura), si el cuento se arma con eso. */
+  anecdote: z.string().nullable(),
+});
+export type PublicStoryPreview = z.infer<typeof publicStoryPreviewSchema>;
+
 export const adminShowcaseBookSchema = z.object({
   id: z.string(),
+  kind: showcaseKindSchema,
   storySlug: z.string(),
   channel: channelSchema,
   locale: localeSchema,
@@ -878,6 +890,7 @@ export const adminShowcaseBookSchema = z.object({
   /** URLs firmadas de corta duración para revisar el libro antes de aprobarlo. */
   cover: z.string().nullable(),
   pages: z.array(z.object({ image: z.string().nullable(), text: z.string() })),
+  totalPages: z.number().int().nullable(),
   panel: showcasePanelSchema,
   source: z.object({
     report: z.string(),
@@ -1248,6 +1261,15 @@ export const apiRoutes = {
       'Libros de ejemplo aprobados por la mesa; la sección se abre con SHOWCASE_MIN_BOOKS en el idioma',
     query: localeQuerySchema,
     response: z.object({ open: z.boolean(), books: z.array(publicShowcaseBookSchema) }),
+  },
+  catalogPreviews: {
+    method: 'GET',
+    path: '/v1/catalog/previews',
+    access: 'public',
+    summary:
+      'Primeras páginas aprobadas de los cuentos del catálogo, una por cuento (DECISIONS 405)',
+    query: localeQuerySchema,
+    response: z.object({ previews: z.array(publicStoryPreviewSchema) }),
   },
   catalogCollections: {
     method: 'GET',

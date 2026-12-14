@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { showcaseReasons, type ShowcaseCandidate } from './showcase';
+import {
+  latestPreviews,
+  showcaseKindOf,
+  showcaseReasons,
+  type ShowcaseCandidate,
+} from './showcase';
 
 const good: ShowcaseCandidate = {
   caseId: 'pro-sonido-3',
@@ -45,5 +50,28 @@ describe('libros de ejemplo de la mesa (DECISIONS 348)', () => {
     expect(showcaseReasons({ ...good, title: 'Angélica y el sonido escondido' })).toContain(
       'nombra a una persona real (DECISIONS 253)',
     );
+  });
+});
+
+describe('primeras páginas de cada cuento (DECISIONS 405)', () => {
+  it('un libro guardado sin tipo es un libro completo', () => {
+    expect(showcaseKindOf({})).toBe('book');
+    expect(showcaseKindOf({ kind: 'preview' })).toBe('preview');
+  });
+
+  it('quedan las más recientes de cada cuento, la primera aprobada primero', () => {
+    const item = (id: string, storySlug: string, at: number | null) => ({
+      id,
+      book: { storySlug, reviewedAt: at === null ? null : new Date(at) },
+    });
+    const items = [
+      item('a1', 'dentista', 1),
+      item('a2', 'dentista', 4),
+      item('b1', 'panal', null),
+      item('a3', 'dentista', 2),
+      item('a4', 'dentista', 3),
+    ];
+    expect(latestPreviews(items, 1).map((entry) => entry.id)).toEqual(['a2', 'b1']);
+    expect(latestPreviews(items).map((entry) => entry.id)).toEqual(['a3', 'a4', 'a2', 'b1']);
   });
 });

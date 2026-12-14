@@ -17,6 +17,8 @@ const STATUS_LABEL: Record<ShowcaseStatus, string> = {
 /**
  * Ejemplos de la mesa (DECISIONS 348): libros del golden set que pasaron la mesa de jueces. Se
  * aprueban uno por uno; la web abre «Así queda un libro real» recién con el mínimo aprobado.
+ * Primeras páginas (DECISIONS 405): la tapa y las primeras páginas de un cuento del catálogo; se ven
+ * en «Hojeá las primeras páginas» de su ficha apenas se aprueban (no cuentan para el mínimo).
  */
 export default function ShowcasePage() {
   const load = useCallback(() => api('adminShowcase'), []);
@@ -37,7 +39,7 @@ export default function ShowcasePage() {
         const books = current.books.map((item) => (item.id === updated.id ? updated : item));
         const approvedByLocale: Record<string, number> = {};
         for (const item of books) {
-          if (item.status === 'approved' && item.eligible) {
+          if (item.status === 'approved' && item.eligible && item.kind === 'book') {
             approvedByLocale[item.locale] = (approvedByLocale[item.locale] ?? 0) + 1;
           }
         }
@@ -55,7 +57,7 @@ export default function ShowcasePage() {
     <>
       <PageHeader
         title="Ejemplos de la mesa"
-        text="Libros del golden set (chicos inventados) con nota de la mesa 4 o más, que el comprador compraría y sin fallas duras. Se muestran tal cual salieron, en la ficha de cada cuento y en «Cómo funciona»."
+        text="Libros del golden set (chicos inventados) con nota de la mesa 4 o más, que el comprador compraría y sin fallas duras. Se muestran tal cual salieron, en la ficha de cada cuento y en «Cómo funciona». Las «Primeras páginas» (tapa y primeras páginas de un cuento, con un chico del elenco) se ven en «Hojeá las primeras páginas» de la ficha de su cuento apenas las aprobás."
       />
       {error && <Notice tone="error">{error}</Notice>}
       {actionError && <Notice tone="error">{actionError}</Notice>}
@@ -81,6 +83,11 @@ export default function ShowcasePage() {
             <Card key={book.id}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
+                  {book.kind === 'preview' && (
+                    <p className="text-xs font-semibold text-primary uppercase">
+                      Primeras páginas · {book.pages.length} de {book.totalPages ?? '-'}
+                    </p>
+                  )}
                   <h2 className="font-semibold">{book.title}</h2>
                   <p className="text-sm text-muted-foreground">
                     {book.childName}, {book.age} años · {book.storySlug} · {book.styleSlug} ·{' '}

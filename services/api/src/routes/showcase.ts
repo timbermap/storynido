@@ -3,12 +3,16 @@ import {
   SHOWCASE_FILE_PATTERN,
   SHOWCASE_MIN_BOOKS,
   apiRoutes,
+  latestPreviews,
   normalizeFirestoreData,
   showcaseFilePath,
+  showcaseKindOf,
   type AdminShowcaseBook,
   type Locale,
   type PublicShowcaseBook,
+  type PublicStoryPreview,
   type ShowcaseBook,
+  type ShowcaseKind,
   type ShowcaseStatus,
 } from '@storynido/shared';
 import type { FastifyInstance } from 'fastify';
@@ -39,15 +43,29 @@ export function toPublicShowcase(id: string, book: ShowcaseBook): PublicShowcase
   };
 }
 
-/** Aprobados de un idioma, en el orden en que se aprobaron. */
-async function approved(app: FastifyInstance, locale?: Locale) {
+/** Las primeras páginas de un cuento, con cuántas páginas tiene el libro entero (DECISIONS 405). */
+export function toPublicPreview(id: string, book: ShowcaseBook): PublicStoryPreview {
+  return {
+    ...toPublicShowcase(id, book),
+    totalPages: Math.max(book.totalPages ?? 0, book.pages.length),
+    anecdote: book.anecdote ?? null,
+  };
+}
+
+/** Aprobados de un tipo y un idioma, en el orden en que se aprobaron. */
+async function approved(app: FastifyInstance, kind: ShowcaseKind, locale?: Locale) {
   const snapshot = await app.deps.db
     .collection(COLLECTIONS.showcaseBooks)
     .where('status', '==', 'approved')
     .get();
   return snapshot.docs
     .map((doc) => ({ id: doc.id, book: read(doc) }))
-    .filter((item) => item.book.eligible && (!locale || item.book.locale === locale))
+    .filter(
+      (item) =>
+        item.book.eligible &&
+        showcaseKindOf(item.book) === kind &&
+        (!locale || item.book.locale === locale),
+    )
     .sort((a, b) => (a.book.reviewedAt?.getTime() ?? 0) - (b.book.reviewedAt?.getTime() ?? 0));
 }
 
@@ -60,12 +78,19 @@ export function registerShowcaseRoutes(app: FastifyInstance): void {
 
   addRoute(app, apiRoutes.catalogShowcase, {}, async (request) => {
     const { locale } = request.query as { locale: Locale };
-    const books = await approved(app, locale);
+    const books = await approved(app, 'book', locale);
     const open = books.length >= SHOWCASE_MIN_BOOKS;
     return {
       open,
       books: open ? books.map(({ id, book }) => toPublicShowcase(id, book)) : [],
     };
+  });
+
+  // Primeras páginas (DECISIONS 405): cada una se ve en la ficha de su cuento apenas se aprueba.
+  addRoute(app, apiRoutes.catalogPreviews, {}, async (request) => {
+    const { locale } = request.query as { locale: Locale };
+    const previews = latestPreviews(await approved(app, 'preview', locale));
+    return { previews: previews.map(({ id, book }) => toPublicPreview(id, book)) };
   });
 
   // Las imágenes pasan por la API: el bucket es privado y así un libro retirado deja de verse.
@@ -103,6 +128,7 @@ export function registerShowcaseRoutes(app: FastifyInstance): void {
         .catch(() => null);
     return {
       id,
+      kind: showcaseKindOf(book),
       storySlug: book.storySlug,
       channel: book.channel,
       locale: book.locale,
@@ -114,6 +140,7 @@ export function registerShowcaseRoutes(app: FastifyInstance): void {
       pages: await Promise.all(
         book.pages.map(async (page) => ({ image: await url(page.file), text: page.text })),
       ),
+      totalPages: book.totalPages ?? null,
       panel: book.panel,
       source: book.source,
       eligible: book.eligible,
@@ -132,7 +159,7 @@ export function registerShowcaseRoutes(app: FastifyInstance): void {
       .limit(60)
       .get();
     const approvedByLocale: Record<string, number> = {};
-    for (const { book } of await approved(app)) {
+    for (const { book } of await approved(app, 'book')) {
       approvedByLocale[book.locale] = (approvedByLocale[book.locale] ?? 0) + 1;
     }
     return {

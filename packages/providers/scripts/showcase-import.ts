@@ -10,7 +10,14 @@
  *   pnpm showcase:import eval-reports/pedidos-… --yes --para-revisar  # también los que no califican,
  *     para mirarlos en el admin con sus motivos (no se pueden aprobar)
  *
- * Solo chicos inventados del golden set: nunca pedidos reales ni fotos. No cuesta IA.
+ * Primeras páginas (DECISIONS 405): con --primeras-paginas toma una corrida de
+ * `eval:pedidos --set primeras` y sube la tapa y las páginas dibujadas de cada cuento (no hace falta
+ * el libro entero); la web las muestra en «Hojeá las primeras páginas» de la ficha del cuento.
+ *
+ *   pnpm showcase:import eval-reports/pedidos-… --primeras-paginas --yes
+ *
+ * Solo chicos inventados del golden set o del elenco de la marca: nunca pedidos reales ni fotos.
+ * No cuesta IA.
  * Credenciales: gcloud con la configuración "storynido".
  */
 import { execFileSync } from 'node:child_process';
@@ -20,13 +27,14 @@ import { parseArgs } from 'node:util';
 
 import {
   JUDGE_NAMES,
+  PREVIEW_MIN_PAGES,
   showcaseFilePath,
   showcaseReasons,
   type Panel,
   type ShowcaseBook,
 } from '@storynido/shared';
 
-import { CASES } from './pedidos-cases';
+import { CASES, PREVIEW_CASES, findCase } from './pedidos-cases';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -39,8 +47,11 @@ const { values, positionals } = parseArgs({
      * (con los motivos) aunque no se puedan aprobar ni publicar.
      */
     'para-revisar': { type: 'boolean', default: false },
+    /** Primeras páginas de cada cuento (DECISIONS 405): sube solo las páginas dibujadas. */
+    'primeras-paginas': { type: 'boolean', default: false },
   },
 });
+const preview = values['primeras-paginas'];
 
 const reportDir = positionals[0];
 if (!reportDir) {
@@ -72,16 +83,22 @@ const arms = new Set(rows.map((row) => row.arm ?? 'base'));
 const tagOf = (row: Row) =>
   `${row.id}${runs > 1 ? `-v${String(row.run ?? 1)}` : ''}${arms.size > 1 ? `-${row.arm ?? 'base'}` : ''}`;
 
-const goldenIds = CASES.map((item) => item.id);
+// Primeras páginas: también sirven las corridas del golden set (tapa y 3 a 5 páginas dibujadas).
+const goldenIds = (preview ? [...CASES, ...PREVIEW_CASES] : CASES).map((item) => item.id);
+const pageFile = (tag: string, index: number) =>
+  path.join(reportDir, `${tag}-pagina-${String(index + 1)}-armada.webp`);
 const candidates = rows
   .filter((row) => !values.only || row.id === values.only)
   .map((row) => {
     const tag = tagOf(row);
+    // Primeras páginas: las que se dibujaron, seguidas desde la 1 (el resto va bloqueado).
+    const drawn = preview
+      ? row.pages.findIndex((_, index) => !existsSync(pageFile(tag, index)))
+      : row.pages.length;
+    const count = drawn === -1 ? row.pages.length : drawn;
     const files = {
       cover: path.join(reportDir, `${tag}-tapa.webp`),
-      pages: row.pages.map((_, index) =>
-        path.join(reportDir, `${tag}-pagina-${String(index + 1)}-armada.webp`),
-      ),
+      pages: row.pages.slice(0, count).map((_, index) => pageFile(tag, index)),
     };
     const reasons = showcaseReasons({
       caseId: row.id,
@@ -94,6 +111,9 @@ const candidates = rows
     });
     const missing = [files.cover, ...files.pages].filter((file) => !existsSync(file));
     if (missing.length > 0) reasons.push(`faltan ${String(missing.length)} imágenes`);
+    if (preview && files.pages.length < PREVIEW_MIN_PAGES) {
+      reasons.push(`faltan imágenes: solo ${String(files.pages.length)} páginas dibujadas`);
+    }
     return { row, tag, files, reasons };
   });
 
@@ -167,7 +187,7 @@ async function upload(name: string, file: string) {
 }
 
 for (const { row, tag, files, reasons } of toUpload) {
-  const testCase = CASES.find((item) => item.id === row.id);
+  const testCase = findCase(row.id);
   const panel = row.panel;
   if (!testCase || !panel) continue;
   // Un id por corrida y pedido: volver a subir la misma corrida pisa ese libro, no duplica.
@@ -187,6 +207,7 @@ for (const { row, tag, files, reasons } of toUpload) {
   if (panel.child) judges[JUDGE_NAMES.child] = panel.child.score;
   if (panel.professional) judges[JUDGE_NAMES.professional] = panel.professional.score;
   const book: ShowcaseBook = {
+    kind: preview ? 'preview' : 'book',
     storySlug: testCase.story,
     channel: testCase.channel,
     locale: 'es',
@@ -196,6 +217,8 @@ for (const { row, tag, files, reasons } of toUpload) {
     styleSlug: testCase.style,
     cover: 'tapa.webp',
     pages: pages.map(({ file, text }) => ({ file, text })),
+    totalPages: preview ? row.pages.length : null,
+    anecdote: testCase.memories?.moment ?? null,
     panel: {
       score: panel.score,
       weakest: panel.weakest,
@@ -222,5 +245,7 @@ for (const { row, tag, files, reasons } of toUpload) {
   if (!response.ok) {
     throw new Error(`Firestore ${String(response.status)}: ${await response.text()}`);
   }
-  console.log(`subido ${id} (${String(pages.length)} páginas) → admin, por aprobar`);
+  console.log(
+    `subido ${id} (${String(pages.length)}${preview ? ` de ${String(row.pages.length)}` : ''} páginas) → admin, por aprobar`,
+  );
 }

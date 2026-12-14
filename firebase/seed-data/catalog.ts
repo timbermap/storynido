@@ -1140,6 +1140,14 @@ export const SEED_DRAFT_STORIES: SeedStory[] = DRAFT_STORIES.filter(
   (story) => !PENDING_COVER_SLUGS.includes(story.slug),
 ).map(withBirthdayThemes);
 
+/**
+ * Las que esperan su portada: no se siembran, pero el golden set y «Primeras páginas» (DECISIONS 405)
+ * ya pueden dibujarlas para ver cómo quedan antes de publicarlas.
+ */
+export const SEED_PENDING_COVER_STORIES: SeedStory[] = DRAFT_STORIES.filter((story) =>
+  PENDING_COVER_SLUGS.includes(story.slug),
+).map(withBirthdayThemes);
+
 export const SEED_NEW_STORIES: SeedStory[] = [
   {
     ...NEW_STORY_BASE,
