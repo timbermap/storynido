@@ -417,7 +417,8 @@
       "placeholder": "Type a name",
       "note": "This is an example: the drawing is of our character. Your book stars your little one, with their own drawing.",
       "hint": "Type a name and see every cover with it."
-    }
+    },
+    "detailsTitle": "Lengths and format"
   },
   "Showcase": {
     "title": "What a real book looks like",
@@ -430,14 +431,20 @@
     "howText": "Test orders with made-up children, exactly as they came out, no touch-ups. They passed all our quality checks.",
     "seeBook": "See the whole book",
     "previewTitle": "Flip through the first pages",
-    "previewButton": "Look inside",
-    "previewText": "This is how the story begins with {name} ({age}), a made-up StoryNido character. Your child’s book has their name, their face and the things they love most.",
-    "previewNote": "Pages exactly as they came out, no touch-ups. They passed our quality checks and we approved them before showing them.",
     "previewBadge": "Example",
     "previewRest": "{count, plural, one {# more page} other {# more pages}}, with your child as the hero",
     "previewPick": "Pick an example",
     "previewWith": "With {name}",
-    "previewAnecdote": "What the family told us:"
+    "previewAnecdote": "How this story was requested:",
+    "exampleLabel": "Example book to flip through",
+    "exampleCaption": "This is how it came out with {name} ({age}), a made-up character, with no touch-ups. Your child’s book has their name, their face and the things they love most.",
+    "exampleCover": "Cover",
+    "examplePage": "Page {number} of {total}",
+    "exampleRestLabel": "Pages {from} to {total}",
+    "exampleEndLabel": "The end",
+    "exampleEnd": "That’s how the story ends. Your child’s has their name and face.",
+    "exampleZoom": "View large",
+    "exampleClose": "Close"
   },
   "Formats": {
     "digital": "Ebook (PDF)",
