@@ -126,6 +126,8 @@ function ExampleFlipper({ preview, cta }: { preview: StoryPreviewView; cta: Reac
       <div className="grid justify-items-center gap-1">
         <Dots screens={screens} index={index} go={go} label={status} />
         <div className="flex items-center gap-2">
+          {/* «Ejemplo» va abajo y no sobre el dibujo: en el celular tapaba el título de la tapa. */}
+          <ExampleBadge />
           <p aria-live="polite" className="text-sm font-bold text-muted-foreground">
             {status(current)}
           </p>
@@ -164,12 +166,25 @@ function ExampleFlipper({ preview, cta }: { preview: StoryPreviewView; cta: Reac
             status={status(current)}
             large
           />
-          <p aria-live="polite" className="text-center text-sm font-bold text-white/85">
-            {status(current)}
-          </p>
+          <div className="flex items-center justify-center gap-2">
+            <ExampleBadge />
+            <p aria-live="polite" className="text-sm font-bold text-white/85">
+              {status(current)}
+            </p>
+          </div>
         </FullScreen>
       )}
     </section>
+  );
+}
+
+/** El rótulo de que es un libro de ejemplo (personaje inventado), una sola vez. */
+function ExampleBadge() {
+  const t = useTranslations('Showcase');
+  return (
+    <span className="rounded-full bg-card px-2.5 py-0.5 text-[0.7rem] font-bold tracking-wide text-primary uppercase shadow-sm ring-1 ring-black/5">
+      {t('previewBadge')}
+    </span>
   );
 }
 
@@ -196,7 +211,6 @@ function Stage({
   onZoom?: () => void;
   large?: boolean;
 }) {
-  const t = useTranslations('Showcase');
   const tViewer = useTranslations('Viewer');
   const start = useRef<number | null>(null);
   const swiped = useRef(false);
@@ -255,9 +269,6 @@ function Stage({
             <ScreenView screen={screen} preview={preview} cta={cta} />
           </div>
         ))}
-        <span className="absolute top-3 right-3 rounded-full bg-card/90 px-2.5 py-0.5 text-[0.7rem] font-bold tracking-wide text-primary uppercase shadow-sm">
-          {t('previewBadge')}
-        </span>
       </div>
       <button
         type="button"

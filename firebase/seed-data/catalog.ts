@@ -566,7 +566,7 @@ const DRAFT_STORIES: SeedStory[] = [
       pt: 'A grande travessura de [Nome]',
     },
     summary: {
-      es: 'El día que tu peque hizo una de las suyas, convertido en cuento. Nos cuentas la travesura en dos o tres líneas y la volvemos una historia divertida: su buena razón, el lío, el arreglo en familia y un final para reírse juntos.',
+      es: 'El día que tu peque hizo una de las suyas, convertido en cuento. Con dos o tres líneas sobre la travesura, la volvemos una historia divertida: su buena razón, el lío, el arreglo en familia y un final para reírse juntos.',
       en: 'The day your child got up to mischief, turned into a story. Tell us what happened in two or three lines and we make it a funny story: their good reason, the mess, the family fix and an ending to laugh about together.',
       pt: 'O dia em que seu pequeno aprontou, transformado em história. Você conta a travessura em duas ou três linhas e nós a transformamos numa história divertida: o bom motivo, a bagunça, o conserto em família e um final para rir juntos.',
     },
