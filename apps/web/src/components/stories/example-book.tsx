@@ -243,6 +243,9 @@ function Stage({
         {screens.map((screen, position) => (
           <div
             key={screen.key}
+            // Las pantallas ocultas quedan fuera del foco y del lector (axe: aria-hidden-focus, el
+            // botón de crear de la última pantalla se podía enfocar sin verse).
+            inert={position !== index}
             aria-hidden={position !== index}
             className={cn(
               'absolute inset-0 transition-opacity duration-300',
