@@ -41,6 +41,9 @@ const POSTS: Record<Locale, Record<string, () => Promise<PostModule>>> = {
     'cuento-sofia-pinto-la-pared': () => import('./es/cuento-sofia-pinto-la-pared.mdx'),
     'cuento-tomas-arbolito-con-medias': () => import('./es/cuento-tomas-arbolito-con-medias.mdx'),
     'cuento-sofia-lechuga-camellos': () => import('./es/cuento-sofia-lechuga-camellos.mdx'),
+    // Respuesta a la búsqueda más común en TikTok (15 Dic 2026).
+    'como-hacer-un-cuento-con-la-foto-de-tu-hijo': () =>
+      import('./es/como-hacer-un-cuento-con-la-foto-de-tu-hijo.mdx'),
   },
   en: {
     'personalized-books-and-reading': () => import('./en/personalized-books-and-reading.mdx'),
