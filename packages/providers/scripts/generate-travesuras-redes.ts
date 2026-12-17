@@ -106,6 +106,45 @@ const JOBS: Job[] = [
   ),
 ];
 
+const CAKE =
+  'a tall round birthday cake with white whipped-cream frosting and a ring of red strawberries on top, on a cream cake stand';
+
+// «Vos elegís el final» #1 (17 dic 2026): la torta de la abuela. Corte en 04; dos finales (a y b).
+JOBS.push(
+  scene(
+    'torta/01-tapa.png',
+    `${TOMAS} stands at a kitchen table next to ${CAKE}. He holds up one finger covered in white cream and looks straight at the viewer with a guilty, delighted grin. Warm simple kitchen, mint wall.`,
+  ),
+  scene(
+    'torta/02-torta.png',
+    `${ABUELA} proudly places the last strawberry on ${CAKE} on the kitchen table. ${TOMAS} watches from the other side of the table, chin on his hands, eyes huge, clearly dreaming about the cream.`,
+  ),
+  scene(
+    'torta/03-dedo.png',
+    `The kitchen is empty except for ${TOMAS}, standing on tiptoes on a small stool next to ${CAKE}. He has just swiped one finger along the side of the cake: a clear finger-shaped groove is visible in the white frosting. His finger is in his mouth, eyes closed with pleasure.`,
+  ),
+  scene(
+    'torta/04-corte.png',
+    `${TOMAS} freezes next to ${CAKE}, which has a visible finger-shaped groove in the side of the frosting. He looks over his shoulder toward the kitchen doorway with wide eyes. In the doorway we only see the lavender cardigan sleeve and the coral skirt of the grandmother stepping in. Suspense, playful, not scary.`,
+  ),
+  scene(
+    'torta/05a-cuenta.png',
+    `${TOMAS} points at the finger-shaped groove in the side of ${CAKE} with an honest, slightly embarrassed face. ${ABUELA} laughs warmly with one hand on her chest. Kitchen.`,
+  ),
+  scene(
+    'torta/06a-juntos.png',
+    `${ABUELA} and ${TOMAS} decorate ${CAKE} together at the kitchen table: Tomás carefully places strawberries over the side of the cake with a small spoon, the grandmother holds the bowl of strawberries and smiles. Both happy and calm.`,
+  ),
+  scene(
+    'torta/05b-frutilla.png',
+    `${TOMAS}, in a hurry, pushes one strawberry sideways into the finger-shaped groove on the side of ${CAKE} to hide it; the strawberry sits crooked in an odd spot. He glances nervously toward the doorway.`,
+  ),
+  scene(
+    'torta/06b-descubre.png',
+    `${ABUELA} bends close to ${CAKE} with one eyebrow raised, looking at a single strawberry stuck crookedly on the side of the cake. ${TOMAS} stands next to her, hands behind his back, with a sheepish "it was me" smile. Funny and tender, no anger.`,
+  ),
+);
+
 const MODEL = 'gemini-3.1-flash-image';
 const price = VERTEX_PRICES[MODEL] ?? { input: 2, output: 120 };
 // Una imagen de 1K más el texto y hasta dos imágenes de referencia de entrada.
