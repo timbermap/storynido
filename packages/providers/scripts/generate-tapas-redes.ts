@@ -27,7 +27,6 @@ const { values, positionals } = parseArgs({
     budget: { type: 'string', default: '1.5' },
   },
 });
-const OUT = path.resolve(positionals[0] ?? 'travesuras-redes');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(positionals[0] ?? 'tapas-redes');
 
