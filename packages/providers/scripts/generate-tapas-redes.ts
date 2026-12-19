@@ -43,7 +43,7 @@ interface Job {
   ref?: string;
 }
 
-const PHOTO = `Candid smartphone photo taken by a parent at home, natural window light, realistic skin and hair, slightly imperfect framing, shallow depth of field, ordinary tidy living room softly blurred behind. The child looks at the camera with a natural happy expression, face fully visible, shoulders up. Fictional child, not any real person. No text, no watermark, no filters.`;
+const PHOTO = `A real, unedited smartphone snapshot taken quickly by a parent, the kind of ordinary photo found in any family camera roll: auto exposure, slight motion softness, a bit of digital noise, imperfect off-center framing, real everyday mess in the background, uneven real-world light. Not a portrait session, not studio, no bokeh-perfect background, no professional color grading, no glossy or airbrushed skin, natural skin texture and flyaway hairs. The child's face is fully visible and looks toward the camera with a natural spontaneous expression. Fictional child, not any real person. No text, no watermark, no filters.`;
 const COVER = (who: string, scene: string) =>
   `Use the attached photo ONLY as the likeness of the child: same face shape, skin tone, hair color and hairstyle, recognizable at a glance, drawn in the style below (not photographic). Children's book FRONT COVER illustration, portrait format. ${GOUACHE} ${who} ${scene} Keep the TOP 35% of the image a calm, simple, uncluttered background area (plain wall or sky) with no faces or important objects, reserved for the title that will be added later. The child is the clear hero, large, centered in the lower two thirds, face clearly visible and not covered. Funny, mischievous and warm: laughing WITH the child, never scary, no danger, no injuries. ${BLACKLIST}`;
 
@@ -56,19 +56,19 @@ const kid = (key: string, photoWho: string, coverWho: string, scene: string) =>
 
 kid(
   'mia-2a3',
-  'A 2-and-a-half-year-old girl with dark brown curly hair in two small puffs, light brown skin, wearing a mustard yellow t-shirt.',
-  'Mía, a 2-and-a-half-year-old girl, in a mustard t-shirt-style swimsuit,',
+  'Setting: outdoors in a city playground on a sunny afternoon, hard sunlight with strong shadows, sitting at the bottom of a plastic slide, a bit of sand on her knees, other playground equipment and a fence behind. A 2-and-a-half-year-old girl with dark brown curly hair in two small puffs, light olive-tan skin (light, warm), wearing a mustard yellow t-shirt, squinting slightly in the sun with a big grin.',
+  'Mía, a 2-and-a-half-year-old girl with LIGHT olive-tan skin exactly as light as in the photo (do not darken it), in a mustard t-shirt-style swimsuit,',
   'sits in a bathtub that is overflowing with a gigantic mountain of white bath foam spilling onto the floor; she holds a rubber duck high like a trophy and laughs proudly, foam on her nose and a little foam crown on her head. A few foam clouds float around.',
 );
 kid(
   'benja-4a6',
-  'A 5-year-old boy with straight light brown hair and a cowlick, fair skin with freckles, a missing front tooth, wearing a navy striped pajama top.',
+  'Setting: at the family dinner table in the evening under a warm yellowish ceiling lamp, slightly underexposed photo, a plate with leftover pasta, a glass of juice and a cereal box in the foreground, a parent arm partly in frame. A 5-year-old boy with straight light brown hair and a cowlick, fair skin with freckles, a missing front tooth clearly visible in his laugh, wearing a navy striped pajama top, tomato sauce on his cheek.',
   'Benja, a 5-year-old boy in navy striped pajamas,',
   'tiptoes through a dark kitchen at night holding a small flashlight, hugging a big cookie jar with both arms, cheeks full of cookie and crumbs on his chin, eyes wide like "caught!". The family cat sits on the floor watching him with a judging look. Cozy night blues with the warm flashlight beam.',
 );
 kid(
   'valen-7a9',
-  'An 8-year-old girl with long straight black hair in a ponytail, tan skin, small round glasses, wearing a lavender hoodie.',
+  'Setting: in the back seat of a car on the way to school in the morning, seat belt on, window light from one side, a backpack beside her and a slightly blurred street through the window. An 8-year-old girl with long straight black hair in a ponytail, tan skin, small round glasses, wearing a lavender hoodie, making a half-smile half-silly face at the camera.',
   'Valen, an 8-year-old girl with round glasses in a lavender hoodie,',
   'stands at the kitchen table proudly wearing swimming goggles over her glasses like a scientist, holding a big mixing bowl from which bright mint-green slime is overflowing down the table and onto the floor; one blob of slime hangs from the lamp. She grins like a mad scientist whose experiment worked TOO well.',
 );
