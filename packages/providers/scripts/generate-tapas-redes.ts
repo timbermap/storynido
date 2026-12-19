@@ -64,13 +64,13 @@ kid(
   'benja-4a6',
   'Setting: at the family dinner table in the evening under a warm yellowish ceiling lamp, slightly underexposed photo, a plate with leftover pasta, a glass of juice and a cereal box in the foreground, a parent arm partly in frame. A 5-year-old boy with straight light brown hair and a cowlick, fair skin with freckles, a missing front tooth clearly visible in his laugh, wearing a navy striped pajama top, tomato sauce on his cheek.',
   'Benja, a 5-year-old boy in navy striped pajamas,',
-  'tiptoes through a dark kitchen at night holding a small flashlight, hugging a big cookie jar with both arms, cheeks full of cookie and crumbs on his chin, eyes wide like "caught!". The family cat sits on the floor watching him with a judging look. Cozy night blues with the warm flashlight beam.',
+  'tiptoes through a dark kitchen at night holding a small flashlight, hugging a big plain glass cookie jar with NO label and NO writing on it, with both arms, cheeks full of cookie and crumbs on his chin, eyes wide like "caught!". Exactly ONE cat (only one animal in the whole image) sits on the floor watching him with a judging look. No letters or words anywhere in the image. Cozy night blues with the warm flashlight beam.',
 );
 kid(
   'valen-7a9',
   'Setting: in the back seat of a car on the way to school in the morning, seat belt on, window light from one side, a backpack beside her and a slightly blurred street through the window. An 8-year-old girl with long straight black hair in a ponytail, tan skin, small round glasses, wearing a lavender hoodie, making a half-smile half-silly face at the camera.',
   'Valen, an 8-year-old girl with round glasses in a lavender hoodie,',
-  'stands at the kitchen table proudly wearing swimming goggles over her glasses like a scientist, holding a big mixing bowl from which bright mint-green slime is overflowing down the table and onto the floor; one blob of slime hangs from the lamp. She grins like a mad scientist whose experiment worked TOO well.',
+  'stands at the kitchen table proudly wearing her round glasses clearly visible on her face, with swimming goggles pushed up on her forehead like a scientist (the goggles never cover her eyes or glasses), holding a big mixing bowl from which bright mint-green slime is overflowing down the table and onto the floor; one blob of slime hangs from the lamp. She grins like a mad scientist whose experiment worked TOO well.',
 );
 
 const MODEL = 'gemini-3.1-flash-image';
