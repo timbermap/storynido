@@ -64,7 +64,7 @@ kid(
   'benja-4a6',
   'Setting: at the family dinner table in the evening under a warm yellowish ceiling lamp, slightly underexposed photo, a plate with leftover pasta, a glass of juice and a cereal box in the foreground, a parent arm partly in frame. A 5-year-old boy with straight light brown hair and a cowlick, fair skin with freckles, a missing front tooth clearly visible in his laugh, wearing a navy striped pajama top, tomato sauce on his cheek.',
   'Benja, a 5-year-old boy in navy striped pajamas,',
-  'tiptoes through a dark kitchen at night holding a small flashlight, hugging a big plain glass cookie jar with NO label and NO writing on it, with both arms, cheeks full of cookie and crumbs on his chin, eyes wide like "caught!". Exactly ONE cat (only one animal in the whole image) sits on the floor watching him with a judging look. No letters or words anywhere in the image. Cozy night blues with the warm flashlight beam.',
+  'tiptoes through a dark kitchen at night, holding a small flashlight in one hand (beam pointing forward, outside the jar) and hugging with the other arm a big plain glass cookie jar FULL of round chocolate-chip cookies, with NO label and NO writing on it, cheeks full of cookie and crumbs on his chin, eyes wide like "caught!". Exactly ONE cat (only one animal in the whole image) sits on the floor watching him with a judging look. No letters or words anywhere in the image. Cozy night blues with the warm flashlight beam.',
 );
 kid(
   'valen-7a9',
