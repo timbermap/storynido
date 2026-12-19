@@ -5,6 +5,8 @@
  *
  *   pnpm --filter @storynido/providers exec tsx scripts/publish-meta.ts \
  *     --image-url https://... --caption-file texto.txt [--only ig|fb] [--check]
+ *   o, para un Reel (MP4 H.264 + AAC, 9:16, URL pública):
+ *     --video-url https://... --caption-file texto.txt [--only ig|fb]
  *
  * --check solo verifica el token y sus permisos, no publica nada.
  * El token es el del usuario del sistema storynido-stats (secreto instagram-access-token de
@@ -17,6 +19,7 @@ import { parseArgs } from 'node:util';
 const { values } = parseArgs({
   options: {
     'image-url': { type: 'string' },
+    'video-url': { type: 'string' },
     'caption-file': { type: 'string' },
     only: { type: 'string' },
     check: { type: 'boolean', default: false },
@@ -54,17 +57,26 @@ if (needs.length) {
 if (values.check) process.exit(0);
 
 const imageUrl = values['image-url'];
+const videoUrl = values['video-url'];
 const caption = readFileSync(values['caption-file'] ?? '', 'utf8').trim();
-if (!imageUrl || !caption) throw new Error('Faltan --image-url o --caption-file');
+if ((!imageUrl && !videoUrl) || !caption) throw new Error('Faltan --image-url/--video-url o --caption-file');
 
 if (values.only !== 'fb') {
-  const container = await api(`/${IG_USER}/media`, { image_url: imageUrl, caption }, 'POST');
-  for (let i = 0; i < 20; i++) {
-    const st = await api(`/${String(container.id)}`, { fields: 'status_code' });
-    if (st.status_code === 'FINISHED') break;
-    if (st.status_code === 'ERROR') throw new Error('Instagram no pudo procesar la imagen');
-    await new Promise((r) => setTimeout(r, 3000));
+  const media = videoUrl
+    ? { media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: 'true' }
+    : { image_url: imageUrl ?? '', caption };
+  const container = await api(`/${IG_USER}/media`, media, 'POST');
+  let ready = false;
+  for (let i = 0; i < 60; i++) {
+    const st = await api(`/${String(container.id)}`, { fields: 'status_code,status' });
+    if (st.status_code === 'FINISHED') {
+      ready = true;
+      break;
+    }
+    if (st.status_code === 'ERROR') throw new Error(`Instagram no pudo procesar el archivo: ${String(st.status)}`);
+    await new Promise((r) => setTimeout(r, 5000));
   }
+  if (!ready) throw new Error('Instagram tardó demasiado en procesar el archivo');
   const pub = await api(`/${IG_USER}/media_publish`, { creation_id: String(container.id) }, 'POST');
   const link = await api(`/${String(pub.id)}`, { fields: 'permalink' });
   console.log('Instagram OK:', link.permalink);
@@ -76,6 +88,8 @@ if (values.only !== 'ig') {
   };
   const page = pages.data.find((p) => p.id === PAGE_ID);
   if (!page) throw new Error('El token no ve la página de Facebook');
-  const post = await api(`/${PAGE_ID}/photos`, { url: imageUrl, caption }, 'POST', page.access_token);
+  const post = videoUrl
+    ? await api(`/${PAGE_ID}/videos`, { file_url: videoUrl, description: caption }, 'POST', page.access_token)
+    : await api(`/${PAGE_ID}/photos`, { url: imageUrl ?? '', caption }, 'POST', page.access_token);
   console.log('Facebook OK: https://www.facebook.com/' + String(post.post_id ?? post.id));
 }
