@@ -49,6 +49,14 @@ describe('enlaces medidos de lo compartido (DECISIONS 391)', () => {
     });
   });
 
+  it('storynido.com/ig es el link de la bio de Instagram, contado como Instagram', () => {
+    expect(shortLinkMatch('/ig')).toEqual({ piece: 'reyes', source: 'instagram', medium: 'bio' });
+    expect(shortLinkDestination('reyes', '/es/personaje-gratis', 'instagram', 'bio')).toEqual({
+      pathname: '/es/personaje-gratis',
+      search: '?carta=reyes&utm_source=instagram&utm_medium=bio&utm_campaign=carta-reyes',
+    });
+  });
+
   it('la carta de los Reyes abre el personaje gratis en modo carta (DECISIONS 403)', () => {
     expect(shortLinkPiece('/reyes')).toBe('reyes');
     expect(shortLinkPiece('/reis')).toBe('reyes');
