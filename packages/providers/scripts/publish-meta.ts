@@ -8,6 +8,9 @@
  *   o, para un Reel (MP4 H.264 + AAC, 9:16, URL pública):
  *     --video-url https://... --caption-file texto.txt [--only ig|fb]
  *
+ *   o, para una historia de Instagram (imagen 9:16, sin texto; solo IG):
+ *     --image-url https://... --story
+ *
  * --check solo verifica el token y sus permisos, no publica nada.
  * El token es el del usuario del sistema storynido-stats (secreto instagram-access-token de
  * storynido-prod); necesita instagram_content_publish y pages_manage_posts.
@@ -23,6 +26,7 @@ const { values } = parseArgs({
     'caption-file': { type: 'string' },
     only: { type: 'string' },
     check: { type: 'boolean', default: false },
+    story: { type: 'boolean', default: false },
   },
 });
 
@@ -58,11 +62,17 @@ if (values.check) process.exit(0);
 
 const imageUrl = values['image-url'];
 const videoUrl = values['video-url'];
-const caption = readFileSync(values['caption-file'] ?? '', 'utf8').trim();
-if ((!imageUrl && !videoUrl) || !caption) throw new Error('Faltan --image-url/--video-url o --caption-file');
+const story = values.story;
+const caption = story ? '' : readFileSync(values['caption-file'] ?? '', 'utf8').trim();
+if (story && !imageUrl) throw new Error('Una historia necesita --image-url');
+if (!story && ((!imageUrl && !videoUrl) || !caption)) {
+  throw new Error('Faltan --image-url/--video-url o --caption-file');
+}
 
 if (values.only !== 'fb') {
-  const media = videoUrl
+  const media = story
+    ? { media_type: 'STORIES', image_url: imageUrl ?? '' }
+    : videoUrl
     ? { media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: 'true' }
     : { image_url: imageUrl ?? '', caption };
   const container = await api(`/${IG_USER}/media`, media, 'POST');
@@ -82,7 +92,7 @@ if (values.only !== 'fb') {
   console.log('Instagram OK:', link.permalink);
 }
 
-if (values.only !== 'ig') {
+if (values.only !== 'ig' && !story) {
   const pages = (await api('/me/accounts', { fields: 'id,access_token' })) as {
     data: { id: string; access_token: string }[];
   };
