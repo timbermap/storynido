@@ -70,6 +70,9 @@ export interface ShortLinkMatch {
 
 export const CHANNEL_LINKS: Record<string, ShortLinkMatch> = {
   '/tiktok': { piece: 'character', source: 'tiktok', medium: 'video' },
+  // Link de la bio de Instagram (21 dic 2026): corto y limpio, contado como Instagram y no como
+  // «imagen». Hasta el 6 de enero abre la carta de los Reyes; después, pasarlo a 'character'.
+  '/ig': { piece: 'reyes', source: 'instagram', medium: 'bio' },
 };
 
 /** Ruta corta o de canal → pieza y fuente (para el proxy). */
