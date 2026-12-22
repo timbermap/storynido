@@ -323,7 +323,8 @@
         "text": "About 15×21 cm, smaller and lighter, stapled.",
         "alt": "An open stapled booklet on a tablecloth, showing a story illustration."
       }
-    }
+    },
+    "familiesKicker": "Personalized children’s books from a photo"
   },
   "Stories": {
     "title": "Stories",
@@ -418,7 +419,41 @@
       "note": "This is an example: the drawing is of our character. Your book stars your little one, with their own drawing.",
       "hint": "Type a name and see every cover with it."
     },
-    "detailsTitle": "Lengths and format"
+    "detailsTitle": "Lengths and format",
+    "about": {
+      "title": "About “{title}”",
+      "intro": "“{title}” is a personalized story for children ages {min} to {max} where your child is the main character. From one photo we draw their character, and their name appears on the cover and on every page.",
+      "how": "Upload a photo, type their name and choose the length. StoryNido writes the text for their age and illustrates it with their character, the same from one page to the next. The digital book comes as a PDF: read it on a phone, tablet or computer, or print it at home.",
+      "tryLead": "Want to see how they look drawn first?",
+      "tryLink": "Create their character for free, no account",
+      "lessonsTitle": "What they can learn with this story",
+      "lessonsText": "When you create it you can add a lesson, and the story works on it without preaching.",
+      "faqTitle": "Frequently asked questions",
+      "faq": {
+        "age": {
+          "q": "What age is “{title}” for?",
+          "a": "It is made for children ages {min} to {max}. When you create it, the text and illustrations adapt to your child's age."
+        },
+        "pages": {
+          "q": "How many pages does it have?",
+          "a": "{pages}. You choose the length when you create it."
+        },
+        "print": {
+          "q": "Can I print it?",
+          "a": "Yes. You get a PDF in your email and your library, and you can print it at home. The printed book shipped to your door is coming soon."
+        },
+        "photo": {
+          "q": "What happens to my child's photo?",
+          "a": "It is only used to draw their character. Photos are stored encrypted and deleted automatically after 30 days; the story shows their drawing, never the photo."
+        },
+        "gift": {
+          "q": "Does it work as a gift?",
+          "a": "Yes. It is a gift with their name and face: send the PDF by WhatsApp or email, or print it to give in person."
+        }
+      },
+      "relatedTitle": "Other stories they may like",
+      "relatedAges": "Ages {min} to {max}"
+    }
   },
   "Showcase": {
     "title": "What a real book looks like",

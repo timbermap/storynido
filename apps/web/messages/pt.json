@@ -323,7 +323,8 @@
         "text": "Cerca de 15×21 cm, menor e mais leve, grampeado.",
         "alt": "Um livreto grampeado aberto sobre uma toalha de mesa, com uma ilustração da história."
       }
-    }
+    },
+    "familiesKicker": "Livros personalizados com foto para crianças"
   },
   "Stories": {
     "title": "Histórias",
@@ -418,7 +419,41 @@
       "note": "É um exemplo: o desenho é do nosso personagem. Seu livro leva o seu pequeno, com o próprio desenho.",
       "hint": "Digite um nome e veja todas as capas com ele."
     },
-    "detailsTitle": "Extensões e formato"
+    "detailsTitle": "Extensões e formato",
+    "about": {
+      "title": "Sobre «{title}»",
+      "intro": "«{title}» é uma história personalizada para crianças de {min} a {max} anos em que seu filho é o protagonista. A partir de uma foto desenhamos o personagem dele, e o nome aparece na capa e em cada página.",
+      "how": "Você envia uma foto, escreve o nome e escolhe a extensão. O StoryNido escreve o texto para a idade dele e ilustra com o personagem, sempre igual de uma página para a outra. O livro digital chega em PDF: dá para ler no celular, no tablet ou no computador, e imprimir em casa.",
+      "tryLead": "Quer ver primeiro como ele fica desenhado?",
+      "tryLink": "Crie o personagem grátis, sem conta",
+      "lessonsTitle": "O que ele pode aprender com esta história",
+      "lessonsText": "Ao criar, você pode somar um ensinamento, e a história trabalha nele sem sermões.",
+      "faqTitle": "Perguntas frequentes",
+      "faq": {
+        "age": {
+          "q": "Para que idade é «{title}»?",
+          "a": "Foi pensada para crianças de {min} a {max} anos. Ao criar, o texto e as ilustrações se adaptam à idade do seu filho."
+        },
+        "pages": {
+          "q": "Quantas páginas tem?",
+          "a": "{pages}. Você escolhe a extensão ao criar."
+        },
+        "print": {
+          "q": "Dá para imprimir?",
+          "a": "Sim. Você recebe um PDF no seu e-mail e na sua biblioteca, e pode imprimir em casa. O livro impresso entregue em casa chega em breve."
+        },
+        "photo": {
+          "q": "O que acontece com a foto do meu filho?",
+          "a": "Ela é usada só para desenhar o personagem. As fotos ficam guardadas criptografadas e são apagadas sozinhas em 30 dias; na história aparece o desenho, nunca a foto."
+        },
+        "gift": {
+          "q": "Serve para presentear?",
+          "a": "Sim. É um presente com o nome e o rosto dele: o PDF pode ser enviado por WhatsApp ou e-mail, ou impresso para entregar em mãos."
+        }
+      },
+      "relatedTitle": "Outras histórias de que ele pode gostar",
+      "relatedAges": "{min} a {max} anos"
+    }
   },
   "Showcase": {
     "title": "Assim fica um livro de verdade",

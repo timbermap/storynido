@@ -44,6 +44,9 @@ const POSTS: Record<Locale, Record<string, () => Promise<PostModule>>> = {
     // Respuesta a la búsqueda más común en TikTok (15 Dic 2026).
     'como-hacer-un-cuento-con-la-foto-de-tu-hijo': () =>
       import('./es/como-hacer-un-cuento-con-la-foto-de-tu-hijo.mdx'),
+    // Carta de los Reyes gratis (DECISIONS 408): búsqueda de temporada fuerte en México.
+    'carta-de-los-reyes-magos-personalizada': () =>
+      import('./es/carta-de-los-reyes-magos-personalizada.mdx'),
   },
   en: {
     'personalized-books-and-reading': () => import('./en/personalized-books-and-reading.mdx'),
