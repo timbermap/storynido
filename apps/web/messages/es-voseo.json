@@ -86,7 +86,21 @@
       "placeholder": "Escribí un nombre",
       "hint": "Escribí un nombre y verás todas las portadas con él."
     },
-    "shareLead": "¿Conocés a alguien a quien le encantaría?"
+    "shareLead": "¿Conocés a alguien a quien le encantaría?",
+    "about": {
+      "how": "Subís una foto, escribís su nombre y elegís la extensión. StoryNido escribe el texto para su edad y lo ilustra con su personaje, siempre igual de una página a la otra. El libro digital llega en PDF: se lee en el celular, la tablet o la computadora, y se puede imprimir en casa.",
+      "tryLead": "¿Querés ver primero cómo queda dibujado?",
+      "tryLink": "Creá su personaje gratis, sin cuenta",
+      "lessonsText": "Al crearlo podés sumar una enseñanza y la historia la trabaja sin sermones.",
+      "faq": {
+        "pages": {
+          "a": "{pages}. Elegís la extensión al crearlo."
+        },
+        "print": {
+          "a": "Sí. Recibís un PDF que llega a tu correo y a tu biblioteca, y se puede imprimir en casa. El libro impreso enviado a domicilio llega muy pronto."
+        }
+      }
+    }
   },
   "FormatShowcase": {
     "title": "Así lo recibís"

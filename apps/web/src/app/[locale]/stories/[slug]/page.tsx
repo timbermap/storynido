@@ -20,6 +20,7 @@ import { FollowLinks } from '@/components/stories/follow-links';
 import { StickyCta } from '@/components/stories/sticky-cta';
 import { ExampleBook } from '@/components/stories/example-book';
 import { ShowcaseViewer } from '@/components/stories/showcase-book';
+import { StoryAbout } from '@/components/stories/story-about';
 import { StoryCover } from '@/components/stories/story-cover';
 import { buttonVariants } from '@/components/ui/button';
 import { getPathname, Link } from '@/i18n/navigation';
@@ -498,6 +499,16 @@ export default async function StoryPage({ params, searchParams }: Props) {
           </div>
         </div>
       </div>
+
+      {/* Texto propio de la ficha para buscadores (DECISIONS 408); Celebraciones vende el kit. */}
+      {line !== 'events' && (
+        <StoryAbout
+          story={story}
+          locale={locale}
+          lessons={lessons}
+          pages={pagesLabel(t, story.lengths, editorial)}
+        />
+      )}
     </article>
   );
 }

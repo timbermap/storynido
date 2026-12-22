@@ -418,7 +418,41 @@
       "note": "Es un ejemplo: el dibujo es de nuestro personaje. Tu libro lleva a tu peque, con su propio dibujo.",
       "hint": "Escribe un nombre y verás todas las portadas con él."
     },
-    "detailsTitle": "Extensiones y formato"
+    "detailsTitle": "Extensiones y formato",
+    "about": {
+      "title": "Sobre «{title}»",
+      "intro": "«{title}» es un cuento personalizado para niños de {min} a {max} años en el que tu hijo es el protagonista. A partir de una foto dibujamos su personaje, y su nombre aparece en la tapa y en cada página.",
+      "how": "Subes una foto, escribes su nombre y eliges la extensión. StoryNido escribe el texto para su edad y lo ilustra con su personaje, siempre igual de una página a la otra. El libro digital llega en PDF: se lee en el celular, la tablet o la computadora, y se puede imprimir en casa.",
+      "tryLead": "¿Quieres ver primero cómo queda dibujado?",
+      "tryLink": "Crea su personaje gratis, sin cuenta",
+      "lessonsTitle": "Qué puede aprender con este cuento",
+      "lessonsText": "Al crearlo puedes sumar una enseñanza y la historia la trabaja sin sermones.",
+      "faqTitle": "Preguntas frecuentes",
+      "faq": {
+        "age": {
+          "q": "¿Para qué edad es «{title}»?",
+          "a": "Está pensado para niños de {min} a {max} años. Al crearlo, el texto y las ilustraciones se adaptan a la edad de tu hijo."
+        },
+        "pages": {
+          "q": "¿Cuántas páginas tiene?",
+          "a": "{pages}. Eliges la extensión al crearlo."
+        },
+        "print": {
+          "q": "¿Se puede imprimir?",
+          "a": "Sí. Recibes un PDF que llega a tu correo y a tu biblioteca, y se puede imprimir en casa. El libro impreso enviado a domicilio llega muy pronto."
+        },
+        "photo": {
+          "q": "¿Qué pasa con la foto de mi hijo?",
+          "a": "Se usa solo para dibujar su personaje. Las fotos se guardan cifradas y se borran solas a los 30 días; en el cuento aparece su dibujo, nunca la foto."
+        },
+        "gift": {
+          "q": "¿Sirve para regalar?",
+          "a": "Sí. Es un regalo con su nombre y su cara: el PDF se puede mandar por WhatsApp o correo, o imprimir para entregarlo en mano."
+        }
+      },
+      "relatedTitle": "Otros cuentos que le pueden gustar",
+      "relatedAges": "{min} a {max} años"
+    }
   },
   "Showcase": {
     "title": "Así queda un libro real",
