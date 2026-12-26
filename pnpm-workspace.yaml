@@ -28,3 +28,9 @@ overrides:
 auditConfig:
   ignoreGhsas:
     - GHSA-fc5q-39xc-vjpf
+    # Seguridad (26 dic 2026, OK de Sebas): domutils <=4.0.2 (CPU con documentos muy anidados; getFeed).
+    # Llega por @react-email/render > html-to-text > htmlparser2@8 > domutils@3, sin versión 3.x
+    # corregida; la corrección solo existe en domutils 4 (ESM, htmlparser2 12). Solo procesa nuestras
+    # plantillas de email y getFeed no se usa. Sacar cuando react-email use htmlparser2 12.
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
