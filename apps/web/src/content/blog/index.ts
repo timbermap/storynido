@@ -47,6 +47,9 @@ const POSTS: Record<Locale, Record<string, () => Promise<PostModule>>> = {
     // Carta de los Reyes gratis (DECISIONS 408): búsqueda de temporada fuerte en México.
     'carta-de-los-reyes-magos-personalizada': () =>
       import('./es/carta-de-los-reyes-magos-personalizada.mdx'),
+    // Alianzas con pediatras (mesa 26 Dic 2026): búsqueda «cuento para ir al médico / vacunas».
+    'cuento-para-ir-al-medico-y-vacunas': () =>
+      import('./es/cuento-para-ir-al-medico-y-vacunas.mdx'),
   },
   en: {
     'personalized-books-and-reading': () => import('./en/personalized-books-and-reading.mdx'),
