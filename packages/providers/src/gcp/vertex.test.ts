@@ -283,6 +283,9 @@ describe('Vertex AI', () => {
     // El revisor pide instrucciones de reparación en positivo (lo que se ve), no solo el error.
     expect(text).toContain('repairInstructions');
     expect(text).toContain('what the new drawing must');
+    // El cuerpo entero tiene que encajar (Simón gateando, 27 dic: torso retorcido; DECISIONS 409).
+    expect(text).toContain('a body that does not hold together');
+    expect(text).toContain('an arm coming out of the chest');
   });
 
   it('una cláusula del contrato sin problema crítico que la explique no cuenta', async () => {
