@@ -1349,6 +1349,8 @@ ${request.prompt}${retryNote}`,
         {
           text: `You are a quality reviewer for a children's picture book, not a salesperson. Evaluate this ONE illustration against the
 page text, the scene plan and the approved character sheet. Look for: internal inconsistencies, improbable anatomy (hands, limbs, faces),
+a body that does not hold together (follow each figure from head to feet, above all in crawling, kneeling, lying, bending or reaching poses: a twisted
+torso, hips or legs that do not connect to the torso, an arm coming out of the chest, an extra or missing arm or leg, knees bending the wrong way),
 incoherent clothing or accessories (or clothes that do not fit the place, weather or activity: a jacket in bed, street clothes in the water), relatives
 who look nothing like the protagonist's family, missing or mixed-up characters, objects that contradict the text or the continuity and fixed looks
 below (a recurring object, place or outfit drawn differently is a repair), a hug, embrace, kiss, lap, carrying, lying together or hands on another person's body
@@ -1367,7 +1369,7 @@ Do not invent evidence: anything you cannot evaluate without another reference m
 
 Status:
 - pass: no critical issue.
-- repair: a critical issue that a new illustration of the same scene would fix (physical contact between people, missing essential trait, wrong anatomy, text in image,
+- repair: a critical issue that a new illustration of the same scene would fix (physical contact between people, missing essential trait, wrong anatomy or a body that does not hold together, text in image,
   image contradicts the text, someone or something the text says is here is missing, a color or feature the text names is drawn
   differently, something the text says has not happened yet is already drawn, a hairstyle that differs from the reference sheet, an upside-down, backbend, bridge or handstand pose, a low-angle or close-up body shot of a child, a second figure in the background that duplicates, clones or looks like a twin of the protagonist, a
   different child standing in for the protagonist). repairTarget illustration_only. A new illustration fixes all of these.
@@ -1944,7 +1946,7 @@ fix: if score < 4, the 2 or 3 most important concrete changes to make the drawin
 
 The ${strip ? 'first ' : ''}image above is an illustration for the book. Also reject it (category "text") if it shows any
 readable words, letters or numbers (signs, labels, captions): the book's text is added separately.
-Reject it (category "deformed") if faces or hands are clearly malformed.${style}${titleZone}${textZone}${stripNote}`,
+Reject it (category "deformed") if faces or hands are clearly malformed, or if a body does not hold together (a twisted torso, legs or an arm not attached where they belong, an extra or missing limb).${style}${titleZone}${textZone}${stripNote}`,
       },
     ]);
   }
