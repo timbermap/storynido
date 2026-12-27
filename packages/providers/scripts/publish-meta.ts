@@ -8,7 +8,7 @@
  *   o, para un Reel (MP4 H.264 + AAC, 9:16, URL pública):
  *     --video-url https://... --caption-file texto.txt [--only ig|fb]
  *
- *   o, para un carrusel (2 a 10 imágenes JPEG 4:5, en orden, separadas por coma):
+ *   o, para un carrusel (2 a 20 imágenes JPEG 4:5; Instagram documenta 10, probar más, en orden, separadas por coma):
  *     --image-urls https://...01.jpg,https://...02.jpg --caption-file texto.txt
  *
  *   o, para una historia de Instagram (imagen 9:16, sin texto; solo IG):
@@ -67,7 +67,7 @@ if (values.check) process.exit(0);
 const imageUrl = values['image-url'];
 const videoUrl = values['video-url'];
 const carousel = (values['image-urls'] ?? '').split(',').map((u) => u.trim()).filter(Boolean);
-if (carousel.length === 1 || carousel.length > 10) throw new Error('Un carrusel lleva de 2 a 10 imágenes');
+if (carousel.length === 1 || carousel.length > 20) throw new Error('Un carrusel lleva de 2 a 20 imágenes');
 const story = values.story;
 const caption = story ? '' : readFileSync(values['caption-file'] ?? '', 'utf8').trim();
 if (story && !imageUrl) throw new Error('Una historia necesita --image-url');
