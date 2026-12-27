@@ -17,6 +17,7 @@ import type { ApiConfig } from './config';
 import type { JobCallerVerifier } from './jobs-auth';
 import type { PhotoService } from './photos/service';
 import type { PreviewService } from './preview/service';
+import type { ContactAlertSender } from './notify/whatsapp';
 
 export interface VerifiedUser {
   uid: string;
@@ -61,6 +62,8 @@ export interface ApiDeps {
   analytics: AnalyticsService;
   /** Mails al cliente y alertas al equipo (idempotentes). */
   notifier: EmailNotifier;
+  /** Aviso al WhatsApp del equipo cuando alguien escribe (sin configurar, solo mail). */
+  contactAlert?: ContactAlertSender | null;
   /** Eventos del pipeline del pedido (worker directo en local, Pub/Sub en la nube). */
   pipelineEvents: PipelineEventPublisher;
   /** Quién puede llamar a /jobs (Cloud Scheduler); sin esto, esas rutas no existen. */

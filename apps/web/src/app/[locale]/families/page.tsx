@@ -111,8 +111,9 @@ export default async function FamiliesPage({ params }: { params: Promise<{ local
       <section className="overflow-hidden">
         <div className="container-page grid items-center gap-8 pt-8 pb-10 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:pt-12 lg:pb-16">
           <div className="text-center lg:text-left">
+            {/* Propio de Familias (DECISIONS 408): la búsqueda que la trae, y distinta de la home. */}
             <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-              {t('hero.kicker')}
+              {t('familiesKicker')}
             </p>
             <h1 className="mt-5 text-[clamp(2.5rem,4vw,3.9rem)] leading-[1.04] font-medium tracking-[-0.025em]">
               {t.rich('hero.headline', {

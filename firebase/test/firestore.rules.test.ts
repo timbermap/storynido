@@ -364,6 +364,9 @@ describe('books', () => {
         updatedAt: serverTimestamp(),
       }),
     );
+    // Tono del cuento (DECISIONS 401): solo los de la lista.
+    await assertSucceeds(updateDoc(ref, { storyTone: 'funny', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { storyTone: 'serio', updatedAt: serverTimestamp() }));
     // Eventos: cumpleaños con fecha, edad y temática; nada más.
     const event = { type: 'birthday', date: '2026-12-05', turningAge: 6, theme: 'dinosaurios' };
     await assertSucceeds(updateDoc(ref, { event, updatedAt: serverTimestamp() }));
@@ -597,6 +600,7 @@ describe('catálogo y configuración', () => {
     await seed('content/faq_es', { published: false });
     await seed('siteConfig/global', { mode: 'live' });
     await seed('coupons/BIENVENIDA', { active: true });
+    await seed('packs/p1', { ownerUid: 'alice', remaining: 10, status: 'active' });
     await seed('aiConfig/global', { textProvider: 'mock' });
     await seed('auditLog/a1', { action: 'test' });
     await seed('aiUsage/u1', { kind: 'story', costUsdMicros: 10 });
@@ -632,6 +636,14 @@ describe('catálogo y configuración', () => {
       await assertSucceeds(getDoc(doc(admin(), path)));
     }
     await assertFails(setDoc(doc(admin(), 'auditLog', 'a2'), { action: 'falso' }));
+  });
+
+  it('packs de cuentos: ni la dueña los lee ni los cambia desde el cliente (DECISIONS 404)', async () => {
+    await assertFails(getDoc(doc(alice(), 'packs', 'p1')));
+    await assertFails(updateDoc(doc(alice(), 'packs', 'p1'), { remaining: 99 }));
+    await assertFails(setDoc(doc(alice(), 'packs', 'p2'), { ownerUid: 'alice', remaining: 10 }));
+    await assertSucceeds(getDoc(doc(admin(), 'packs', 'p1')));
+    await assertFails(updateDoc(doc(admin(), 'packs', 'p1'), { remaining: 99 }));
   });
 
   it('uso y gasto de IA: solo lectura para admins; las cuotas no las ve nadie', async () => {

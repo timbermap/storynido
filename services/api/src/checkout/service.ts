@@ -54,6 +54,12 @@ import {
   type BookStepState,
   type PipelineStep,
   RECEIPT_ORDER_STATUSES,
+  PACK_PROVIDER,
+  packCovers,
+  packIdFromReference,
+  packPaymentReference,
+  withPack,
+  type buyPackBodySchema,
 } from '@storynido/shared';
 import { previewFingerprint } from '@storynido/shared/server';
 import type { FastifyBaseLogger } from 'fastify';
@@ -65,6 +71,7 @@ import type { CatalogRepository } from '../catalog';
 import { AppError } from '../errors';
 import type { PipelineEventPublisher } from '../orders/events';
 import type { PreviewService } from '../preview/service';
+import { PackService } from '../packs/service';
 import type { ProService } from '../pro/service';
 import type { ConversionReporter } from './conversions';
 
@@ -112,6 +119,12 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 const COURTESY_PROVIDER = 'courtesy';
 
 const ORDER_PATH: Record<Locale, string> = { es: 'pedido', en: 'order', pt: 'pedido' };
+/** Página del pack de cuentos (DECISIONS 404): ahí vuelve el pago del pack. */
+const PACK_PATH: Record<Locale, string> = {
+  es: 'pack-consultorio',
+  en: 'practice-pack',
+  pt: 'pacote-consultorio',
+};
 const CREATE_PATH: Record<Locale, string> = { es: 'crear', en: 'create', pt: 'criar' };
 
 interface OrderDoc {
@@ -136,6 +149,8 @@ interface OrderDoc {
     trackingUrl: string | null;
   } | null;
   pipeline?: { generation?: number; startedAt?: unknown } | null;
+  /** Pagado con un cuento del pack (DECISIONS 404). */
+  pack?: { packId: string; unitMinor: number; feeMinor: number | null } | null;
   createdAt: unknown;
 }
 
@@ -253,7 +268,12 @@ export class CheckoutService {
     },
     private readonly notifier: EmailNotifier | null = null,
     private readonly pro: ProService | null = null,
-  ) {}
+  ) {
+    this.packs = new PackService(db);
+  }
+
+  /** Saldo de los packs de cuentos prepagos (DECISIONS 404). */
+  readonly packs: PackService;
 
   // ------------------------------------------------------------------ precio
 
@@ -296,6 +316,15 @@ export class CheckoutService {
       source !== null,
       costs.get(body.format) ?? null,
     );
+    // Pack con cuentos que cubre este libro: el checkout ofrece usarlo (DECISIONS 404).
+    const covered = packCovers({
+      channel: typeof loaded.book.channel === 'string' ? loaded.book.channel : null,
+      format: body.format,
+      kit: body.kit !== null,
+      reorder: source !== null,
+    });
+    const usable = covered ? await this.packs.usable(uid) : null;
+    const usePack = body.usePack && usable !== null;
     const [country, pricing, fx, pro] = await Promise.all([
       this.catalog.country(body.country),
       this.catalog.productPricing(),
@@ -303,8 +332,15 @@ export class CheckoutService {
       this.professional(loaded.book),
     ]);
     return {
-      snapshot: result.snapshot,
-      couponError: result.couponError,
+      snapshot: usePack ? withPack(result.snapshot) : result.snapshot,
+      couponError: usePack ? null : result.couponError,
+      pack: usable
+        ? {
+            remaining: usable.pack.remaining,
+            size: usable.pack.size,
+            validUntil: usable.pack.validUntil?.toISOString() ?? '',
+          }
+        : null,
       availableFormats,
       // Las tarjetas del checkout: el mismo cálculo y el mismo costo que el renglón del libro.
       formatPrices: body.kit
@@ -831,6 +867,7 @@ export class CheckoutService {
         quantity: 1,
         couponCode: body.couponCode,
         kit: null,
+        usePack: false,
         shippingAddress: body.shippingAddress,
         gift: { isGift: false, message: null },
         analyticsConsent: body.analyticsConsent,
@@ -1042,9 +1079,30 @@ export class CheckoutService {
     const locale = body.siteLocale ?? (book.language as Locale | undefined) ?? 'es';
     const ref = this.db.collection(COLLECTIONS.orders).doc();
     const now = new Date();
+    // Un cuento del pack (DECISIONS 404): solo cuentos en PDF, y se descuenta junto con el pedido.
+    const usePack = body.usePack;
+    if (
+      usePack &&
+      !packCovers({
+        channel: typeof book.channel === 'string' ? book.channel : null,
+        format: body.format,
+        kit: Boolean(body.kit),
+        reorder: 'sourceOrderId' in input.fields,
+      })
+    ) {
+      throw new AppError(409, 'bad_request', 'El pack es para cuentos en PDF.');
+    }
+    // Nada de cupones ni otros descuentos: el libro entero sale del pack.
+    const finalPrice = usePack ? withPack(price) : price;
     // Cupón de cortesía que deja el pedido en cero: no hay nada que cobrar (DECISIONS 378).
-    const courtesy = price.totalMinor === 0 && price.discount.reason === 'coupon';
-    await ref.set({
+    const courtesy =
+      !usePack && finalPrice.totalMinor === 0 && finalPrice.discount.reason === 'coupon';
+    const provider = usePack
+      ? PACK_PROVIDER
+      : courtesy
+        ? COURTESY_PROVIDER
+        : this.providers.payment().id;
+    const data = {
       ownerUid: user.uid,
       bookId: input.bookId,
       bookTitle: input.title,
@@ -1062,21 +1120,21 @@ export class CheckoutService {
           : [{ piece: 'book', format: body.format, quantity: body.quantity }]),
       kit: body.kit ? { ...body.kit, paper: paperFor(body.country) } : null,
       country: body.country,
-      currency: price.currency,
+      currency: finalPrice.currency,
       amounts: {
-        subtotalMinor: price.subtotalMinor,
-        discountMinor: price.discount.minor,
-        shippingMinor: price.shipping.minor,
-        taxMinor: price.tax.minor,
-        totalMinor: price.totalMinor,
+        subtotalMinor: finalPrice.subtotalMinor,
+        discountMinor: finalPrice.discount.minor,
+        shippingMinor: finalPrice.shipping.minor,
+        taxMinor: finalPrice.tax.minor,
+        totalMinor: finalPrice.totalMinor,
       },
-      priceSnapshot: price,
-      couponCode: price.discount.reason === 'coupon' ? price.discount.label : null,
+      priceSnapshot: finalPrice,
+      couponCode: finalPrice.discount.reason === 'coupon' ? finalPrice.discount.label : null,
       gift: body.gift,
       shippingAddress: input.address ?? (body.format === 'digital' ? null : body.shippingAddress),
       analyticsConsent: body.analyticsConsent,
       payment: {
-        provider: courtesy ? COURTESY_PROVIDER : this.providers.payment().id,
+        provider,
         checkoutSessionId: null,
         paymentId: null,
       },
@@ -1093,20 +1151,28 @@ export class CheckoutService {
       ...input.fields,
       createdAt: now,
       updatedAt: now,
-    });
+    };
+    if (usePack) {
+      await this.db.runTransaction(async (tx) => {
+        const pack = await this.packs.redeemIn(tx, user.uid, now);
+        tx.set(ref, { ...data, pack });
+      });
+    } else {
+      await ref.set(data);
+    }
 
     const successUrl = `${origin}/${locale}/${ORDER_PATH[locale]}/${ref.id}`;
-    if (courtesy) {
+    if (courtesy || usePack) {
       // Se confirma acá mismo, por el mismo camino que un pago (una sola vez, suma el uso del
       // cupón y arranca la fabricación); el comprador va directo a la página del pedido.
-      await this.record(COURTESY_PROVIDER, {
+      await this.record(provider, {
         type: 'checkout.completed',
         eventId: ref.id,
         orderId: ref.id,
-        sessionId: `${COURTESY_PROVIDER}_${ref.id}`,
-        paymentId: `${COURTESY_PROVIDER}_${ref.id}`,
+        sessionId: `${provider}_${ref.id}`,
+        paymentId: `${provider}_${ref.id}`,
         amountMinor: 0,
-        currency: price.currency,
+        currency: finalPrice.currency,
       });
       return { orderId: ref.id, checkoutUrl: successUrl };
     }
@@ -1114,10 +1180,10 @@ export class CheckoutService {
     const session = await this.providers.payment().createCheckout({
       orderId: ref.id,
       customerEmail: user.email,
-      currency: price.currency,
+      currency: finalPrice.currency,
       locale,
       // Un solo ítem con el total calculado acá: el proveedor nunca recalcula el precio.
-      lineItems: [{ name: input.title, amountMinor: price.totalMinor, quantity: 1 }],
+      lineItems: [{ name: input.title, amountMinor: finalPrice.totalMinor, quantity: 1 }],
       successUrl,
       cancelUrl: `${origin}/${locale}/${CREATE_PATH[locale]}/${input.bookId}`,
     });
@@ -1325,13 +1391,19 @@ export class CheckoutService {
 
   private async apply(event: PaymentEvent): Promise<'processed' | 'ignored'> {
     switch (event.type) {
-      case 'checkout.completed':
-        return this.paid(event);
-      case 'checkout.expired':
+      case 'checkout.completed': {
+        const packId = packIdFromReference(event.orderId);
+        return packId ? this.packPaid(packId, event) : this.paid(event);
+      }
+      case 'checkout.expired': {
+        const packId = packIdFromReference(event.orderId);
+        if (packId) return this.packs.cancelPending(packId);
         return this.close(event.orderId, 'pending_payment', 'cancelled');
+      }
       case 'refund.succeeded': {
         const order = await this.byPayment(event.paymentId);
-        return order ? this.close(order.id, null, 'refunded') : 'ignored';
+        if (order) return this.close(order.id, null, 'refunded');
+        return this.packRefunded(event.paymentId);
       }
       case 'dispute.opened': {
         const order = await this.byPayment(event.paymentId);
@@ -1433,6 +1505,120 @@ export class CheckoutService {
     return 'processed';
   }
 
+  // ------------------------------------------------------------------ packs (DECISIONS 404)
+
+  /** Compra de un pack: queda pendiente de pago con el precio congelado y abre el cobro. */
+  async buyPack(
+    user: { uid: string; email: string | null; anonymous: boolean },
+    body: z.output<typeof buyPackBodySchema>,
+    origin: string,
+  ): Promise<{ packId: string; checkoutUrl: string }> {
+    if (user.anonymous) {
+      throw new AppError(403, 'account_required', 'Crea tu cuenta para comprar.');
+    }
+    const payment = this.providers.payment();
+    const { id, offer } = await this.packs.createPending(user.uid, body.offerId, {
+      provider: payment.id,
+      consent: body.analyticsConsent,
+    });
+    const locale = body.siteLocale ?? 'es';
+    const page = `${origin}/${locale}/${PACK_PATH[locale]}`;
+    const session = await payment.createCheckout({
+      orderId: packPaymentReference(id),
+      customerEmail: user.email,
+      currency: 'USD',
+      locale,
+      lineItems: [
+        {
+          name: `StoryNido · ${String(offer.size)} cuentos`,
+          amountMinor: offer.priceMinor,
+          quantity: 1,
+        },
+      ],
+      successUrl: `${page}?pack=${id}`,
+      cancelUrl: page,
+    });
+    await this.packs.setSession(id, session.id);
+    return { packId: id, checkoutUrl: session.url };
+  }
+
+  /** El comprador aprobó el pago del pack en la página: se cobra y se activa ya. */
+  async confirmPack(uid: string, packId: string) {
+    const current = await this.packs.get(uid, packId);
+    if (current.pack.status !== 'pending_payment') return this.packs.toPublic(packId, current.pack);
+    const provider = this.providers.payment();
+    const sessionId = current.pack.payment.checkoutSessionId;
+    if (provider.confirm && current.pack.payment.provider === provider.id && sessionId) {
+      let event: PaymentEvent | null;
+      try {
+        event = await provider.confirm(sessionId, packPaymentReference(packId));
+      } catch (error) {
+        if (error instanceof PaymentDeclinedError) {
+          this.log.warn({ event: 'payment_declined', packId }, 'pack payment declined');
+          throw new AppError(402, 'payment_declined', 'Tu tarjeta fue rechazada. Prueba con otra.');
+        }
+        throw error;
+      }
+      if (event?.type === 'checkout.completed' && event.orderId === packPaymentReference(packId)) {
+        await this.record(provider.id, event);
+      }
+    }
+    const after = await this.packs.get(uid, packId);
+    return this.packs.toPublic(packId, after.pack);
+  }
+
+  private async packPaid(
+    packId: string,
+    event: Extract<PaymentEvent, { type: 'checkout.completed' }>,
+  ): Promise<'processed' | 'ignored'> {
+    const outcome = await this.packs.paid(packId, event);
+    if (outcome.kind === 'ignored') return 'ignored';
+    if (outcome.kind === 'mismatch') {
+      await this.db.collection(COLLECTIONS.adminAlerts).add({
+        kind: 'payment_mismatch',
+        orderId: null,
+        step: null,
+        message: `Pack ${packId}: cobrado ${String(event.amountMinor)} ${event.currency}; esperado ${String(outcome.pack?.priceMinor)} USD. No se activó.`,
+        createdAt: new Date(),
+        resolvedAt: null,
+      });
+      this.log.error({ packId }, 'pack payment amount mismatch');
+      return 'processed';
+    }
+    this.log.info({ event: 'pack_paid', packId }, 'pack paid');
+    if (outcome.pack?.analyticsConsent && event.amountMinor > 0) {
+      await this.conversions
+        .purchase({
+          orderId: packPaymentReference(packId),
+          valueMinor: event.amountMinor,
+          currency: event.currency,
+        })
+        .catch((error: unknown) => {
+          this.log.warn({ err: error, packId }, 'conversion report failed');
+        });
+    }
+    return 'processed';
+  }
+
+  private async packRefunded(paymentId: string): Promise<'processed' | 'ignored'> {
+    const refunded = await this.packs.refundedByPayment(paymentId);
+    if (!refunded?.changed) return 'ignored';
+    const used = refunded.pack.size - refunded.pack.remaining;
+    this.log.info({ event: 'pack_refunded', packId: refunded.id, used }, 'pack refunded');
+    if (used > 0) {
+      // Reembolso de un pack ya usado: lo revisa una persona (los cuentos hechos quedan).
+      await this.db.collection(COLLECTIONS.adminAlerts).add({
+        kind: 'payment_dispute',
+        orderId: null,
+        step: null,
+        message: `Se reembolsó el pack ${refunded.id} con ${String(used)} cuentos ya usados.`,
+        createdAt: new Date(),
+        resolvedAt: null,
+      });
+    }
+    return 'processed';
+  }
+
   private async byPayment(paymentId: string) {
     const snap = await this.db
       .collection(COLLECTIONS.orders)
@@ -1479,6 +1665,15 @@ export class CheckoutService {
         'bad_request',
         'Un pedido de cortesía no tiene cobro que reembolsar.',
       );
+    }
+    if (order.payment.provider === PACK_PROVIDER) {
+      // Pagado con el pack: no hay cobro, vuelve el cuento al pack (DECISIONS 404).
+      if (order.pack?.packId) {
+        await this.packs.release(actor, orderId, order.pack.packId, reason);
+      }
+      await this.close(orderId, null, 'refunded');
+      const status = ((await ref.get()).data() as OrderDoc).status;
+      return { status, refundId: `${PACK_PROVIDER}_${orderId}` };
     }
     const refund = await this.providers.payment().refund({
       paymentId: order.payment.paymentId,

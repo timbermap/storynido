@@ -106,12 +106,17 @@ export function AuthProvider({
       });
     };
 
-    // Auth se inicia cuando el navegador queda libre, después de mostrar la página.
-    const idle = window.requestIdleCallback(() => void start(), { timeout: 2000 });
+    // Auth se inicia cuando el navegador queda libre, después de mostrar la página. Safari viejo
+    // (antes de 18) no tiene requestIdleCallback: ahí se espera un momento con setTimeout.
+    const hasIdle = typeof window.requestIdleCallback === 'function';
+    const idle = hasIdle
+      ? window.requestIdleCallback(() => void start(), { timeout: 2000 })
+      : window.setTimeout(() => void start(), 200);
 
     return () => {
       effect.cancelled = true;
-      window.cancelIdleCallback(idle);
+      if (hasIdle) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
       unsubscribe?.();
     };
   }, [locale, country, router]);

@@ -139,9 +139,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      <FreeCharacter />
-
+      {/* «Nuestra propuesta» va primero (Sebas, 9 dic, DECISIONS 393): el estudio de competencia dice
+          que entramos por Profesionales y Celebraciones, y Familias llega por esas puertas. El
+          personaje gratis queda justo debajo. */}
       <AudienceSelector />
+
+      <FreeCharacter />
 
       {/* El libro impreso como objeto, «Muy pronto», sin venderlo (DECISIONS 386). */}
       {/* Celeste (Sebas, 6 dic): crema, menta, blanco, celeste, beige y noche; antes este crema y el

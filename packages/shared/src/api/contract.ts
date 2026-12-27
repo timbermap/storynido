@@ -25,6 +25,7 @@ import { addressSchema, bookStatusSchema } from '../models/commerce';
 import { KIT_PIECES, eventPricingSchema, kitSelectionSchema } from '../models/kit';
 import { accountTypeSchema, proProfileSchema } from '../models/users';
 import { pipelineStepSchema } from '../models/pipeline';
+import { PACK_OFFER_IDS, packStatusSchema } from '../models/packs';
 import { BOOK_PROGRESS_STAGES, GENERATION_KINDS } from '../models/generation-times';
 import { STORY_FONTS } from '../models/typography';
 import { QUOTE_ERRORS, priceSnapshotSchema } from '../models/pricing';
@@ -34,7 +35,7 @@ import { PHOTO_STATUSES } from '../models/users';
 import { orderStatusSchema } from '../order-status';
 import { PHOTO_RULES, photoRejectionReasonSchema } from '../providers/photo';
 import { roleSchema } from '../roles';
-import { showcasePanelSchema, showcaseStatusSchema } from '../models/showcase';
+import { showcaseKindSchema, showcasePanelSchema, showcaseStatusSchema } from '../models/showcase';
 
 /** Etapas del login que se cuentan (analítica propia: en el login no corre Google Analytics). */
 /** `viewed`: alguien vio el panel de ingresar (sin método ni vía: `none`). */
@@ -564,6 +565,8 @@ const checkoutItemBodySchema = z.object({
   couponCode: z.string().trim().toUpperCase().max(32).nullable().default(null),
   /** Eventos: piezas del kit y copias (digital). Sin kit, es un libro. */
   kit: kitSelectionSchema.nullable().default(null),
+  /** Pagar con un cuento del pack prepago (DECISIONS 404): el pedido queda en cero. */
+  usePack: z.boolean().default(false),
 });
 
 export const checkoutQuoteBodySchema = checkoutItemBodySchema.extend({
@@ -587,6 +590,14 @@ export const checkoutQuoteResponseSchema = z.object({
     .optional(),
   /** Moneda de referencia del país del pedido (el de envío, en un impreso). */
   local: z.object({ currency: currencySchema, rate: z.number().positive() }).nullish(),
+  /** Pack con cuentos que cubre este libro (DECISIONS 404): el checkout ofrece usarlo. */
+  pack: z
+    .object({
+      remaining: z.number().int().nonnegative(),
+      size: z.number().int().positive(),
+      validUntil: z.string(),
+    })
+    .nullish(),
 });
 
 /** Tarjetas impresas del kit (DECISIONS 140): un pedido aparte, de las piezas de un kit ya comprado. */
@@ -855,8 +866,20 @@ export const publicShowcaseBookSchema = z.object({
 });
 export type PublicShowcaseBook = z.infer<typeof publicShowcaseBookSchema>;
 
+/**
+ * «Hojeá las primeras páginas» de un cuento (DECISIONS 405): la tapa y las primeras páginas de un
+ * libro de ejemplo con un chico inventado; `totalPages` dice cuántas tiene el cuento entero.
+ */
+export const publicStoryPreviewSchema = publicShowcaseBookSchema.extend({
+  totalPages: z.number().int(),
+  /** Lo que contó la familia (la travesura), si el cuento se arma con eso. */
+  anecdote: z.string().nullable(),
+});
+export type PublicStoryPreview = z.infer<typeof publicStoryPreviewSchema>;
+
 export const adminShowcaseBookSchema = z.object({
   id: z.string(),
+  kind: showcaseKindSchema,
   storySlug: z.string(),
   channel: channelSchema,
   locale: localeSchema,
@@ -867,6 +890,7 @@ export const adminShowcaseBookSchema = z.object({
   /** URLs firmadas de corta duración para revisar el libro antes de aprobarlo. */
   cover: z.string().nullable(),
   pages: z.array(z.object({ image: z.string().nullable(), text: z.string() })),
+  totalPages: z.number().int().nullable(),
   panel: showcasePanelSchema,
   source: z.object({
     report: z.string(),
@@ -1131,6 +1155,38 @@ const trafficFunnelRowSchema = z.object({
 });
 
 /** Contrato compartido entre la API (Fastify) y los clientes (web, admin). */
+/** Oferta pública del pack de cuentos prepagos (DECISIONS 404). */
+export const packOfferSchema = z.object({
+  id: z.enum(PACK_OFFER_IDS),
+  size: z.number().int().positive(),
+  priceMinor: z.number().int().positive(),
+  unitMinor: z.number().int().positive(),
+  currency: z.literal('USD'),
+  validityDays: z.number().int().positive(),
+  refundDays: z.number().int().positive(),
+});
+
+export const publicPackSchema = z.object({
+  id: z.string(),
+  offerId: z.enum(PACK_OFFER_IDS),
+  status: packStatusSchema,
+  size: z.number().int().positive(),
+  remaining: z.number().int().nonnegative(),
+  priceMinor: z.number().int().positive(),
+  paidAt: z.string().nullable(),
+  validUntil: z.string().nullable(),
+  /** Se puede usar hoy (pagado, con cuentos y sin vencer). */
+  usable: z.boolean(),
+});
+
+export type PublicPack = z.infer<typeof publicPackSchema>;
+
+export const buyPackBodySchema = z.object({
+  offerId: z.enum(PACK_OFFER_IDS).default('consultorio-10'),
+  analyticsConsent: z.boolean().default(false),
+  siteLocale: localeSchema.nullable().default(null),
+});
+
 export const apiRoutes = {
   health: {
     method: 'GET',
@@ -1205,6 +1261,15 @@ export const apiRoutes = {
       'Libros de ejemplo aprobados por la mesa; la sección se abre con SHOWCASE_MIN_BOOKS en el idioma',
     query: localeQuerySchema,
     response: z.object({ open: z.boolean(), books: z.array(publicShowcaseBookSchema) }),
+  },
+  catalogPreviews: {
+    method: 'GET',
+    path: '/v1/catalog/previews',
+    access: 'public',
+    summary:
+      'Primeras páginas aprobadas de los cuentos del catálogo, una por cuento (DECISIONS 405)',
+    query: localeQuerySchema,
+    response: z.object({ previews: z.array(publicStoryPreviewSchema) }),
   },
   catalogCollections: {
     method: 'GET',
@@ -2024,6 +2089,37 @@ export const apiRoutes = {
         .nullable(),
     }),
   },
+  packOffer: {
+    method: 'GET',
+    path: '/v1/packs/offer',
+    access: 'public',
+    summary: 'Pack de cuentos prepagos: cuántos cuentos, precio, vencimiento y devolución',
+    response: z.object({ offers: z.array(packOfferSchema) }),
+  },
+  myPacks: {
+    method: 'GET',
+    path: '/v1/me/packs',
+    access: 'user',
+    summary: 'Packs de la cuenta: cuentos que quedan y vencimiento',
+    response: z.object({ packs: z.array(publicPackSchema) }),
+  },
+  buyPack: {
+    method: 'POST',
+    path: '/v1/packs',
+    access: 'user',
+    summary: 'Compra un pack de cuentos: lo deja pendiente de pago y abre la sesión de pago',
+    body: buyPackBodySchema,
+    response: z.object({ packId: z.string(), checkoutUrl: z.string() }),
+  },
+  confirmPackPayment: {
+    method: 'POST',
+    path: '/v1/packs/:packId/confirm-payment',
+    access: 'user',
+    summary:
+      'Confirma el pago del pack aprobado en la página (PayPal embebido) sin esperar el webhook',
+    params: z.object({ packId: z.string().min(1) }),
+    response: publicPackSchema,
+  },
   deleteAccount: {
     method: 'DELETE',
     path: '/v1/me',
@@ -2079,6 +2175,17 @@ export const apiRoutes = {
       automated: z.boolean().default(false),
       /** Navegador marcado como tráfico propio (Sebas, equipo, Claude): va a un contador aparte (DECISIONS 391). */
       internal: z.boolean().default(false),
+      /**
+       * Recorrido de la visita (DECISIONS 395): número al azar de esta pestaña (sessionStorage),
+       * se pierde al cerrarla y no une visitas distintas. No es cookie ni identifica a la persona.
+       */
+      visit: z
+        .string()
+        .regex(/^[a-z0-9]{12,32}$/)
+        .nullable()
+        .default(null),
+      /** Primera vista de esa visita. */
+      visitStart: z.boolean().default(false),
     }),
     response: z.object({ ok: z.literal(true) }),
   },
@@ -2088,10 +2195,19 @@ export const apiRoutes = {
     access: 'admin',
     summary:
       'Visitas por página, fuente y red, campañas UTM, país, dispositivo y embudo hasta la compra',
-    query: z.object({ days: z.coerce.number().int().min(1).max(90).default(30) }),
+    query: z.object({
+      days: z.coerce.number().int().min(1).max(90).default(30),
+      /** Un solo día (AAAA-MM-DD, UTC): si viene, manda sobre `days` (DECISIONS 394). */
+      day: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .optional(),
+    }),
     response: z.object({
       days: z.number(),
       since: z.string(),
+      /** El día pedido, si se pidió uno solo. */
+      day: z.string().nullable(),
       totals: z.object({
         views: z.number(),
         entries: z.number(),
@@ -2120,6 +2236,35 @@ export const apiRoutes = {
       locales: z.array(trafficRowSchema),
       funnelBySource: z.array(trafficFunnelRowSchema),
       funnelByCampaign: z.array(trafficFunnelRowSchema),
+    }),
+  },
+  adminTrafficVisits: {
+    method: 'GET',
+    path: '/v1/admin/traffic/visits',
+    access: 'admin',
+    summary:
+      'Recorrido de cada visita de un día (DECISIONS 395): hora, país, dispositivo, origen y páginas en orden',
+    query: z.object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+    response: z.object({
+      day: z.string(),
+      visits: z.array(
+        z.object({
+          startedAt: z.string(),
+          country: z.string(),
+          device: z.string(),
+          locale: z.string(),
+          source: z.string(),
+          campaign: z.string().nullable(),
+          steps: z.array(
+            z.object({
+              at: z.string(),
+              path: z.string(),
+              /** Paso del embudo (solo con consentimiento); sin esto es una página vista. */
+              event: z.string().nullable(),
+            }),
+          ),
+        }),
+      ),
     }),
   },
   adminWeeklyFunnel: {
@@ -2310,6 +2455,14 @@ export const apiRoutes = {
       message: z.string().trim().min(10).max(2000),
       locale: localeSchema,
       page: z.string().max(200).nullable().default(null),
+      /** WhatsApp o teléfono para contestarle por ahí (opcional). */
+      phone: z
+        .string()
+        .trim()
+        .max(30)
+        .regex(/^[+\d\s().-]*$/)
+        .nullable()
+        .default(null),
       /** Trampa para bots: un campo oculto que una persona deja vacío. */
       website: z.string().max(200).optional(),
     }),

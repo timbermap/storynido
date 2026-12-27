@@ -45,14 +45,14 @@ test('home: orden fijo de líneas y manito; creador: etapa sin repetir y descart
   await expect(page).toHaveURL(/\/es\/mis-cuentos/, { timeout: 30_000 });
   await expect(page.locator('body')).not.toContainText('El cuento de Lu');
 
-  // Home con sesión: «Crear algo nuevo» siempre Familias, Celebraciones, Profesionales.
+  // Home con sesión: «Crear algo nuevo» siempre Profesionales, Celebraciones, Familias (DECISIONS 393).
   await page.goto('/es/crear?line=professionals');
   await page.goto('/es');
   const cards = page.locator('[data-track="home_line_click"]');
   await expect(cards.first()).toBeVisible({ timeout: 30_000 });
   expect(
     await cards.evaluateAll((els) => els.map((el) => el.getAttribute('data-track-line'))),
-  ).toEqual(['families', 'events', 'professionals']);
+  ).toEqual(['professionals', 'events', 'families']);
 
   // Manito en todo lo que se toca (Tailwind v4 dejaba la flecha en los botones).
   expect(await cursor(page, 'header button')).toBe('pointer');

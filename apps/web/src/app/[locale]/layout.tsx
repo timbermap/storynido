@@ -18,6 +18,7 @@ import { AppHeader } from '@/components/layout/app-header';
 import { AppTabBar } from '@/components/layout/app-tab-bar';
 import { SiteHeader } from '@/components/layout/site-header';
 import { StickyCta } from '@/components/layout/sticky-cta';
+import { HelpWidget } from '@/components/layout/help-widget';
 import { routing } from '@/i18n/routing';
 import { brand } from '@/lib/brand';
 import { CONSENT_COOKIE, parseConsent } from '@/lib/consent';
@@ -132,6 +133,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
                 <main id="main">{children}</main>
                 <SiteFooter />
                 {customer ? <AppTabBar /> : <StickyCta />}
+                <HelpWidget />
               </>
             )}
             <NavigationSpinner />

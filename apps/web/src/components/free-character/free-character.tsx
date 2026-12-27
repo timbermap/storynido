@@ -1,7 +1,7 @@
 'use client';
 
 import { ApiError, CHILD_LIMITS, COLLECTIONS, PHOTO_RULES, type Locale } from '@storynido/shared';
-import { signInAnonymously } from 'firebase/auth';
+import { signInAnonymously, signOut } from 'firebase/auth';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import {
   ArrowRight,
@@ -37,10 +37,23 @@ import {
   pasteShortcut,
   whatsAppUrl,
 } from '@/lib/share-image';
-import { SHARE_TARGETS, shareUrl, shortLinkLabel, type ShareChannel } from '@/lib/share-links';
+import {
+  SHARE_TARGETS,
+  shareUrl,
+  shortLinkLabel,
+  type ShareChannel,
+  type SharePiece,
+} from '@/lib/share-links';
 import { cn } from '@/lib/utils';
 
 import { CHARACTER_CARD_SIZE, cardFileName, drawCharacterCard } from './character-card';
+import {
+  REYES_MESSAGES,
+  drawReyesCard,
+  inReyesSeason,
+  reyesFileName,
+  type ReyesMessage,
+} from './reyes-card';
 
 export const FREE_CHARACTER_ID = 'personaje-gratis';
 
@@ -50,21 +63,31 @@ interface SavedCharacter {
   name: string;
   age: number;
   photoId: string | null;
+  /** Cuándo se dibujó (ms): pasado un día se olvida, como la foto. */
+  savedAt: number;
 }
 
 const SAVED_KEY = 'storynido.freeCharacter';
+/** Lo que se recuerda el personaje en este navegador: lo mismo que dura la foto. */
+const SAVED_TTL_MS = 24 * 60 * 60 * 1000;
 
 function readCharacter(): SavedCharacter | null {
   try {
     const raw = window.localStorage.getItem(SAVED_KEY);
     if (!raw) return null;
     const value = JSON.parse(raw) as Partial<SavedCharacter>;
+    // Viejo (o de antes de guardar la fecha): se olvida y la página arranca de cero.
+    if (typeof value.savedAt !== 'number' || Date.now() - value.savedAt > SAVED_TTL_MS) {
+      window.localStorage.removeItem(SAVED_KEY);
+      return null;
+    }
     return typeof value.childId === 'string' && typeof value.name === 'string'
       ? {
           childId: value.childId,
           name: value.name,
           age: typeof value.age === 'number' ? value.age : 4,
           photoId: typeof value.photoId === 'string' ? value.photoId : null,
+          savedAt: value.savedAt,
         }
       : null;
   } catch {
@@ -72,9 +95,9 @@ function readCharacter(): SavedCharacter | null {
   }
 }
 
-function rememberCharacter(value: SavedCharacter) {
+function rememberCharacter(value: Omit<SavedCharacter, 'savedAt'>) {
   try {
-    window.localStorage.setItem(SAVED_KEY, JSON.stringify(value));
+    window.localStorage.setItem(SAVED_KEY, JSON.stringify({ ...value, savedAt: Date.now() }));
   } catch {
     // Sin almacenamiento (incógnito estricto): no pasa nada, solo no se recuerda.
   }
@@ -150,21 +173,43 @@ export function FreeCharacter({
     () => !isTouchDevice() && canShareFiles(),
     () => false,
   );
+  // Carta de los Reyes (DECISIONS 403): en temporada (1 dic a 6 ene) o si se entró por
+  // storynido.com/reyes, que además la deja elegida.
+  const fromReyesLink = useSyncExternalStore(
+    noSubscribe,
+    () => new URLSearchParams(window.location.search).get('carta') === 'reyes',
+    () => false,
+  );
+  const reyesSeason = useSyncExternalStore(
+    noSubscribe,
+    () => inReyesSeason(new Date()),
+    () => false,
+  );
+  const reyesOffered = fromReyesLink || reyesSeason;
+  const [cardChoice, setCardChoice] = useState<SharePiece | null>(null);
+  const cardKind: 'character' | 'reyes' =
+    (cardChoice ?? (fromReyesLink ? 'reyes' : 'character')) === 'reyes' && reyesOffered
+      ? 'reyes'
+      : 'character';
+  const [reyesMessage, setReyesMessage] = useState<ReyesMessage>('curious');
+  const [reyesPreview, setReyesPreview] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const consentInput = useRef<HTMLInputElement>(null);
   const firstName = name.trim().split(/\s+/)[0] ?? '';
 
-  // Al volver a la página, su personaje sigue ahí (solo la sesión que lo dibujó puede verlo).
+  // Al volver a la página arranca de cero; si dibujó uno hace menos de un día, un link chico
+  // («Ver a Ignacio otra vez») lo vuelve a mostrar (solo la sesión que lo dibujó puede verlo).
+  const [lastSaved, setLastSaved] = useState<SavedCharacter | null>(null);
   useEffect(() => {
     const saved = readCharacter();
     if (!saved) return;
     const mounted = { current: true };
-    void (async () => {
-      const auth = getFirebaseAuth();
-      await auth.authStateReady();
-      if (mounted.current && auth.currentUser) await restore(saved);
-    })();
+    void getFirebaseAuth()
+      .authStateReady()
+      .then(() => {
+        if (mounted.current) setLastSaved(saved);
+      });
     return () => {
       mounted.current = false;
     };
@@ -222,9 +267,10 @@ export function FreeCharacter({
     }
   }
 
-  /** Vuelve a mostrar el personaje que este navegador ya dibujó (recargó o volvió más tarde). */
+  /** «Verlo otra vez»: muestra el personaje que este navegador dibujó hace menos de un día. */
   async function restore(saved: SavedCharacter): Promise<boolean> {
     try {
+      await getFirebaseAuth().authStateReady();
       const drawing = await api('getChildDrawing', { params: { childId: saved.childId } });
       const url = drawing.shareImageUrl ?? drawing.candidateUrl ?? drawing.imageUrl;
       if (!url) return false;
@@ -262,6 +308,8 @@ export function FreeCharacter({
     setPhase(0);
     setStep(2);
     try {
+      // Ya dibujó uno sin cuenta y empieza otro: sesión nueva (el tope es uno por sesión).
+      if (lastSaved && !childId) await leaveAnonymousSession();
       const user = await ensureSession();
       let id = childId;
       if (!id) {
@@ -295,7 +343,12 @@ export function FreeCharacter({
       const drawing = await api('generateChildDrawing', { params: { childId: id }, body: {} });
       setImageUrl(drawing.shareImageUrl ?? drawing.candidateUrl);
       setShareUrl(drawing.shareImageUrl ?? drawing.candidateUrl);
-      rememberCharacter({ childId: id, name: firstName, age, photoId: photo.id });
+      rememberCharacter({
+        childId: id,
+        name: firstName,
+        age,
+        photoId: photo.id,
+      });
       setStep(3);
     } catch (cause) {
       // Ya dibujó uno con este navegador: se lo mostramos en vez del aviso.
@@ -383,31 +436,51 @@ export function FreeCharacter({
     canvas.height = CHARACTER_CARD_SIZE.height;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('canvas');
-    drawCharacterCard(
-      ctx,
-      art,
-      {
-        name: showName ? firstName : null,
-        tagline: t('card.tagline'),
-        // Dirección corta medida: la imagen sola (bajada o reenviada) también trae gente de vuelta.
-        brand: t('card.brand', { link: shortLinkLabel('character', locale) }),
-      },
-      {
-        display: cssFont('--font-story-serif', 'Georgia, serif'),
-        body: cssFont('--font-ui', 'system-ui, sans-serif'),
-      },
-    );
+    const fonts = {
+      display: cssFont('--font-story-serif', 'Georgia, serif'),
+      body: cssFont('--font-ui', 'system-ui, sans-serif'),
+    };
+    const shownName = showName ? firstName : null;
+    if (cardKind === 'reyes') {
+      drawReyesCard(
+        ctx,
+        art,
+        {
+          title: t('reyes.title'),
+          greeting: shownName
+            ? t('reyes.greeting', { name: shownName })
+            : t('reyes.greetingNoName'),
+          body: t(`reyes.bodies.${reyesMessage}`),
+          signature: t('reyes.signature'),
+          brand: t('reyes.brand', { link: shortLinkLabel('reyes', locale) }),
+        },
+        fonts,
+      );
+    } else {
+      drawCharacterCard(
+        ctx,
+        art,
+        {
+          name: shownName,
+          tagline: t('card.tagline'),
+          // Dirección corta medida: la imagen sola (bajada o reenviada) también trae gente de vuelta.
+          brand: t('card.brand', { link: shortLinkLabel('character', locale) }),
+        },
+        fonts,
+      );
+    }
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob(resolve, 'image/png');
     });
     if (!blob) throw new Error('blob');
-    return new File([blob], cardFileName(showName ? firstName : null), { type: 'image/png' });
+    const fileName = cardKind === 'reyes' ? reyesFileName(shownName) : cardFileName(shownName);
+    return new File([blob], fileName, { type: 'image/png' });
   }
 
   /** La tarjeta ya dibujada, por si se toca otra vez (copiar, compartir) sin cambiar nada. */
   const cardCache = useRef<{ key: string; card: Promise<File> } | null>(null);
   function card(): Promise<File> {
-    const key = `${shareUrl ?? ''}|${showName ? firstName : ''}`;
+    const key = `${shareUrl ?? ''}|${showName ? firstName : ''}|${cardKind}|${reyesMessage}`;
     if (cardCache.current?.key !== key) {
       const promise = renderCard();
       promise.catch(() => {
@@ -422,7 +495,33 @@ export function FreeCharacter({
   useEffect(() => {
     if (step === 3 && shareUrl && !isTouchDevice()) void card().catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, shareUrl, showName, firstName]);
+  }, [step, shareUrl, showName, firstName, cardKind, reyesMessage]);
+
+  // La carta se ve antes de mandarla: es la misma imagen que se comparte.
+  useEffect(() => {
+    if (step < 3 || !shareUrl || cardKind !== 'reyes') return;
+    let url: string | null = null;
+    let live = true;
+    void card()
+      .then((file) => {
+        if (!live) return;
+        url = URL.createObjectURL(file);
+        setReyesPreview(url);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, shareUrl, showName, firstName, cardKind, reyesMessage]);
+
+  /** El mensaje que acompaña la imagen, con el enlace medido de la pieza que se manda. */
+  function shareMessage(channel: ShareChannel): string {
+    return cardKind === 'reyes'
+      ? t('reyes.message', { url: shareLink(locale, channel, 'reyes') })
+      : t('card.message', { url: shareLink(locale, channel, 'character') });
+  }
 
   function flash(kind: 'image' | 'link') {
     setCopied(kind);
@@ -433,9 +532,7 @@ export function FreeCharacter({
 
   async function share(mode: 'share' | 'download' | 'system') {
     setError(null);
-    const message = t('card.message', {
-      url: shareLink(locale, mode === 'share' && !isTouchDevice() ? 'whatsapp-web' : 'menu'),
-    });
+    const message = shareMessage(mode === 'share' && !isTouchDevice() ? 'whatsapp-web' : 'menu');
     // En la compu (DECISIONS 390): el menú del sistema no trae WhatsApp Web y un enlace de WhatsApp
     // no lleva imagen. Copiamos la tarjeta (dentro del clic) y abrimos WhatsApp Web con el mensaje:
     // se elige el chat y se pega. Si no se puede copiar, recién ahí la bajamos.
@@ -481,7 +578,7 @@ export function FreeCharacter({
   }
 
   async function copyLink() {
-    if (await copyText(t('card.message', { url: shareLink(locale, 'enlace') }))) flash('link');
+    if (await copyText(shareMessage('enlace'))) flash('link');
   }
 
   function restart() {
@@ -490,6 +587,44 @@ export function FreeCharacter({
     setFile(null);
     setConsent(false);
     setError(null);
+  }
+
+  /**
+   * «Hacer otro personaje»: olvida el que este navegador recordaba y vuelve al paso 1. Sin cuenta,
+   * cierra también la sesión anónima (el tope es un dibujo por sesión); el tope por IP sigue igual.
+   * El personaje anterior no se borra del servidor: si entra con su cuenta desde esa sesión, se pierde.
+   */
+  /** Olvida el personaje guardado y, sin cuenta, cierra la sesión anónima que lo dibujó. */
+  async function leaveAnonymousSession() {
+    forgetCharacter();
+    setLastSaved(null);
+    try {
+      const auth = getFirebaseAuth();
+      await auth.authStateReady();
+      if (auth.currentUser?.isAnonymous) await signOut(auth);
+    } catch {
+      // Si no se pudo cerrar la sesión, el próximo dibujo dirá que hace falta cuenta.
+    }
+  }
+
+  async function startOver() {
+    setBusy(true);
+    await leaveAnonymousSession();
+    setName('');
+    setAge(4);
+    setChildId(null);
+    setPhotoId(null);
+    setPhotoDeleted(false);
+    setImageUrl(null);
+    setShareUrl(null);
+    setAdjusting(false);
+    setAdjusted(false);
+    setNote('');
+    setNeedsAccount(false);
+    setPhase(0);
+    setBusy(false);
+    restart();
+    document.getElementById(FREE_CHARACTER_ID)?.scrollIntoView({ behavior: 'smooth' });
   }
 
   const storyHref = childId
@@ -583,20 +718,29 @@ export function FreeCharacter({
               <div className="grid overflow-hidden rounded-3xl border border-border bg-card shadow-card lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                 {/* Su personaje, grande: es el momento mágico. */}
                 <div className="relative grid place-items-center bg-background px-6 pt-6 pb-10 sm:px-10 lg:py-10">
-                  <figure className="w-full max-w-[15rem] overflow-hidden rounded-2xl border bg-card shadow-book sm:max-w-[19rem]">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API */}
+                  {cardKind === 'reyes' && reyesPreview ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- vista local (blob:)
                     <img
-                      src={imageUrl}
-                      alt={t('result.alt', { name: firstName })}
-                      className="aspect-[4/5] w-full object-cover object-top"
+                      src={reyesPreview}
+                      alt={t('reyes.alt', { name: firstName })}
+                      className="w-full max-w-[15rem] rounded-2xl border shadow-book sm:max-w-[19rem]"
                     />
-                    <figcaption className="flex items-center justify-between gap-2 bg-navy px-4 py-3 text-background">
-                      <span className="font-display text-2xl font-semibold">
-                        {showName ? firstName : ''}
-                      </span>
-                      <span className="text-xs">{t('result.band')}</span>
-                    </figcaption>
-                  </figure>
+                  ) : (
+                    <figure className="w-full max-w-[15rem] overflow-hidden rounded-2xl border bg-card shadow-book sm:max-w-[19rem]">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada de la API */}
+                      <img
+                        src={imageUrl}
+                        alt={t('result.alt', { name: firstName })}
+                        className="aspect-[4/5] w-full object-cover object-top"
+                      />
+                      <figcaption className="flex items-center justify-between gap-2 bg-navy px-4 py-3 text-background">
+                        <span className="font-display text-2xl font-semibold">
+                          {showName ? firstName : ''}
+                        </span>
+                        <span className="text-xs">{t('result.band')}</span>
+                      </figcaption>
+                    </figure>
+                  )}
                   {photoUrl && !photoDeleted && (
                     <figure className="absolute top-3 left-3 grid justify-items-center gap-1 sm:top-5 sm:left-5">
                       {/* eslint-disable-next-line @next/next/no-img-element -- vista local (blob:) */}
@@ -621,6 +765,53 @@ export function FreeCharacter({
                   </header>
 
                   <div className="grid gap-3">
+                    {reyesOffered && (
+                      <fieldset className="grid gap-2">
+                        <legend className="text-sm font-semibold">{t('reyes.choose')}</legend>
+                        <div className="mt-1 flex flex-wrap gap-2">
+                          {(['character', 'reyes'] as const).map((kind) => (
+                            <button
+                              key={kind}
+                              type="button"
+                              aria-pressed={cardKind === kind}
+                              onClick={() => {
+                                setCardChoice(kind);
+                              }}
+                              className={cn(
+                                'rounded-full border px-4 py-2 text-sm font-semibold transition-colors',
+                                cardKind === kind
+                                  ? 'border-navy bg-navy text-white'
+                                  : 'border-border bg-card hover:border-navy/40',
+                              )}
+                            >
+                              {t(`reyes.kinds.${kind}`)}
+                            </button>
+                          ))}
+                        </div>
+                        {cardKind === 'reyes' && (
+                          <div className="flex flex-wrap gap-2">
+                            {REYES_MESSAGES.map((option) => (
+                              <button
+                                key={option}
+                                type="button"
+                                aria-pressed={reyesMessage === option}
+                                onClick={() => {
+                                  setReyesMessage(option);
+                                }}
+                                className={cn(
+                                  'rounded-full border px-3 py-1.5 text-sm transition-colors',
+                                  reyesMessage === option
+                                    ? 'border-primary bg-primary/10 font-semibold text-primary'
+                                    : 'border-border bg-card hover:border-primary/40',
+                                )}
+                              >
+                                {t(`reyes.short.${option}`)}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </fieldset>
+                    )}
                     <div className="grid gap-2 sm:grid-cols-2">
                       <Button
                         type="button"
@@ -654,9 +845,7 @@ export function FreeCharacter({
                           <>
                             {t('result.desktopPasteBlocked', { keys: pasteShortcut() })}{' '}
                             <a
-                              href={whatsAppUrl(
-                                t('card.message', { url: shareLink(locale, 'whatsapp-web') }),
-                              )}
+                              href={whatsAppUrl(shareMessage('whatsapp-web'))}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="font-semibold underline underline-offset-4"
@@ -725,20 +914,22 @@ export function FreeCharacter({
                         />
                         {t('result.showName')}
                       </label>
-                      <span className="inline-flex flex-wrap items-center gap-x-2 text-success">
-                        <Check aria-hidden="true" className="size-4" />
-                        {photoDeleted ? t('result.photoDeleted') : t('result.photoExpires')}
-                        {!photoDeleted && photoId && (
-                          <button
-                            type="button"
-                            className="font-semibold text-primary underline-offset-4 hover:underline"
-                            onClick={() => void deletePhoto()}
-                            disabled={busy}
-                          >
-                            {t('result.deleteNow')}
-                          </button>
-                        )}
-                      </span>
+                      {!photoDeleted && (
+                        <span className="inline-flex flex-wrap items-center gap-x-2 text-success">
+                          <Check aria-hidden="true" className="size-4" />
+                          {t('result.photoExpires')}
+                          {photoId && (
+                            <button
+                              type="button"
+                              className="font-semibold text-primary underline-offset-4 hover:underline"
+                              onClick={() => void deletePhoto()}
+                              disabled={busy}
+                            >
+                              {t('result.deleteNow')}
+                            </button>
+                          )}
+                        </span>
+                      )}
                     </div>
                     {!adjusted &&
                       (adjusting ? (
@@ -777,6 +968,14 @@ export function FreeCharacter({
                           {t('result.adjust')}
                         </button>
                       ))}
+                    <button
+                      type="button"
+                      className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                      onClick={() => void startOver()}
+                      disabled={busy}
+                    >
+                      {t('result.another')}
+                    </button>
                     {error && (
                       <p role="alert" className="text-sm text-destructive">
                         {error}
@@ -1026,6 +1225,23 @@ export function FreeCharacter({
           </div>
         )}
 
+        {lastSaved && step === 1 && !needsAccount && (
+          <p className="text-sm text-muted-foreground">
+            {t('lastCharacter', { name: lastSaved.name })}{' '}
+            <button
+              type="button"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+              onClick={() => {
+                void restore(lastSaved).then((shown) => {
+                  if (!shown) setLastSaved(null);
+                });
+              }}
+            >
+              {t('seeAgain', { name: lastSaved.name })}
+            </button>
+          </p>
+        )}
+
         {needsAccount && step === 1 && (
           <p className="text-sm">
             <Link href={loginHref} className="font-semibold text-primary">
@@ -1159,14 +1375,9 @@ function noSubscribe(): () => void {
 }
 
 /** El enlace medido del mensaje (DECISIONS 391): UTM de la campaña y por dónde salió. */
-function shareLink(locale: string, channel: ShareChannel): string {
+function shareLink(locale: string, channel: ShareChannel, piece: SharePiece): string {
   const origin = typeof window === 'undefined' ? 'https://storynido.com' : window.location.origin;
-  return shareUrl(
-    'character',
-    getPathname({ locale, href: SHARE_TARGETS.character }),
-    channel,
-    origin,
-  );
+  return shareUrl(piece, getPathname({ locale, href: SHARE_TARGETS[piece] }), channel, origin);
 }
 
 /** La familia de letra de una variable de fuente (para dibujar en el canvas). */

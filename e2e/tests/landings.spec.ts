@@ -184,8 +184,14 @@ test('ficha profesional: objetivos propios en vez de enseñanzas generales; env�
   await expect(page.getByRole('heading', { name: 'Qué trabaja este cuento' })).toBeVisible();
   await expect(page.locator('main')).toContainText('Conocer el consultorio antes de ir');
   await expect(page.getByRole('heading', { name: 'Combínala con una enseñanza' })).toHaveCount(0);
+  // Extensiones y formatos van plegados (DECISIONS 406): el resumen se ve y al abrirlo, las tarjetas.
   // El aviso de envío depende de la oferta del país: solo si la ficha ofrece un impreso (la misma
   // oferta que arma las tarjetas de «Así lo recibes»). Staging hoy vende solo el ebook.
+  await acceptCookies(page);
+  const details = page.locator('summary', { hasText: 'Extensiones y formato' });
+  await expect(details).toBeVisible();
+  await expect(page.locator('#format-showcase')).toBeHidden();
+  await details.click();
   await expect(page.locator('#format-showcase')).toBeVisible();
   const printedOffered =
     (await page.locator('[data-piece="printed"], [data-piece="booklet"]').count()) > 0;

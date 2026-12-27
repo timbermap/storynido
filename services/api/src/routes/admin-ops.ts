@@ -2,6 +2,7 @@ import {
   COLLECTIONS,
   apiRoutes,
   normalizeFirestoreData,
+  packPaymentReference,
   type AttentionItem,
 } from '@storynido/shared';
 import type { FastifyInstance } from 'fastify';
@@ -336,6 +337,32 @@ export function registerAdminOpsRoutes(app: FastifyInstance): void {
         paymentId: typeof pay.paymentId === 'string' ? pay.paymentId : null,
       };
     });
+    // Packs de cuentos (DECISIONS 404): su cobro también pasa por PayPal.
+    const packSnap = await db
+      .collection(COLLECTIONS.packs)
+      .where('payment.provider', '==', 'paypal')
+      .limit(2000)
+      .get();
+    const PACK_STATUS: Record<string, PaypalOrder['status']> = {
+      pending_payment: 'pending_payment',
+      cancelled: 'cancelled',
+      active: 'paid',
+      refunded: 'refunded',
+    };
+    for (const doc of packSnap.docs) {
+      const data = normalizeFirestoreData(doc.data()) as Record<string, unknown>;
+      const pay = (data.payment ?? {}) as Record<string, unknown>;
+      const num = (value: unknown) => (typeof value === 'number' ? value : null);
+      orders.push({
+        orderId: packPaymentReference(doc.id),
+        status: PACK_STATUS[String(data.status)] ?? 'pending_payment',
+        paidAt: data.paidAt instanceof Date ? data.paidAt : null,
+        totalMinor: num(data.priceMinor) ?? 0,
+        feeMinor: num(pay.feeMinor),
+        netMinor: num(pay.netMinor),
+        paymentId: typeof pay.paymentId === 'string' ? pay.paymentId : null,
+      });
+    }
 
     const live = {
       balances: null as Awaited<ReturnType<NonNullable<typeof reporting>['balances']>> | null,

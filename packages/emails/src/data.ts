@@ -58,6 +58,8 @@ export const EMAIL_DATA = {
     message: z.string().min(1),
     locale: z.string(),
     page: z.string().nullable(),
+    /** WhatsApp o teléfono que dejó la persona (opcional) para contestarle por ahí. */
+    phone: z.string().nullable().optional(),
   }),
 } satisfies Record<EmailTemplate, z.ZodType>;
 

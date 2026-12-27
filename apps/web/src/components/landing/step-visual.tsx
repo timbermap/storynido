@@ -1,20 +1,12 @@
 import Image from 'next/image';
 
-import {
-  EbookPhoneArt,
-  KitDownloadArt,
-  PartySampleArt,
-  ProAccountArt,
-  ProAliasArt,
-} from './product-art';
+import { EbookPhoneArt, KitDownloadArt, PartySampleArt } from './product-art';
 
 /** Composiciones de producto (product-art) que puede mostrar un paso. */
 const ARTS = {
   'ebook-phone': EbookPhoneArt,
   'party-sample': PartySampleArt,
   'kit-download': KitDownloadArt,
-  'pro-account': ProAccountArt,
-  'pro-alias': ProAliasArt,
 } as const;
 
 /** Qué muestra cada paso de los «Cómo funciona» (en lugar del ícono o el número solo). */

@@ -1,4 +1,5 @@
 import type { BookEvent } from '../models/events';
+import type { StoryTone } from '../models/story-tone';
 import type { Locale } from '../i18n';
 import {
   avatarToSheet,
@@ -58,7 +59,7 @@ const PRONOUN_LABELS = { she: 'ella', he: 'él', they: 'elle' } as const;
  * y la muestra (antes la muestra solo repetía «sin texto» y un aula fallaba los tres intentos).
  */
 export const NO_TEXT_OBJECTS_HINT =
-  'NO TEXT-BEARING OBJECTS: keep the same place, the same people and the same action as described, but do not draw signs, posters, banners, blackboards or whiteboards, screens, maps, diagrams, labels, packaging with writing, books, notebooks or papers with visible writing, lockers or doors with numbers, clocks, calendars, license plates, scoreboards, jersey or shirt numbers, trophies or medals with engraving, or clothing with prints or lettering. Show those surfaces blank or leave those objects out. Keep hands simple and faces calm.';
+  'NO TEXT-BEARING OBJECTS: keep the same place, the same people and the same action as described, but do not draw signs, posters, banners, blackboards or whiteboards, screens, maps, diagrams, labels, packaging with writing (crayon, paint, toy or cereal boxes), books, notebooks or papers with visible writing, lockers or doors with numbers, clocks, calendars, license plates, scoreboards, jersey or shirt numbers, trophies or medals with engraving, or clothing with prints or lettering. Show those surfaces blank or leave those objects out. Keep hands simple and faces calm.';
 
 export function renderTemplate(template: string, variables: TemplateVariables): string {
   return template.replace(/\{\{\s*([a-zA-Z]+)\s*\}\}/g, (_, name: string) => {
@@ -128,6 +129,83 @@ export interface StoryPromptInput {
   premise?: string | null;
   /** Cuento para dormir (etiqueta «dormir»): la energía baja y termina en la cama. */
   bedtime?: boolean;
+  /**
+   * Tono que eligió el adulto (DECISIONS 401), ya filtrado por la historia y la línea
+   * (`effectiveStoryTone`). `story` o sin valor: el tono propio de la historia.
+   */
+  tone?: StoryTone | null;
+  /**
+   * «El día que…» (DECISIONS 402): la travesura real del campo «momento especial» es TODA la
+   * historia, no un detalle, y pasa donde pasó de verdad.
+   */
+  anecdote?: boolean;
+}
+
+/**
+ * La travesura real como trama (DECISIONS 402). Mismas reglas que la serie de travesuras
+ * (DECISIONS 400): reírse con el protagonista, nunca de él, y ningún peligro como chiste.
+ */
+export function anecdoteSection(childName: string, memories: Memories | null | undefined): string {
+  const moment = memories?.moment?.trim();
+  if (!moment) return '';
+  const others = memoriesBlock({ ...memories, moment: null } as Memories);
+  return `
+
+La travesura real que contó la familia es TODA la historia, no un detalle:
+«${moment}»
+Cuéntala completa y en orden: la buena razón que tenía ${childName} (siempre la tiene, y es lo que
+da risa y ternura), qué hizo, cómo se descubrió, cómo reaccionó la familia con calma, cómo lo
+arreglaron juntos y un final cálido con una última sorpresa graciosa. Pasa donde pasó de verdad (la
+casa, el jardín, la escuela), con las personas que nombra la familia; no la lleves a otro mundo.
+Puedes exagerar para que dé risa (la espuma llega al techo, el perro con corbata posa como modelo),
+pero los hechos de la travesura son los que contó la familia.
+- Nos reímos CON ${childName}, nunca de ${childName}: sin burlas, sin vergüenza, sin «qué tonto».
+- Si la travesura real tuvo un peligro (remedios, productos de limpieza, fuego, enchufes, alturas,
+  agua sin un adulto, la calle, escaparse o perderse), no lo cuentes como gracioso: cámbialo por
+  una travesura parecida y sin peligro que conserve la idea, o cuéntalo con un adulto que cuida.
+- No agregues peligros que la familia no contó: ${childName} nunca se sube a escaleras, sillas,
+  bancos altos ni muebles para la travesura (en la prueba del 14 dic, un sol pintado en la pared
+  terminó con la nena sola en una escalera). Hace todo a su altura; si algo queda alto, lo alcanza
+  un adulto de la familia.
+- Nadie grita, castiga ni amenaza: el adulto respira, pregunta y arregla junto a ${childName}.
+- La enseñanza se ve en lo que pasa (pedir permiso, decir la verdad, reparar); nada de moraleja.
+- Nunca agregues datos personales que no estén acá (apellidos, escuela, dirección).${
+    others
+      ? `
+Otros detalles reales de la familia (úsalos si encajan, si no, omítelos):
+${others}`
+      : ''
+  }`;
+}
+
+/**
+ * Cómo suena cada tono. Cambia el tono, nunca la idea de la historia, la enseñanza ni las reglas
+ * fijas. El humor es el de la serie de travesuras: con el protagonista, nunca de él (DECISIONS 400).
+ */
+const TONE_GUIDES: Record<Exclude<StoryTone, 'story'>, string> = {
+  funny: `Tono elegido por el adulto: DIVERTIDO. Que se ría en voz alta al menos tres veces: situaciones
+absurdas, exageraciones, sorpresas, sonidos graciosos y juegos de palabras simples para su edad. Nos
+reímos CON el protagonista, nunca de él: nada de burlas, apodos que lo ridiculicen ni que quede en
+vergüenza; ningún golpe, peligro ni lastimadura como chiste; nada de humor escatológico. Los adultos
+pueden ser graciosos, nunca torpes ni malhumorados. El final sigue siendo cálido.`,
+  tender: `Tono elegido por el adulto: TIERNO. Cálido y afectuoso: emociones nombradas con palabras simples,
+gestos de cariño de la familia que pidió el pedido (nunca de desconocidos), ritmo suave y un cierre
+que abraza. Sin dramatizar ni poner tristeza que la historia no tenga.`,
+  adventure: `Tono elegido por el adulto: CON MÁS AVENTURA. Más acción y suspenso apto para su edad: un desafío
+claro desde el principio, giros, alguna carrera contra el tiempo y un momento de «¿y ahora qué?».
+Nada que dé miedo de verdad, sin peligros reales ni violencia; el protagonista resuelve con su idea.`,
+  calm: `Tono elegido por el adulto: TRANQUILO, PARA DORMIR. Ritmo lento y frases suaves, la energía baja
+página a página, sin sustos, persecuciones ni ruidos fuertes. Imágenes de calma (luz tibia, respirar
+despacio) y un final en paz, idealmente acurrucado para dormir.`,
+};
+
+/** El bloque del tono para el planificador y el redactor (null = tono de la historia). */
+export function toneSection(tone: StoryTone | null | undefined): string {
+  if (!tone || tone === 'story') return '';
+  return `
+
+${TONE_GUIDES[tone]} El tono cambia cómo se cuenta: la idea de la historia, la enseñanza y las reglas
+de abajo no cambian.`;
 }
 
 /**
@@ -209,8 +287,11 @@ escenario del libro y sus personajes son los de la historia:
 ${premise}`
     : '';
   const memories = memoriesBlock(input.memories);
-  const memoriesSection = memories
-    ? `
+  const anecdote = input.anecdote ? anecdoteSection(input.childName, input.memories) : '';
+  const memoriesSection = anecdote
+    ? anecdote
+    : memories
+      ? `
 
 Detalles reales de la familia (intégralos con naturalidad en escenas concretas; usa el apodo en
 los diálogos; si alguno no encaja, omítelo; nunca agregues datos personales que no estén acá):
@@ -220,7 +301,7 @@ lugar y con los personajes de la historia elegida: llévalos a ese mundo, nunca 
 por el del recuerdo. Por ejemplo, en un cuento de la selva la espuma de la bañera se vuelve un
 chapuzón en el río y el «hola» a la jirafa del zoológico se lo dice a un animal de la selva. Ninguna
 página pasa en la casa salvo que la historia elegida pase ahí (o sea para dormir y termine en la cama).`
-    : '';
+      : '';
   const event = input.event;
   const eventSection = event
     ? `
@@ -277,10 +358,13 @@ ${input.plan.scenes
         // dentro de la bañera, el texto no la saca del agua en esa página.
         isBathScene(scene)
           ? ' · pasa DENTRO de la bañera: en esta página no sale del agua ni se seca'
-          : ''
+          : scene.outfit
+            ? ` · ropa: ${scene.outfit}`
+            : ''
       }${scene.wordless ? ' · SIN TEXTO: "text" vacío (""), el dibujo cuenta solo' : ''}`,
   )
-  .join('\n')}${
+  .join('\n')}
+Ropa: el protagonista lleva su ropa de siempre; el texto nombra otra ropa (pijama, malla, abrigo, disfraz) solo en las páginas marcadas con «ropa:».${
         input.plan.promises?.length
           ? `
 Lo que se planta y se paga (respétalo: la pista o el objeto aparece antes y vuelve a servir después):
@@ -293,7 +377,7 @@ ${input.plan.promises
           : ''
       }`
     : '';
-  return `${body}${premiseSection}${memoriesSection}${eventSection}${goalSection}${practiceSection}${professionalSection}${planSection}
+  return `${body}${premiseSection}${memoriesSection}${toneSection(input.tone)}${eventSection}${goalSection}${practiceSection}${professionalSection}${planSection}
 
 Reglas obligatorias:
 - Escribe en ${language}.
@@ -423,7 +507,7 @@ export function narrativeRules(
     '- Lógica: todo lo que pasa tiene sentido físico y un motivo (un castillo enorme no llega a las rodillas; nada aparece sin explicación) y cada persona se nombra siempre con el mismo género («la doctora» en todas las páginas si es mujer).',
     TOUCH_STORY_RULE,
     '- Cada objeto o lugar importante se llama siempre igual y es el mismo en todas las páginas: una sola metáfora central, no varias. Lo mismo con lo que lleva el protagonista: si son anteojos, siempre «anteojos» (o «glasses»), sin sinónimos para no repetir. Nada de sinónimos rebuscados para no repetir una palabra: la pelota es «la pelota» (o «ball»), nunca «el esférico», «la esfera», «el cuero» ni «the sphere», «the leather»; si se repite mucho, usa un pronombre o reescribe la frase.',
-    '- El protagonista nunca hace como algo bueno lo que un chico podría imitar y lastimarse (saltar en la cama para alcanzar algo, pararse sobre una silla o un sillón, trepar muebles o estantes, hacer la vertical, el puente, la voltereta o cualquier pose invertida o de arqueo, meterse en terrenos ajenos, saltar o lanzarse hacia una ventana, un balcón o una altura). Si el cuento lo muestra, es para que un adulto ayude o para buscar otra forma.',
+    '- El protagonista nunca hace como algo bueno lo que un chico podría imitar y lastimarse (saltar en la cama para alcanzar algo, pararse sobre una silla o un sillón, subirse a una escalera de mano o a un banco alto, trepar muebles o estantes, hacer la vertical, el puente, la voltereta o cualquier pose invertida o de arqueo, meterse en terrenos ajenos, saltar o lanzarse hacia una ventana, un balcón o una altura). Si el cuento lo muestra, es para que un adulto ayude o para buscar otra forma.',
     POSE_STORY_RULE,
     FANTASY_STORY_RULE,
   ];
@@ -450,6 +534,8 @@ export function narrativeRules(
       '- Un adulto cercano valida lo que siente («está bien necesitar un rato») y lo acompaña sin resolverlo por el protagonista.',
       '- Si hay una técnica (respirar, contar, apretar un almohadón), descríbela en pasos concretos con conteo y un estribillo corto que se repite al menos dos veces.',
       '- Si hay un refugio o un rincón, es un lugar al que se va para volver: el final muestra que el protagonista regresa a lo que estaba haciendo.',
+      // Revisión del loop 14 dic (DECISIONS 399): la mesa pedía cerrar con el logro, no con el estribillo.
+      '- La última página celebra lo que el protagonista logró, con una frase propia y concreta (por ejemplo «¡Lo lograste, Gael! Te quedaste quieto hasta el final»); si hay estribillo, puede sonar también en esa página, pero la última frase del libro es el logro, no el estribillo.',
       '- No uses la palabra «mágicamente» ni atajos mágicos: el cambio ocurre porque el protagonista hizo algo.',
     );
   } else {
@@ -747,6 +833,115 @@ export function fillOutfitGaps<T extends { pageIndex: number; outfit?: string | 
   return { scenes: result, filled };
 }
 
+/** Ropa de dormir (DECISIONS 407), sobre el texto ya plegado (sin tildes, en minúsculas). */
+const SLEEPWEAR_WORDS =
+  /\b(pajamas?|pyjamas?|pijamas?|piyamas?|nightgown|nightdress|nightie|sleepwear|onesie|camison|camisola)\b/;
+
+/**
+ * El protagonista en la cama o a la hora de dormir. «Bedroom» o «dormitorio» solos no cuentan: ahí
+ * también se juega de día. «Noche» tampoco: de noche por la casa vale la ropa de siempre.
+ */
+const BED_WORDS =
+  /\b(bed|bedtime|asleep|wakes up|waking up|wake up|woke up|goodnight|good night|lullaby|cama|camita|dormir\w*|duerme\w*|dormid[oa]s?|despierta\w*|despertar\w*|acostad[oa]s?|acostarse|buenas noches|dorme|dormindo|acorda|acordou|acordando|deitad[oa]s?|boa noite|sleepover|pajama party|pyjama party|pijamada|fiesta de pijamas?)\b/;
+
+/** ¿Es ropa de dormir? Se mira el contexto y el aspecto que escribió el plan. */
+export function isSleepwear(outfit: { context: string; look: string }): boolean {
+  return SLEEPWEAR_WORDS.test(foldText(`${outfit.context} ${outfit.look}`));
+}
+
+/**
+ * ¿La escena pasa en la cama o a la hora de dormir? Se mira lo que pasa (objetivo, lugar y lo que
+ * tiene que verse), no los hechos de continuidad: esos se repiten en todas las páginas.
+ */
+export function isBedScene(
+  scene: Pick<ScenePlan, 'sceneGoal' | 'mustBeVisible'> & { place?: string | null },
+): boolean {
+  return BED_WORDS.test(
+    foldText([scene.sceneGoal, scene.place ?? '', ...scene.mustBeVisible].join(' · ')),
+  );
+}
+
+const SLEEPWEAR = String.raw`(?:pajamas?|pyjamas?|pijamas?|piyamas?|nightgown|nightdress|nightie|sleepwear|onesie|camis[oó]n|camisola)`;
+const PATTERNS = String.raw`(?:stars|dots|polka dots|moons|clouds|stripes|hearts|dinosaurs|bears|unicorns|print|pattern|estrellas|estrelas|lunares|bolinhas|lunas|luas|nubes|nuvens|rayas|listras|corazones|dinosaurios|dinossauros|ositos|unicornios)`;
+/** «in her pink pajamas with stars», «wearing pyjamas» (en inglés, como lo que tiene que verse). */
+const SLEEPWEAR_PHRASE_EN = new RegExp(
+  String.raw`\s*,?\s*\b(?:still\s+)?(?:in|wearing|dressed in)\s+(?:(?:her|his|their|the|a|an)\s+)?(?:(?!(?:in|at|on|with|and|by|to|from|near|of|while)\b)[\p{L}-]+\s+){0,3}?${SLEEPWEAR}(?:\s+(?:top|bottoms|pants|trousers|shirt|set))?(?:\s+with\s+(?:[\p{L}-]+\s+){0,2}?${PATTERNS})?`,
+  'giu',
+);
+/** «todavía en pijama», «con su pijama de estrellas», «ainda de pijama» (el objetivo va en el idioma del pedido). */
+const SLEEPWEAR_PHRASE_ES_PT = new RegExp(
+  String.raw`\s*,?\s*(?<![\p{L}])(?:(?:todav[ií]a|a[uú]n|ainda)\s+)?(?:en|con|de|em|com)\s+(?:(?:su|el|la|un|una|o|a|seu|sua)\s+)?${SLEEPWEAR}s?(?:\s+(?:de|con|com)\s+(?:[\p{L}]+\s+)?${PATTERNS})?(?:\s+puest[oa])?`,
+  'giu',
+);
+
+const tidy = (value: string) =>
+  value
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/([,;])\s*(?=[,;.])/g, '')
+    .replace(/^[\s,;]+|[\s,;]+$/g, '');
+
+/**
+ * Saca la frase de la pijama. Entre comas («Sofi, todavía en pijama, camina») se van las dos comas;
+ * si no, queda la puntuación de alrededor.
+ */
+function stripSleepwear(value: string): string {
+  const mark = '\u0000';
+  const cut = (text: string, pattern: RegExp) =>
+    text.replace(pattern, (match) => (match.trimStart().startsWith(',') ? mark : ''));
+  return tidy(
+    cut(cut(value, SLEEPWEAR_PHRASE_EN), SLEEPWEAR_PHRASE_ES_PT)
+      .replace(new RegExp(`${mark}\\s*,`, 'g'), '')
+      .replaceAll(mark, ''),
+  );
+}
+
+/** Saca la ropa de dormir de una frase del plan; si igual la nombra, devuelve null. */
+function withoutSleepwear(value: string): string | null {
+  const cleaned = stripSleepwear(value);
+  return cleaned && !SLEEPWEAR_WORDS.test(foldText(cleaned)) ? cleaned : null;
+}
+
+/**
+ * Pijama solo en la cama (DECISIONS 407, Sofi entera, 14 dic: el plan la puso en pijama en 7 de 10
+ * páginas de un domingo a la mañana por la casa; el dibujo seguía la lámina, con el vestido, y la
+ * revisión reprobaba la ropa en la tapa y en cuatro páginas aun después de redibujarlas). Una escena
+ * con ropa de dormir que no pasa en la cama ni a la hora de dormir vuelve a la ropa de la lámina, y
+ * la frase de la pijama sale de lo que tiene que verse, de los hechos de continuidad y del objetivo
+ * (así el texto y la revisión no la piden). Va después de {@link fillOutfitGaps}.
+ */
+export function sleepwearOnlyInBed<
+  T extends Pick<ScenePlan, 'pageIndex' | 'sceneGoal' | 'mustBeVisible' | 'continuityFacts'> & {
+    outfit?: string | null;
+    place?: string | null;
+  },
+>(
+  scenes: readonly T[],
+  outfits: readonly { context: string; look: string }[],
+): { scenes: T[]; cleared: number[] } {
+  const sleepwear = outfits.filter(isSleepwear).map((item) => item.context);
+  const cleared: number[] = [];
+  const result = scenes.map((scene) => {
+    const outfit = scene.outfit;
+    if (!outfit || !sleepwear.some((context) => sameName(context, outfit)) || isBedScene(scene)) {
+      return { ...scene };
+    }
+    cleared.push(scene.pageIndex);
+    const keep = (items: readonly string[]) =>
+      items.map(withoutSleepwear).filter((item): item is string => item !== null);
+    return {
+      ...scene,
+      outfit: null,
+      sceneGoal: stripSleepwear(scene.sceneGoal) || scene.sceneGoal,
+      mustBeVisible: keep(scene.mustBeVisible),
+      continuityFacts: scene.continuityFacts.filter(
+        (fact) => !SLEEPWEAR_WORDS.test(foldText(fact)),
+      ),
+    };
+  });
+  return { scenes: result, cleared };
+}
+
 /**
  * Objetos de la portada (Angelica: la tapa nadando libre y el interior siempre dentro de una
  * burbuja). Un objeto de la biblia visual que aparece en la mitad o más de las escenas va también
@@ -776,7 +971,15 @@ export function coverScene(
   setting?: string | null,
   outfit?: string | null,
   props?: string | null,
+  /**
+   * «El día que…» (DECISIONS 402): la travesura real que contó la familia. La tapa la muestra (en la
+   * prueba del 14 dic, la de las medias en el arbolito salió con una llave en la chimenea).
+   */
+  mischief?: string | null,
 ): string {
+  const prank = mischief?.trim()
+    ? ` This book tells one real mischief, exactly as the family told it: “${mischief.trim()}”. The cover shows that mischief and its result, with the main character proud of the idea, funny and warm, nothing broken, dangerous or messy beyond what the family told; never a different object or adventure.`
+    : '';
   const recurring = props
     ? ` The cover shows the main character with ${props}, exactly as on most inside pages: the cover and the pages tell the same story.`
     : '';
@@ -791,7 +994,7 @@ export function coverScene(
     : firstScene
       ? ` Story world, for the setting and mood only; do not copy this composition: ${firstScene.trim().replace(/\.+$/, '')}. Use only places from the story; never invent new landscapes.`
       : '';
-  return `Book cover illustration: the main character large and centered in one of the story's own places, caught in the middle of the story's central activity or its happiest moment, with genuine emotion and body language (never the stiff standing pose of the reference sheet), with a clear focal point and a different composition from the first page. Besides the main character, only the companion or the named characters of the story may appear (a party book may show its guests): no teachers, classmates, staff, crowds or passers-by who are not named.${place}${clothes}${recurring}${concept} Draw it with exactly the same art technique, line, texture, color treatment and character proportions as the inside pages and the reference sheet: the cover is never more stylized, more inked or more dramatic than the pages. Keep the top 40% as calm, simple background with no lettering and no head or face in it: the title is typeset there later.`;
+  return `Book cover illustration: the main character large and centered in one of the story's own places, caught in the middle of the story's central activity or its happiest moment, with genuine emotion and body language (never the stiff standing pose of the reference sheet), with a clear focal point and a different composition from the first page. Besides the main character, only the companion or the named characters of the story may appear (a party book may show its guests): no teachers, classmates, staff, crowds or passers-by who are not named.${place}${prank}${clothes}${recurring}${concept} Draw it with exactly the same art technique, line, texture, color treatment and character proportions as the inside pages and the reference sheet: the cover is never more stylized, more inked or more dramatic than the pages. Keep the top 40% as calm, simple background with no lettering and no head or face in it: the title is typeset there later.`;
 }
 
 /** Datos de ejemplo para probar una plantilla desde el admin (sin datos reales ni IA). */
@@ -961,6 +1164,16 @@ export function isBathScene(
 }
 
 /**
+ * Objetos de la biblia visual que suelen salir con letras (DECISIONS 407: la caja de crayones de
+ * Sofi salió con «los crayones» escrito aun después de redibujarla). Se piden lisos desde el primer
+ * dibujo, no recién en el tercer intento ({@link NO_TEXT_OBJECTS_HINT}).
+ */
+const TEXT_PRONE_PROP =
+  /\b(box|boxes|book|books|storybook|notebook|sketchbook|sign|signs|signpost|poster|posters|label|labels|package|packet|parcel|bottle|jar|tube|can|carton|card|cards|letter|letters|envelope|map|calendar|menu|newspaper|magazine|crayons?|markers?|paints?|caja|libro|cuaderno|cartel|etiqueta|paquete|botella|frasco|tarjeta|carta|mapa|calendario|revista|crayones|marcadores|pinturas|caixa|livro|caderno|placa|garrafa|cartao|giz de cera)\b/;
+
+const PLAIN_SURFACES = 'plain surfaces with no letters, numbers, words or logos';
+
+/**
  * Objetos, lugar y encuadre de una escena, con el aspecto fijo de la biblia visual. Solo entra lo
  * que la escena incluye: un objeto que no está en la escena no se nombra (si se nombra, se dibuja).
  * Los planes anteriores a la biblia no traen nada y el prompt queda como antes.
@@ -985,7 +1198,10 @@ export function visualBibleNote(
   if (props.length > 0) {
     parts.push(
       ` Recurring objects in this scene (draw each exactly like this, the same on every page): ${props
-        .map((prop) => `${prop.name}: ${prop.look}`)
+        .map(
+          (prop) =>
+            `${prop.name}: ${prop.look}${TEXT_PRONE_PROP.test(foldText(`${prop.name} ${prop.look}`)) ? ` (${PLAIN_SURFACES})` : ''}`,
+        )
         .join('; ')}.`,
     );
   }

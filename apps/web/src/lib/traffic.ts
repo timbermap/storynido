@@ -143,14 +143,48 @@ function send(body: Partial<Hit> & { path: string; locale: 'es' | 'en' | 'pt' })
   }).catch(() => undefined);
 }
 
+const VISIT_KEY = 'sn_visit';
+/** Tras media hora sin moverse, la próxima entrada es otra visita. */
+const VISIT_IDLE_MS = 30 * 60 * 1000;
+
+/**
+ * Recorrido de la visita (DECISIONS 395): un número al azar de esta pestaña en sessionStorage.
+ * Se pierde al cerrarla, no es una cookie y no une visitas de días ni pestañas distintas.
+ */
+export function visitFor(now = Date.now()): { visit: string; visitStart: boolean } | null {
+  try {
+    const store = window.sessionStorage;
+    const saved = JSON.parse(store.getItem(VISIT_KEY) ?? 'null') as {
+      id?: string;
+      at?: number;
+    } | null;
+    const kept =
+      saved?.id && /^[a-z0-9]{12,32}$/.test(saved.id) && saved.at && now - saved.at < VISIT_IDLE_MS
+        ? saved.id
+        : null;
+    const id =
+      kept ??
+      Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) =>
+        (byte % 36).toString(36),
+      ).join('');
+    const visitStart = kept === null;
+    store.setItem(VISIT_KEY, JSON.stringify({ id, at: now }));
+    return { visit: id, visitStart };
+  } catch {
+    return null;
+  }
+}
+
 /** Una vista de página pública (sin consentimiento: es solo un contador). */
 export function sendView(pathname: string, entry: EntryInfo | null) {
+  if (trackingOptedOut()) return;
   send({
     path: pathname,
     locale: localeOf(pathname),
     entry: entry !== null,
     country: siteCountry(),
     ...(entry ?? {}),
+    ...visitFor(),
   });
 }
 
@@ -159,6 +193,7 @@ export function sendFunnelEvent(
   event: 'create_started' | 'preview_created' | 'begin_checkout' | 'purchase',
   pathname: string,
 ) {
+  if (trackingOptedOut()) return;
   const attribution = loadAttribution();
   send({
     path: pathname,
@@ -167,5 +202,6 @@ export function sendFunnelEvent(
     country: siteCountry(),
     attrSource: attribution?.source ?? null,
     attrCampaign: attribution?.campaign ?? null,
+    ...visitFor(),
   });
 }

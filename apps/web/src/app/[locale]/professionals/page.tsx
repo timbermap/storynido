@@ -2,25 +2,26 @@ import { FreeCharacter } from '@/components/free-character/free-character';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { DEFAULT_PRO_DISCOUNTS, type Locale } from '@storynido/shared';
+import { DEFAULT_PRO_DISCOUNTS, PACK_OFFERS, packUnitMinor, type Locale } from '@storynido/shared';
 
 import { AuthLink } from '@/components/auth/auth-link';
 import { HeroArt } from '@/components/home/hero-photo';
-import { ProLibraryArt } from '@/components/landing/product-art';
+import { ProLibraryArt, type ProLibraryItem } from '@/components/landing/product-art';
 import { JsonLd } from '@/components/json-ld';
 import { RememberChannel } from '@/components/landing/remember-channel';
+import { TalkToUs } from '@/components/landing/talk-to-us';
 import {
   LandingChecklist,
   LandingFaq,
   LandingFinalCta,
   LandingHero,
-  LandingSteps,
   ctaClass,
 } from '@/components/landing/sections';
-import { PROFESSIONAL_STEP_VISUALS } from '@/components/landing/step-visuals';
 import { PhotoPromise } from '@/components/landing/photo-promise';
-import { PersonaGrid } from '@/components/professionals/personas';
+import { MadeToMeasure, PersonaGrid, madeExampleStory } from '@/components/professionals/personas';
 import { brand } from '@/lib/brand';
+import { formatPrice, formatWholePrice } from '@/lib/format';
+import { Link } from '@/i18n/navigation';
 import { localizedAlternates } from '@/lib/seo';
 import { lowestPrice } from '@/lib/offer';
 import { getOffer, getStories } from '@/lib/server/api';
@@ -56,6 +57,9 @@ export default async function ProfessionalsPage({ params }: Props) {
     getOffer(display.country, locale),
   ]);
   const price = lowestPrice(offer, locale, display.country, undefined, true);
+  const pack = PACK_OFFERS[0];
+  const packPrice = formatWholePrice(pack.priceMinor, 'USD', locale, display.country);
+  const packUnit = formatPrice(packUnitMinor(pack), 'USD', locale, display.country);
   // Descuentos por volumen (no hay suscripción): los escalones de fábrica de la cuenta.
   const [first, second, third] = DEFAULT_PRO_DISCOUNTS.tiers;
   const cta = (
@@ -87,7 +91,7 @@ export default async function ProfessionalsPage({ params }: Props) {
         note={t('note')}
         media={
           <HeroArt alt={t('imageAlt')}>
-            <ProLibraryArt />
+            <ProLibraryArt items={t.raw('library') as ProLibraryItem[]} />
           </HeroArt>
         }
       />
@@ -116,19 +120,28 @@ export default async function ProfessionalsPage({ params }: Props) {
             }),
           },
           { title: t('pricing.3.title'), text: t('pricing.3.text') },
+          // Pack consultorio (DECISIONS 404): 10 cuentos por US$ 99.
+          {
+            title: t('pricing.4.title', { size: pack.size, price: packPrice }),
+            text: t('pricing.4.text', {
+              unit: packUnit,
+              months: Math.round(pack.validityDays / 30.4),
+            }),
+          },
         ]}
         note={t('pricingNote')}
+        cta={
+          <Link href="/pack" className={ctaClass}>
+            {t('pricingPackCta', { size: pack.size })}
+          </Link>
+        }
       />
-      <LandingSteps
-        tone="mint"
-        title={t('howTitle')}
-        steps={(['1', '2', '3'] as const).map((key) => ({
-          title: t(`steps.${key}.title`),
-          text: t(`steps.${key}.text`),
-        }))}
-        visuals={PROFESSIONAL_STEP_VISUALS}
-        cta={cta}
-      />
+      {/* «Cómo funciona» con el mismo bloque que las plantillas (Sebas, 13 Dic 2026). */}
+      <section className="bg-mint-soft">
+        <div className="container-page py-16 lg:py-20">
+          <MadeToMeasure title={t('howTitle')} story={madeExampleStory(stories)} cta={cta} />
+        </div>
+      </section>
       <LandingChecklist
         title={t('benefitsTitle')}
         items={four.map((key) => ({
@@ -145,6 +158,9 @@ export default async function ProfessionalsPage({ params }: Props) {
         title={t('faqTitle')}
         items={six.map((key) => ({ question: t(`faq.${key}.q`), answer: t(`faq.${key}.a`) }))}
       />
+      {/* Hablemos: WhatsApp (si hay número) y formulario con el tema ya elegido (estudio de
+          competencia, 9 Dic 2026). */}
+      <TalkToUs line="professionals" tone="lavender" />
       <LandingFinalCta title={t('finalTitle')} text={t('finalText')} cta={cta} />
       {/* Datos para buscadores (schema.org), después del contenido visible. */}
       <JsonLd

@@ -29,6 +29,27 @@ const POSTS: Record<Locale, Record<string, () => Promise<PostModule>>> = {
     'cuento-primer-dia-de-clases': () => import('./es/cuento-primer-dia-de-clases.mdx'),
     'regalo-dia-del-nino': () => import('./es/regalo-dia-del-nino.mdx'),
     'cuento-de-navidad-personalizado': () => import('./es/cuento-de-navidad-personalizado.mdx'),
+    // Estudio de competencia (9 Dic 2026): confianza, profesionales y comparativa honesta.
+    'como-cuidamos-las-fotos-y-la-calidad': () =>
+      import('./es/como-cuidamos-las-fotos-y-la-calidad.mdx'),
+    'historias-sociales-personalizadas': () => import('./es/historias-sociales-personalizadas.mdx'),
+    'cuento-para-trabajar-la-r': () => import('./es/cuento-para-trabajar-la-r.mdx'),
+    'un-cuento-para-cada-alumno': () => import('./es/un-cuento-para-cada-alumno.mdx'),
+    'storynido-o-gemini-storybook': () => import('./es/storynido-o-gemini-storybook.mdx'),
+    // Serie «Las travesuras de Tomás y Sofía» (14 Dic 2026): cuentos cortos gratis para Pinterest y SEO.
+    'cuentos-cortos-de-travesuras': () => import('./es/cuentos-cortos-de-travesuras.mdx'),
+    'cuento-sofia-pinto-la-pared': () => import('./es/cuento-sofia-pinto-la-pared.mdx'),
+    'cuento-tomas-arbolito-con-medias': () => import('./es/cuento-tomas-arbolito-con-medias.mdx'),
+    'cuento-sofia-lechuga-camellos': () => import('./es/cuento-sofia-lechuga-camellos.mdx'),
+    // Respuesta a la búsqueda más común en TikTok (15 Dic 2026).
+    'como-hacer-un-cuento-con-la-foto-de-tu-hijo': () =>
+      import('./es/como-hacer-un-cuento-con-la-foto-de-tu-hijo.mdx'),
+    // Carta de los Reyes gratis (DECISIONS 408): búsqueda de temporada fuerte en México.
+    'carta-de-los-reyes-magos-personalizada': () =>
+      import('./es/carta-de-los-reyes-magos-personalizada.mdx'),
+    // Alianzas con pediatras (mesa 26 Dic 2026): búsqueda «cuento para ir al médico / vacunas».
+    'cuento-para-ir-al-medico-y-vacunas': () =>
+      import('./es/cuento-para-ir-al-medico-y-vacunas.mdx'),
   },
   en: {
     'personalized-books-and-reading': () => import('./en/personalized-books-and-reading.mdx'),

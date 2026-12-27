@@ -85,6 +85,7 @@ export function registerContactRoutes(app: FastifyInstance): void {
       message: body.message,
       locale: body.locale,
       page: body.page,
+      phone: body.phone === '' ? null : body.phone,
       uid: request.user?.uid ?? null,
       createdAt: new Date(),
     };
@@ -96,7 +97,19 @@ export function registerContactRoutes(app: FastifyInstance): void {
       message: message.message,
       locale: message.locale,
       page: message.page,
+      phone: message.phone,
     });
+    // Aviso al WhatsApp del equipo: el número vive en el servidor y nunca llega a la web.
+    // Si falla, el mail y el mensaje guardado alcanzan.
+    if (deps.contactAlert) {
+      await deps.contactAlert({
+        name: message.name,
+        topic: message.topic,
+        message: message.message,
+        phone: message.phone,
+        page: message.page,
+      });
+    }
     return { sent: true as const };
   });
 

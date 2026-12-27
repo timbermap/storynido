@@ -334,6 +334,13 @@ const JOBS: Job[] = [
     'coral',
     `${at('martina', 8)} cooking with her grandmother (grey bun, cardigan) and grandfather (glasses, sweater), all three laughing with flour on their hands; a cloud of flour drawn like in a comic.`,
   ),
+  // «El día que…» (DECISIONS 402): la travesura graciosa en casa, sin peligro, con el tercio de arriba libre.
+  cover(
+    'la-gran-travesura-de-nombre',
+    READER,
+    'coral',
+    `${at('sofi', 6)} proudly holds a fat yellow crayon in front of a hallway wall where she has drawn a giant smiling sun; her mother (warm brown hair in a bun, cardigan) peeks around the corner with raised eyebrows and a held-back smile. Funny and warm, nothing broken or dangerous. No lettering.`,
+  ),
   cover(
     'un-lunes-al-reves',
     READER,

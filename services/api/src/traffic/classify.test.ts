@@ -93,6 +93,19 @@ describe('buildReport', () => {
     expect(report.terms[0]?.key).toBe('instagram/cumple');
     expect(report.funnelByCampaign[0]?.key).toBe('instagram/social/verano');
   });
+
+  it('un solo día muestra solo sus páginas, países y dispositivos (DECISIONS 394)', () => {
+    const report = buildReportForTest('2026-11-20');
+    expect(report.since).toBe('2026-11-20');
+    expect(report.totals).toMatchObject({ views: 3, entries: 1, robots: 5, internal: 2 });
+    expect(report.pages.map((row) => row.key)).toEqual(['/', '/crear']);
+    expect(report.countries).toEqual([
+      { key: 'AR', views: 2, entries: 0 },
+      { key: 'MX', views: 1, entries: 0 },
+    ]);
+    expect(report.devices).toEqual([{ key: 'desktop', views: 3, entries: 0 }]);
+    expect(report.sources[0]?.key).toBe('direct');
+  });
 });
 
 describe('looksAutomated', () => {

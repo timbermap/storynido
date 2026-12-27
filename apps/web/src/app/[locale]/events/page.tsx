@@ -6,6 +6,7 @@ import type { KIT_PIECES, Locale } from '@storynido/shared';
 
 import { JsonLd } from '@/components/json-ld';
 import { RememberChannel } from '@/components/landing/remember-channel';
+import { TalkToUs } from '@/components/landing/talk-to-us';
 import {
   LandingFaq,
   LandingFinalCta,
@@ -187,6 +188,9 @@ export default async function EventsPage({ params }: Props) {
         title={t('faqTitle')}
         items={keys.map((key) => ({ question: t(`faq.${key}.q`), answer: t(`faq.${key}.a`) }))}
       />
+      {/* Hablemos: WhatsApp (si hay número) y formulario con el tema ya elegido (estudio de
+          competencia, 9 Dic 2026). */}
+      <TalkToUs line="events" tone="coral" />
       <LandingFinalCta title={t('finalTitle')} text={t('finalText')} cta={cta} />
       {/* Datos para buscadores (schema.org), después del contenido visible. */}
       <JsonLd

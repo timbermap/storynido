@@ -3,6 +3,10 @@ import { createHash } from 'node:crypto';
 import { encodeIllustration, watermarkPreview, type ProviderRegistry } from '@storynido/providers';
 import {
   withChildName,
+  effectiveStoryTone,
+  isMischiefStory,
+  STORY_TONE_FOR_INVITATION,
+  type StoryTone,
   COLLECTIONS,
   CHARACTER_REFERENCE_SCENE,
   ageMismatch,
@@ -169,6 +173,8 @@ interface BookData {
   /** Usar el dibujo aprobado del perfil como lámina (sin generar otra). */
   useDrawing?: boolean;
   memories?: Memories | null;
+  /** Tono que eligió el adulto (DECISIONS 401); los libros anteriores no lo tienen. */
+  storyTone?: StoryTone;
   /** Eventos (fase 12b). */
   event?: BookEvent | null;
   /** Profesionales (fase 12c): objetivo general de la colección. */
@@ -911,6 +917,14 @@ export class PreviewService {
 
     // Recuerdos guiados: se moderan antes de entrar al prompt.
     const memories = hasMemories(book.memories) ? book.memories : null;
+    // «El día que…» (DECISIONS 402): sin la travesura no hay cuento; se pide antes de gastar.
+    if (isMischiefStory(story) && !memories?.moment?.trim()) {
+      throw new AppError(
+        422,
+        'validation_failed',
+        'Para este cuento falta la travesura: cuéntala en el paso «Recuerdos» e intenta de nuevo.',
+      );
+    }
     if (memories) {
       const verdict = await track(
         'moderation',
@@ -999,6 +1013,15 @@ export class PreviewService {
     const layout = bookLayout(readerAge ?? Number(child.age), plan.contentType);
     // Mascota y mejor amigo: solo Familias los pide (sin línea, es Familias).
     const familyFields = book.channel !== 'events' && book.channel !== 'professionals';
+    // Tono elegido (DECISIONS 401): solo si la historia y la línea lo aceptan; si no, el de la historia.
+    // En Celebraciones lo da el tono de la invitación (dulce → tierno, aventurero → aventura).
+    const tone = effectiveStoryTone(
+      book.channel === 'events'
+        ? STORY_TONE_FOR_INVITATION[book.event?.tone ?? 'fun']
+        : book.storyTone,
+      story,
+      book.channel ?? 'families',
+    );
     const request = {
       language: book.language,
       childName: String(child.name),
@@ -1032,7 +1055,11 @@ export class PreviewService {
       storyAges: { min: story.ageMin, max: story.ageMax },
       // La idea de la ficha manda sobre los gustos del chico (DECISIONS 277).
       premise: story.summary[book.language] || null,
-      bedtime: story.tags.includes('dormir'),
+      // «Tranquilo, para dormir» usa las reglas del cuento para dormir (DECISIONS 401).
+      bedtime: story.tags.includes('dormir') || tone === 'calm',
+      tone,
+      // «El día que…» (DECISIONS 402): la travesura del «momento especial» es la trama.
+      anecdote: isMischiefStory(story),
       memories,
       event,
       goal,
@@ -2187,6 +2214,7 @@ export class PreviewService {
           coverSetting(preview.plan),
           coverOutfit(preview.plan),
           coverProps(preview.plan),
+          isMischiefStory(story) ? book.memories?.moment : null,
         ),
         ...preview.pages.slice(0, PREVIEW_ILLUSTRATED_PAGES).map(
           (page, at) =>
@@ -3203,6 +3231,7 @@ export class PreviewService {
               coverSetting(preview.plan),
               coverOutfit(preview.plan),
               coverProps(preview.plan),
+              isMischiefStory(story) ? book.memories?.moment : null,
             )
           : `${preview.pages[target]?.illustrationPrompt ?? ''}${
               look
@@ -3370,6 +3399,8 @@ function inputsKey(book: BookData): string {
         book.useDrawing ?? false,
         // Solo si hay: los libros sin práctica conservan su clave (y su muestra).
         ...(book.practice?.trim() ? [book.practice.trim()] : []),
+        // Igual con el tono (DECISIONS 401): sin tono elegido, la clave no cambia.
+        ...(book.storyTone && book.storyTone !== 'story' ? [`tone:${book.storyTone}`] : []),
       ]),
     )
     .digest('hex')

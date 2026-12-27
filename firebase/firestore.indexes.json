@@ -167,6 +167,20 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
+          "fieldPath": "entity",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "at",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "auditLog",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
           "fieldPath": "actorUid",
           "order": "ASCENDING"
         },

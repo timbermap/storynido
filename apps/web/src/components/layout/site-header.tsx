@@ -19,14 +19,15 @@ export { AUDIENCE_TONES };
 /**
  * Navbar de visitante (reporte de navegación): lo que busca quien llega por primera vez —
  * historias, las dos líneas de nicho y cómo funciona—, con "Ingresar" y el botón de crear siempre
- * a la vista, también en el celular. Familias es la home: no repite su link.
+ * a la vista, también en el celular. Familias es la home: no repite su link. Orden Profesionales,
+ * Celebraciones, Familias, como en «Nuestra propuesta» (DECISIONS 393).
  */
 export async function SiteHeader() {
   const t = await getTranslations('Nav');
 
   const links = [
-    { audience: 'events', href: '/events', label: t('menuEvents') },
     { audience: 'professionals', href: '/professionals', label: t('menuProfessionals') },
+    { audience: 'events', href: '/events', label: t('menuEvents') },
   ] as const;
 
   return (
@@ -40,6 +41,15 @@ export async function SiteHeader() {
           aria-label={t('mainNav')}
           className="hidden items-center gap-1 text-[0.95rem] font-semibold text-foreground/80 lg:flex"
         >
+          {links.map((link) => (
+            <NavLink key={link.audience} href={link.href}>
+              <span
+                aria-hidden="true"
+                className={cn('size-2 rounded-full', AUDIENCE_TONES[link.audience].dot)}
+              />
+              {link.label}
+            </NavLink>
+          ))}
           <ExploreMenu
             id="menu-stories"
             label={
@@ -54,15 +64,6 @@ export async function SiteHeader() {
             onlyFamilies
             href="/families"
           />
-          {links.map((link) => (
-            <NavLink key={link.audience} href={link.href}>
-              <span
-                aria-hidden="true"
-                className={cn('size-2 rounded-full', AUDIENCE_TONES[link.audience].dot)}
-              />
-              {link.label}
-            </NavLink>
-          ))}
           <Link
             href="/how-it-works"
             className="ml-3 rounded-full px-3 py-2 whitespace-nowrap text-muted-foreground transition-colors hover:text-primary"
@@ -83,16 +84,6 @@ export async function SiteHeader() {
           </HeaderCta>
           <MobileMenu>
             <nav aria-label={t('mainNav')} className="grid gap-2">
-              <Link
-                href="/families"
-                className="flex items-center gap-3 rounded-2xl bg-[#e4f3ef] px-4 py-3.5 text-lg font-semibold"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn('size-2.5 rounded-full', AUDIENCE_TONES.families.dot)}
-                />
-                <span className={AUDIENCE_TONES.families.text}>{t('storiesMenu')}</span>
-              </Link>
               {links.map((link) => {
                 const tone = AUDIENCE_TONES[link.audience];
                 return (
@@ -109,6 +100,16 @@ export async function SiteHeader() {
                   </Link>
                 );
               })}
+              <Link
+                href="/families"
+                className="flex items-center gap-3 rounded-2xl bg-[#e4f3ef] px-4 py-3.5 text-lg font-semibold"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn('size-2.5 rounded-full', AUDIENCE_TONES.families.dot)}
+                />
+                <span className={AUDIENCE_TONES.families.text}>{t('storiesMenu')}</span>
+              </Link>
               <Link
                 href="/how-it-works"
                 className="rounded-2xl px-4 py-3.5 text-lg font-semibold text-foreground/80"

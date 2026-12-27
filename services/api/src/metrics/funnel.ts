@@ -8,7 +8,7 @@ const DAY_MS = 24 * 3600 * 1000;
 const dayOf = (date: Date) => date.toISOString().slice(0, 10);
 
 /** Campañas de lo que se comparte gratis (apps/web/src/lib/share-links.ts, DECISIONS 391). */
-export const SHARED_CAMPAIGNS = ['personaje', 'invitacion-gratis'] as const;
+export const SHARED_CAMPAIGNS = ['personaje', 'invitacion-gratis', 'carta-reyes'] as const;
 /** Canales del enlace compartido (utm_content). */
 const SHARED_CHANNELS = ['whatsapp-web', 'menu', 'enlace'] as const;
 

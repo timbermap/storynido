@@ -33,7 +33,7 @@ test('Mis cuentos: filtros solo con dos líneas en la solapa y estado vacío sin
   // En creación: dos líneas → filtros (Todas, Familias, Celebraciones) que filtran.
   await page.goto('/es/mis-cuentos?estado=en-creacion');
   await expect(drafts(page)).toHaveCount(2, { timeout: 30_000 });
-  await expect(filters(page)).toHaveText(['Todas', 'Familias', 'Celebraciones']);
+  await expect(filters(page)).toHaveText(['Todas', 'Celebraciones', 'Familias']);
   await page.getByRole('button', { name: 'Celebraciones', pressed: false }).click();
   await expect(drafts(page)).toHaveCount(1);
 

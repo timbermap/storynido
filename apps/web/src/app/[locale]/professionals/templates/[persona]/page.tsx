@@ -4,13 +4,15 @@ import { getTranslations } from 'next-intl/server';
 
 import type { Locale } from '@storynido/shared';
 
+import { ProCreateLink } from '@/components/professionals/pro-create-link';
 import { RememberChannel } from '@/components/landing/remember-channel';
 import { CatalogLineChips } from '@/components/layout/catalog-line-chips';
 import {
-  MadeToMeasureSteps,
+  MadeToMeasure,
   PERSONA_ICONS,
   PersonaChips,
   PersonaStoryGrid,
+  madeExampleStory,
 } from '@/components/professionals/personas';
 import { permanentRedirect } from '@/i18n/navigation';
 import {
@@ -86,7 +88,7 @@ export default async function ProfessionalPersonaPage({ params }: Props) {
             ))}
           </ul>
         </div>
-        <MadeToMeasureSteps className="mt-8" />
+        <MadeToMeasure className="mt-8" story={madeExampleStory(all)} cta={<ProCreateLink />} />
         <PersonaChips locale={locale} current={key} />
         <h2 className="mt-12 text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight font-medium">
           {t('personaStoriesTitle')}

@@ -216,6 +216,7 @@ const es: LocaleCopy = {
       paragraphs: [
         `De: ${d.name} <${d.email}> · idioma ${d.locale}${d.page ? ` · desde ${d.page}` : ''}`,
         `Tema: ${d.topic}`,
+        ...(d.phone ? [`WhatsApp o teléfono: ${d.phone}`] : []),
         d.message,
         'Responde a este correo para contestarle.',
       ],

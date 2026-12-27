@@ -7,6 +7,7 @@ import { currencySchema } from '../currency';
 import { localeSchema } from '../i18n';
 import { orderStatusSchema } from '../order-status';
 import { avatarSchema, characterModeSchema, memoriesSchema } from './character';
+import { storyToneSchema } from './story-tone';
 import { characterTraitsSchema, mustKeepSchema } from './character';
 import { channelSchema } from './channels';
 import { orderPipelineSchema } from './pipeline';
@@ -153,6 +154,7 @@ export const BOOK_CLIENT_EDITABLE_FIELDS = [
   'characterMode',
   'avatar',
   'memories',
+  'storyTone',
   'length',
   'textDensity',
   'readingLevel',
@@ -359,6 +361,11 @@ export const bookSchema = timestampsSchema
     useDrawing: z.boolean().optional(),
     /** Recuerdos guiados (opcionales), moderados antes de usarse. */
     memories: memoriesSchema.nullable().default(null),
+    /**
+     * Tono del cuento que eligió el adulto (DECISIONS 401). Sin campo (libros anteriores) o
+     * `story`: el tono propio de la historia. Profesionales no lo elige.
+     */
+    storyTone: storyToneSchema.default('story'),
     /**
      * Opciones editoriales (fase 07b). `length` null = libro anterior: usa el pageCount de su
      * historia. Densidad, nivel y tipo tienen valores por defecto para lo anterior.

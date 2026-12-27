@@ -28,6 +28,7 @@ import { FulfillmentService } from './orders/fulfillment';
 import { ServerConversions } from './checkout/conversions';
 import { loadApiConfig } from './config';
 import { GoogleJobCallerVerifier } from './jobs-auth';
+import { whatsappAlertFromEnv } from './notify/whatsapp';
 import { PubSubPublisher, WorkerHttpPublisher } from './orders/events';
 import {
   FirebaseAppCheckVerifier,
@@ -233,6 +234,7 @@ const app = await buildApp({
       notifier,
     ),
     notifier,
+    contactAlert: whatsappAlertFromEnv(config.env, log),
     pro,
     metrics,
     social,

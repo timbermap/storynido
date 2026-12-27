@@ -38,7 +38,7 @@ import {
 } from '../../../firebase/seed-data/catalog';
 import { composePage } from '../src/compose-page';
 import { VertexClient, VertexTextProvider } from '../src/gcp/vertex';
-import { CASES, orderSummary } from './pedidos-cases';
+import { findCase, orderSummary } from './pedidos-cases';
 
 const { values } = parseArgs({
   options: {
@@ -115,7 +115,7 @@ const finalImage = (tag: string, file: string): ImageData | null => {
 let spent = 0;
 const judged: { label: string; panel: Panel }[] = [];
 for (const row of rows) {
-  const testCase = CASES.find((item) => item.id === row.id);
+  const testCase = findCase(row.id);
   const story = stories.find((item) => item.slug === testCase?.story);
   const style = SEED_STYLES.find((item) => item.slug === testCase?.style);
   const tag = runs > 1 ? `${row.id}-v${String(row.run ?? 1)}` : row.id;

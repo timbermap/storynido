@@ -164,7 +164,7 @@
       "scenePhotoLabel": "their photo",
       "sceneCharacterLabel": "their book",
       "homeLeadDigital": "Upload a photo, pick the adventure together and in minutes you see their illustrated story. If you love it, you get it as a digital book instantly. The printed book is coming soon.",
-      "coverTitleMain": "Max and the Cardboard Rocket",
+      "coverTitleMain": "Tomás and the Cardboard Rocket",
       "coverTitleLeft": "Leo in Dinosaur Valley",
       "coverTitleRight": "Sophie and the Enchanted Kingdom"
     },
@@ -256,25 +256,33 @@
     },
     "audience": {
       "title": "What we offer",
-      "subtitle": "The same magic, three ways to use it.",
+      "subtitle": "Their photo becomes their very own book. Choose what it's for.",
+      "professionals": {
+        "title": "Professionals",
+        "text": "A story to work on fears, routines or feelings with every child you support.",
+        "cta": "Learn more",
+        "forTitle": "For professionals",
+        "hook": "Stories by goal · ready in minutes",
+        "link": "See stories for professionals",
+        "bookTitle": "Sofía's Visit to the Dentist"
+      },
       "families": {
         "title": "Families",
-        "text": "A story where your child is the hero, to give or to read together.",
+        "text": "Their very own story, to give as a gift or read together at bedtime.",
         "cta": "Create their story",
-        "forTitle": "For families"
+        "forTitle": "For families",
+        "hook": "Free preview · instant ebook",
+        "link": "Create their story"
       },
       "events": {
         "title": "Celebrations",
-        "text": "The party, ready: invitation, decorations and a story for every guest, starring your child.",
+        "text": "WhatsApp invitation, decorations and a keepsake story for every guest.",
         "cta": "See celebration kits",
         "artInvite": "Tomás turns 5!",
-        "forTitle": "For celebrations"
-      },
-      "professionals": {
-        "title": "Professionals",
-        "text": "Stories for every child you support, with educational collections.",
-        "cta": "Learn more",
-        "forTitle": "For professionals"
+        "forTitle": "For celebrations",
+        "hook": "The invitation is free before you pay",
+        "link": "Build the party kit",
+        "bookTitle": "Tomás's Birthday"
       },
       "illustrative": "Sample photos and illustrations: these children are not real customers."
     },
@@ -315,7 +323,8 @@
         "text": "About 15×21 cm, smaller and lighter, stapled.",
         "alt": "An open stapled booklet on a tablecloth, showing a story illustration."
       }
-    }
+    },
+    "familiesKicker": "Personalized children’s books from a photo"
   },
   "Stories": {
     "title": "Stories",
@@ -409,6 +418,41 @@
       "placeholder": "Type a name",
       "note": "This is an example: the drawing is of our character. Your book stars your little one, with their own drawing.",
       "hint": "Type a name and see every cover with it."
+    },
+    "detailsTitle": "Lengths and format",
+    "about": {
+      "title": "About “{title}”",
+      "intro": "“{title}” is a personalized story for children ages {min} to {max} where your child is the main character. From one photo we draw their character, and their name appears on the cover and on every page.",
+      "how": "Upload a photo, type their name and choose the length. StoryNido writes the text for their age and illustrates it with their character, the same from one page to the next. The digital book comes as a PDF: read it on a phone, tablet or computer, or print it at home.",
+      "tryLead": "Want to see how they look drawn first?",
+      "tryLink": "Create their character for free, no account",
+      "lessonsTitle": "What they can learn with this story",
+      "lessonsText": "When you create it you can add a lesson, and the story works on it without preaching.",
+      "faqTitle": "Frequently asked questions",
+      "faq": {
+        "age": {
+          "q": "What age is “{title}” for?",
+          "a": "It is made for children ages {min} to {max}. When you create it, the text and illustrations adapt to your child's age."
+        },
+        "pages": {
+          "q": "How many pages does it have?",
+          "a": "{pages}. You choose the length when you create it."
+        },
+        "print": {
+          "q": "Can I print it?",
+          "a": "Yes. You get a PDF in your email and your library, and you can print it at home. The printed book shipped to your door is coming soon."
+        },
+        "photo": {
+          "q": "What happens to my child's photo?",
+          "a": "It is only used to draw their character. Photos are stored encrypted and deleted automatically after 30 days; the story shows their drawing, never the photo."
+        },
+        "gift": {
+          "q": "Does it work as a gift?",
+          "a": "Yes. It is a gift with their name and face: send the PDF by WhatsApp or email, or print it to give in person."
+        }
+      },
+      "relatedTitle": "Other stories they may like",
+      "relatedAges": "Ages {min} to {max}"
     }
   },
   "Showcase": {
@@ -420,7 +464,22 @@
     "coverAlt": "Cover of “{title}”",
     "pageAlt": "Page {number}: {text}",
     "howText": "Test orders with made-up children, exactly as they came out, no touch-ups. They passed all our quality checks.",
-    "seeBook": "See the whole book"
+    "seeBook": "See the whole book",
+    "previewTitle": "Flip through the first pages",
+    "previewBadge": "Example",
+    "previewRest": "{count, plural, one {# more page} other {# more pages}}, with your child as the hero",
+    "previewPick": "Pick an example",
+    "previewWith": "With {name}",
+    "previewAnecdote": "How this story was requested:",
+    "exampleLabel": "Example book to flip through",
+    "exampleCaption": "This is how it came out with {name} ({age}), a made-up character, with no touch-ups. Your child’s book has their name, their face and the things they love most.",
+    "exampleCover": "Cover",
+    "examplePage": "Page {number} of {total}",
+    "exampleRestLabel": "Pages {from} to {total}",
+    "exampleEndLabel": "The end",
+    "exampleEnd": "That’s how the story ends. Your child’s has their name and face.",
+    "exampleZoom": "View large",
+    "exampleClose": "Close"
   },
   "Formats": {
     "digital": "Ebook (PDF)",
@@ -1357,7 +1416,20 @@
       "favorite": "What do they enjoy most?",
       "favoritePlaceholder": "Dancing in the kitchen on Sundays",
       "privacy": "Don't include last names, addresses, their school's name or other personal details.",
-      "skip": "Skip this step"
+      "skip": "Skip this step",
+      "tone": "How should the story feel?",
+      "mischiefSubtitle": "This story is written from a real bit of mischief. Tell us about it and we will turn it into the whole story.",
+      "mischiefMoment": "What did they get up to? Tell us in 2 or 3 lines",
+      "mischiefPlaceholder": "Drew a giant sun on the hallway wall because it was too dark",
+      "mischiefHint": "We laugh with your child, never at them. If it involved any danger, we tell it without making it a joke.",
+      "toneHint": "It changes how the story is told, not the story or the lesson.",
+      "tones": {
+        "story": "As the story comes",
+        "funny": "Funnier",
+        "tender": "More tender",
+        "adventure": "More adventure",
+        "calm": "Calm, for bedtime"
+      }
     },
     "book": {
       "title": "Your book",
@@ -1767,7 +1839,7 @@
         "point2": "An invitation for WhatsApp and decorations to print",
         "point3": "Pick from {count} party themes",
         "price": "{price} · complete digital kit, the story is included",
-        "photoAlt": "Tomás's birthday kit: the invitation on a phone, a bunting banner, stickers and two mini stories.",
+        "photoAlt": "Tomás's birthday kit: the invitation on a phone, a bunting banner, stickers and his mini story.",
         "imageCaption": "Illustrative image",
         "badge": "Sample photo of the kit"
       },
@@ -1881,29 +1953,49 @@
     },
     "professionals": {
       "metaTitle": "Personalized stories for educators, therapists and specialists",
-      "metaDescription": "Create personalized stories for every child you support, with educational collections and tailored reading, from one account.",
+      "metaDescription": "Stories with your student or client as the main character, at their reading level and with the goal you are working on: a sound, a feeling or a routine. With an alias and no clinical data.",
       "eyebrow": "For teachers and therapists",
-      "title": "A story for every child you support",
-      "subtitle": "Stories that work on emotions, routines or reading, with the child as the hero. You use an alias: we never ask for a last name or clinical data.",
+      "title": "The story that works with you",
+      "subtitle": "Your student or client as the main character, at their reading level and with the goal you are working on: a sound, a feeling or a routine. With an alias, and no photos if you prefer. We never ask for clinical data.",
       "cta": "Create a project",
       "ctaSignedIn": "New project",
       "note": "You can see the examples without an account. You need one to create and save your projects for each child.",
       "imageAlt": "A professional account library: eight stories, each with its own label.",
-      "howTitle": "How it works",
-      "steps": {
-        "1": {
-          "title": "Create your account",
-          "text": "One account for all your projects and purchases."
+      "library": [
+        {
+          "title": "Mia and the Anger Volcano",
+          "tag": "Anger"
         },
-        "2": {
-          "title": "Choose a collection",
-          "text": "Reading, feelings, achievements or first experiences, with general goals."
+        {
+          "title": "Waiting for My Turn",
+          "tag": "Waiting"
         },
-        "3": {
-          "title": "Personalize for each child",
-          "text": "Use an alias and adjust the length, amount of text and reading level."
+        {
+          "title": "Loud Noises",
+          "tag": "Noises"
+        },
+        {
+          "title": "My Thermometer: Green, Yellow and Red",
+          "tag": "Calm"
+        },
+        {
+          "title": "I Go to the Doctor and Get a Shot",
+          "tag": "Doctor"
+        },
+        {
+          "title": "I Made a Mistake and It's Okay",
+          "tag": "Mistakes"
+        },
+        {
+          "title": "The Dancing Letters",
+          "tag": "Reading"
+        },
+        {
+          "title": "When Everything Is Too Loud",
+          "tag": "Sensory"
         }
-      },
+      ],
+      "howTitle": "How it works",
       "benefitsTitle": "Made for your work",
       "benefits": {
         "1": {
@@ -1941,7 +2033,7 @@
         },
         "4": {
           "q": "Are there discounts?",
-          "a": "Yes, for repeat purchases from your account. We’ll publish the details when payments are enabled."
+          "a": "Yes: volume discounts that apply to your account automatically (see «Clear pricing, no subscription»). For a whole class or a busy practice, write to us at the end of this page and we will put together a pack."
         },
         "5": {
           "q": "Can I edit the text?",
@@ -1949,10 +2041,10 @@
         },
         "6": {
           "q": "Is there a subscription?",
-          "a": "No. You pay for each story and, if you make many, your account gets volume discounts. For clinics and institutions that need larger quantities, write to us from Contact."
+          "a": "No. You pay for each story and, if you make many, your account gets volume discounts. For a whole class or a practice, write to us at the end of this page."
         }
       },
-      "finalTitle": "A story for every child you support",
+      "finalTitle": "The story that works with you",
       "finalText": "Ready in minutes, with an alias and no clinical data, and with volume discounts.",
       "signInTitle": "Create your account to start",
       "signInText": "That’s how we keep your projects and purchases in one place. It’s quick and password-free.",
@@ -1975,6 +2067,10 @@
         "3": {
           "title": "Free previews before you pay",
           "text": "You see the story preview without paying and only pay if you want it. No monthly plans or fees."
+        },
+        "4": {
+          "title": "Practice pack: {size} stories for {price}",
+          "text": "{unit} each, to use within {months} months."
         }
       },
       "pricingNote": "The volume discount is based on your purchases over the last few days; for printed books the cap is lower.",
@@ -2078,21 +2174,27 @@
         }
       },
       "madeTitle": "How each story is made to measure",
+      "madeSubtitle": "Your patient or student is the hero, with their face and their name or an alias.",
       "madeSteps": {
         "1": {
           "title": "Pick the story",
-          "text": "By profile or by goal. You can flip through the example first."
+          "text": "By profile or by goal."
         },
         "2": {
           "title": "Create the hero",
-          "text": "With 1 to 3 photos of your patient or student, or by choosing their features without a photo. With an alias and no clinical data; photos are deleted automatically after 30 days."
+          "text": "With 1 to 3 photos or by choosing their features."
         },
         "3": {
           "title": "Adjust and download",
-          "text": "Reading level, amount of text and length for that child. See the preview for free and pay only if it works for you."
+          "text": "At their reading level. Free preview."
         }
       },
-      "personaExamplesNote": "These are examples: each story comes with your patient’s or student’s face and name or alias."
+      "madeTrust": "With an alias and no clinical data. Photos with the family's permission, deleted automatically after 30 days.",
+      "madeExample": "Example with Sofía, a made-up girl.",
+      "madeStory": "My Visit to the Dentist",
+      "madeBook": "Sofía's visit to the dentist",
+      "personaExamplesNote": "These are examples: each story comes with your patient’s or student’s face and name or alias.",
+      "pricingPackCta": "See the {size}-story pack"
     }
   },
   "Viewer": {
@@ -2249,7 +2351,8 @@
       "coupon": "Coupon {label}",
       "promotion": "Promotion {label}",
       "pro": "Volume discount {label}",
-      "bundle": "Full kit discount {label}"
+      "bundle": "Full kit discount {label}",
+      "pack": "Story from your pack"
     },
     "shippingEta": "Shipping (arrives in {min} to {max} business days)",
     "shippingTo": "Shipping to {country} (arrives in {min} to {max} business days)",
@@ -2475,6 +2578,13 @@
       "error": "PayPal couldn't process the payment. Try again or use another card.",
       "close": "Close",
       "declined": "Your card was declined. Choose another card or pay with PayPal."
+    },
+    "pack": {
+      "use": "Use 1 story from my pack",
+      "left": "{remaining, plural, one {# story} other {# stories}} left of {size}. Expires {date}.",
+      "confirm": "Confirm with my pack",
+      "offer": "Making several stories? <link>Pack of {size} for {price}</link>, {unit} each.",
+      "note": "Nothing is charged now: one story comes off your pack."
     }
   },
   "Pro": {
@@ -2560,6 +2670,28 @@
       "professionals": "Professionals",
       "privacy": "Privacy and my data",
       "other": "Something else"
+    },
+    "talk": {
+      "professionals": {
+        "title": "A pack for your class or practice?",
+        "text": "Tell us what you work on and with how many children, and we will quote a volume price. We reply within 1 business day.",
+        "whatsapp": "Message us on WhatsApp",
+        "whatsappText": "Hi, I'm a professional and I'd like to know more about StoryNido for my students or clients."
+      },
+      "events": {
+        "title": "Questions about the party?",
+        "text": "Tell us the date and the theme, and we will help you get the kit ready in time. We reply within 1 business day.",
+        "whatsapp": "Message us on WhatsApp",
+        "whatsappText": "Hi, I'd like to make a birthday kit with StoryNido."
+      }
+    },
+    "phone": "Your WhatsApp (optional)",
+    "phoneHint": "If you add it, we can also reply on WhatsApp.",
+    "help": {
+      "button": "Need help?",
+      "title": "Need help?",
+      "text": "Send us your question and we’ll reply as soon as we can, usually the same day.",
+      "close": "Close"
     }
   },
   "Pager": {
@@ -2804,6 +2936,8 @@
     "title": "Your child's book starts with <hl>their character</hl>",
     "lead": "Upload a photo and see them drawn in about 30 seconds. That character becomes the hero of their illustrated book.",
     "restart": "Start over",
+    "lastCharacter": "You already drew {name}.",
+    "seeAgain": "See it again",
     "photo": {
       "title": "Their photo",
       "name": "Name",
@@ -2845,8 +2979,8 @@
       "download": "Download",
       "showName": "Show their name on the image",
       "photoExpires": "Their photo is deleted in 24 h",
-      "photoDeleted": "Their photo is already deleted",
       "deleteNow": "Delete it now",
+      "another": "Make another character",
       "adjust": "Doesn't look like them? Tell us what to change",
       "adjustLabel": "What should we change?",
       "adjustPlaceholder": "For example: shorter hair",
@@ -2884,6 +3018,30 @@
       "tagline": "is now a storybook character",
       "brand": "Made with StoryNido · make yours free at {link}",
       "message": "Look at my little one as a storybook character. Make yours free: {url}"
+    },
+    "reyes": {
+      "choose": "What would you like to send?",
+      "kinds": {
+        "character": "Their character",
+        "reyes": "Letter from the Three Kings"
+      },
+      "short": {
+        "curious": "So many questions",
+        "proud": "Learned so much",
+        "gift": "The best gift"
+      },
+      "title": "A letter from the Three Kings",
+      "greeting": "For {name}:",
+      "greetingNoName": "For you:",
+      "bodies": {
+        "curious": "This year we saw you share, help and ask a thousand questions. Never stop asking! The camels say hello.",
+        "proud": "The camels told us you learned something new every day this year. We are very proud of you.",
+        "gift": "Thank you for waiting for us with so much excitement. We brought presents, but the best gift in your home is you."
+      },
+      "signature": "Melchior, Caspar and Balthazar",
+      "brand": "Made with StoryNido · make yours free at {link}",
+      "message": "The Three Kings wrote my little one a letter. Make one for yours free: {url}",
+      "alt": "Letter from the Three Kings for {name}"
     },
     "errors": {
       "badType": "That format doesn't work. Use a JPG, PNG or WebP photo.",
@@ -2948,5 +3106,57 @@
     "limited": "We've received several requests from your connection today. Please try again tomorrow.",
     "alt": "A hardcover children's book standing on a wooden table, with its navy spine and page edges showing.",
     "caption": "Illustrative image"
+  },
+  "Pack": {
+    "metaTitle": "Practice pack: 10 personalized stories for US$99",
+    "metaDescription": "10 PDF stories starring the child for US$99 (US$9.90 each). For therapists, teachers and tutors. Use them within 12 months.",
+    "eyebrow": "For practices and classrooms",
+    "title": "{size} personalized stories for {price}",
+    "subtitle": "{unit} per PDF story. Use them whenever you like for {months} months, with each child you support.",
+    "compare": "A single story starts at {single}. With the pack, each one is {unit}.",
+    "loading": "Loading…",
+    "signInTitle": "Sign in to buy the pack",
+    "signInText": "The pack stays in your account and you use it when paying for each story.",
+    "buy": "Buy the pack · {price}",
+    "buyNote": "One-time payment by card or PayPal, in US dollars. No subscription.",
+    "error": "We couldn’t start the payment. Please try again.",
+    "paidTitle": "Done! You have {size} stories in your pack.",
+    "paidText": "Create a story as usual and, at checkout, choose “Use 1 story from my pack”.",
+    "startFirst": "Create the first one",
+    "yourPacks": "Your packs",
+    "row": "{remaining} of {size} stories · expires {date}",
+    "status": {
+      "active": "Active",
+      "used": "Used up",
+      "expired": "Expired",
+      "refunded": "Refunded"
+    },
+    "howTitle": "How it works",
+    "how": {
+      "1": {
+        "title": "{size} PDF stories",
+        "text": "Each with the child as the character, illustrations and text adjusted to their age and your goal."
+      },
+      "2": {
+        "title": "{unit} each",
+        "text": "You pay for the pack once. Each story you create comes off the pack at checkout, without entering your card again."
+      },
+      "3": {
+        "title": "Free preview first",
+        "text": "You see each story’s preview without using the pack. You only use it when you like the story."
+      },
+      "4": {
+        "title": "Any story in the catalog",
+        "text": "Professionals or Families, any length. It doesn’t include the Celebrations kit or printed books."
+      }
+    },
+    "conditionsTitle": "Conditions",
+    "conditions": {
+      "1": "The pack expires {months} months after purchase.",
+      "2": "It can only be used with your account: it can’t be transferred or resold.",
+      "3": "If a story paid with the pack is cancelled or refunded, it goes back to your pack.",
+      "4": "If you haven’t used any yet, we refund the whole pack within {days} days: write to us from Help.",
+      "5": "The price includes taxes. Charged in US dollars by card or PayPal."
+    }
   }
 }

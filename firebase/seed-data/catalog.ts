@@ -421,6 +421,7 @@ export const STORY_CAST: Record<string, string> = {
   'un-lunes-al-reves': 'Alex',
   'el-diario-de-nombre': 'Sofi',
   'la-academia-de-dragones': 'Martina',
+  'la-gran-travesura-de-nombre': 'Sofi',
 };
 
 /** Portadas nuevas con el tercio superior vacío (el título se superpone). Se suman al instalarlas. */
@@ -479,6 +480,7 @@ export const NEW_COVER_SLUGS: string[] = [
   'me-equivoque-y-no-pasa-nada',
   'esperar-mi-turno',
   'voy-al-medico-y-me-vacunan',
+  'la-gran-travesura-de-nombre',
 ];
 
 /** Portadas de fondo azul marino: el título va en claro. */
@@ -546,6 +548,35 @@ const BABY_BASE = {
 export const PENDING_COVER_SLUGS: readonly string[] = [];
 
 const DRAFT_STORIES: SeedStory[] = [
+  {
+    // «El día que…» (DECISIONS 402): la travesura real que cuenta la familia es toda la trama.
+    // La etiqueta `travesura` activa el campo obligatorio en «Recuerdos» y el prompt de anécdota.
+    ...DRAFT_BASE,
+    slug: 'la-gran-travesura-de-nombre',
+    order: 84,
+    ageMin: 3,
+    ageMax: 8,
+    palette: 'celebration',
+    collectionIds: ['nuestros-recuerdos'],
+    suggestedLessons: ['equivocarse-esta-bien', 'decir-la-verdad'],
+    tags: ['travesura', 'humor', 'familia'],
+    title: {
+      es: 'La gran travesura de [Nombre]',
+      en: "[Name]'s Great Big Mischief",
+      pt: 'A grande travessura de [Nome]',
+    },
+    summary: {
+      es: 'El día que tu peque hizo una de las suyas, convertido en cuento. Con dos o tres líneas sobre la travesura, la volvemos una historia divertida: su buena razón, el lío, el arreglo en familia y un final para reírse juntos.',
+      en: 'The day your child got up to mischief, turned into a story. Tell us what happened in two or three lines and we make it a funny story: their good reason, the mess, the family fix and an ending to laugh about together.',
+      pt: 'O dia em que seu pequeno aprontou, transformado em história. Você conta a travessura em duas ou três linhas e nós a transformamos numa história divertida: o bom motivo, a bagunça, o conserto em família e um final para rir juntos.',
+    },
+    excerpt: {
+      es: '—¿Me cuentas qué pasó aquí? —preguntó mamá. [Nombre] tenía una muy buena razón. Y estaba a punto de contarla.',
+      en: '"Can you tell me what happened here?" Mom asked. [Name] had a very good reason. And was just about to explain it.',
+      pt: '— Me conta o que aconteceu aqui? — perguntou a mamãe. [Nome] tinha um ótimo motivo. E estava prestes a contar.',
+    },
+    coverImage: '/samples/la-gran-travesura-de-nombre.webp',
+  },
   {
     ...BABY_BASE,
     slug: 'te-quiero-siempre',
@@ -1104,6 +1135,14 @@ const DRAFT_STORIES: SeedStory[] = [
 
 export const SEED_DRAFT_STORIES: SeedStory[] = DRAFT_STORIES.filter(
   (story) => !PENDING_COVER_SLUGS.includes(story.slug),
+).map(withBirthdayThemes);
+
+/**
+ * Las que esperan su portada: no se siembran, pero el golden set y «Primeras páginas» (DECISIONS 405)
+ * ya pueden dibujarlas para ver cómo quedan antes de publicarlas.
+ */
+export const SEED_PENDING_COVER_STORIES: SeedStory[] = DRAFT_STORIES.filter((story) =>
+  PENDING_COVER_SLUGS.includes(story.slug),
 ).map(withBirthdayThemes);
 
 export const SEED_NEW_STORIES: SeedStory[] = [

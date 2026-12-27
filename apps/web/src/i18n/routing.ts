@@ -59,6 +59,8 @@ export const routing = defineRouting({
     '/login': { es: '/ingresar', en: '/login', pt: '/entrar' },
     '/login/finish': { es: '/ingresar/confirmar', en: '/login/finish', pt: '/entrar/confirmar' },
     '/account': { es: '/cuenta', en: '/account', pt: '/conta' },
+    // Pack de cuentos prepagos (DECISIONS 404).
+    '/pack': { es: '/pack-consultorio', en: '/practice-pack', pt: '/pacote-consultorio' },
     '/my-stories': { es: '/mis-cuentos', en: '/my-stories', pt: '/minhas-historias' },
     '/my-orders': { es: '/mis-pedidos', en: '/my-orders', pt: '/meus-pedidos' },
     '/my-stories/read/[orderId]': {

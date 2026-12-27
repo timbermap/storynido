@@ -150,3 +150,22 @@ export async function getShowcase(locale: Locale) {
 }
 
 export type ShowcaseBookView = Awaited<ReturnType<typeof getShowcase>>[number];
+
+/**
+ * «Hojeá las primeras páginas» (DECISIONS 405): las aprobadas de cada cuento, con las URLs de la
+ * API. Si la API no responde, la ficha se ve como siempre.
+ */
+export async function getStoryPreviews(locale: Locale) {
+  try {
+    const { previews } = await catalogApi('catalogPreviews', { query: { locale } });
+    return previews.map((preview) => ({
+      ...preview,
+      cover: `${PUBLIC_API_URL}${preview.cover}`,
+      pages: preview.pages.map((page) => ({ ...page, image: `${PUBLIC_API_URL}${page.image}` })),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export type StoryPreviewView = Awaited<ReturnType<typeof getStoryPreviews>>[number];

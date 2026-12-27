@@ -3852,3 +3852,140 @@ kit y el precio. En Familias y Profesionales el libro sigue igual. Sin costo de 
   - Tráfico propio: un navegador queda marcado (`sn_internal` en localStorage) al entrar con una cuenta del panel o abriendo una vez `?interno=1` (`?interno=0` lo desmarca). Sus vistas van a un contador aparte (`internal` en `trafficDaily`) y cada sesión, también la anónima del personaje gratis, se anota en `internalUids` (`POST /v1/me/internal`). Sin IP ni identificadores nuevos.
   - Embudo semanal (`GET /v1/admin/funnel/weekly`, Admin → Marketing → Embudo semanal): por semana lunes–domingo UTC, personas distintas en cada paso (la sesión anónima y la cuenta en la que entró son la misma persona), sin tráfico propio, cuentas admin/superadmin, robots ni pedidos simulados; con las visitas que llegaron por lo compartido y lo que quedó afuera.
 - **Límite**: lo propio se separa desde que llega a cada ambiente; las semanas anteriores incluyen a Sebas y Claude. Un celular donde Sebas no entra con su cuenta del panel necesita abrir `?interno=1` una vez.
+
+## 392 — storynido.com/tiktok: la dirección que se dice en los videos (8 dic)
+
+- **Problema**: TikTok (@storynido.redes, 0 seguidores) no deja links en videos ni comentarios, y la bio con link pide seguidores. La única forma de traer gente es que escriba la dirección. Si los videos dijeran storynido.com/gratis, esas visitas se contarían como «imagen compartida» (DECISIONS 391) y no sabríamos si TikTok trae gente.
+- **Decisión (Sebas, 8 dic)**: `storynido.com/tiktok` redirige, como las direcciones cortas, al personaje gratis en el idioma de quien entra, con `utm_source=tiktok&utm_medium=video&utm_campaign=personaje`. Se dice y se ve al final de cada video, en la bio y en un comentario fijado. Código: `CHANNEL_LINKS` y `shortLinkMatch` en `apps/web/src/lib/share-links.ts`.
+- **Límite**: solo cuenta a quien escribe la dirección; si TikTok habilita el link en la bio, ese link lleva `utm_medium=bio`.
+
+## 393 — En la portada, «Nuestra propuesta» antes que el personaje gratis, con Profesionales primero (9 dic)
+
+- **Decisión (Sebas, 9 dic)**: tras el estudio de competencia (la mesa propone entrar por Profesionales y Celebraciones; Familias llega por esas puertas), la sección «Nuestra propuesta» («¿Para quién es?») va justo bajo el hero y antes del personaje gratis, y sus tarjetas van en orden Profesionales, Celebraciones, Familias. Reemplaza el orden del 6 dic (personaje gratis bajo el hero).
+- **Riesgo que miramos**: en el celular el personaje gratis baja unos 750 px (empieza a ~1.730 px). El link «Empezá por su personaje, gratis» del hero sigue bajando directo a `#personaje-gratis`, y las direcciones cortas (/gratis, /tiktok) llevan a la página propia del personaje gratis, así que quien viene de redes por ese gancho no lo pierde. Medir en el Embudo semanal si caen los personajes iniciados desde la portada.
+- Código: `apps/web/src/app/[locale]/page.tsx` y `apps/web/src/components/landing/audience-selector.tsx`.
+
+## 394 — Visitas y campañas: ver un solo día (12 dic)
+
+- **Problema**: con 1 visita real por día, Sebas quería saber qué páginas vio esa persona y de dónde era, pero el panel solo sumaba 7, 30 o 90 días.
+- **Decisión (Sebas, 12 dic)**: Admin → Marketing → Visitas y campañas tiene «Hoy», «Ayer», un selector de fecha y las barras de «Visitas por día» se pueden clicar para ver ese día solo. Las tablas (páginas, fuentes, campañas, país, dispositivo, idioma, embudo) salen del mismo documento diario `trafficDaily/{AAAA-MM-DD}`, así que mantienen los mismos filtros: robots y tráfico propio (`?interno=1`, cuentas del panel) quedan afuera, contados aparte. API: `GET /v1/admin/traffic?day=AAAA-MM-DD`.
+- **Límites**: el día es UTC (de 21:00 a 21:00 en Argentina y Uruguay). Los contadores son por día, no por persona: con varias visitas en el mismo día no se puede saber qué páginas vio cada una (a propósito, sin cookies ni identificadores).
+
+## 395 — Recorrido de cada visita de un día (12 dic)
+
+- **Pedido (Sebas, 12 dic)**: además de los totales del día, ver cada visita: a qué hora llegó (hora de Argentina), de qué país, con qué dispositivo, de dónde vino y qué páginas vio en orden.
+- **Cómo**: la web guarda en `sessionStorage` un número al azar de la pestaña (`sn_visit`). Se pierde al cerrar la pestaña, no es cookie, no viaja a otros sitios y no une visitas de pestañas o días distintos; tras 30 minutos quieta, empieza otra visita. La API anota cada vista en `trafficVisits/{visita}` (hora, país, dispositivo, idioma, origen, campaña y pasos; los pasos del embudo solo con consentimiento). Robots y tráfico propio no se anotan, igual que en los contadores. Sin IP, sin cuenta, sin navegador.
+- **Cuánto se guarda**: 60 días (`expiresAt` con TTL de Firestore, `google_firestore_field.traffic_visits_ttl`; el TTL se activa con el próximo `terraform apply` de cada entorno).
+- **Dónde se ve**: Admin → Marketing → Visitas y campañas, al elegir un día (DECISIONS 394). `GET /v1/admin/traffic/visits?day=AAAA-MM-DD`.
+- **Pendiente**: el texto de privacidad («Medición de visitas») dice «sin identificadores»; conviene sumar una línea sobre este número temporal de la pestaña cuando lo revise el abogado.
+
+## 396 — «Así se hace cada cuento a medida» con Sofía, y cada foto con su propio libro (13 dic)
+
+- **Pedido (Sebas, 13 dic)**: el bloque de los 3 pasos de las plantillas de Profesionales tenía que verse más real (foto del niño → personaje → su libro), parecido a la página y simple. La mesa (diseño/UX, usuario profesional, legales) pasó por 6 maquetas; Sebas eligió la más simple, con una nena («se sienten más identificadas las profesionales»).
+- **Bloque** (`MadeToMeasure`, `components/professionals/personas.tsx`): panel lavanda, 3 imágenes del mismo tamaño unidas por flechas: la tapa de «Mi visita al dentista» (la historia del ejemplo, siempre la misma), la foto de Sofía con su personaje y la tapa de «Sofía y su visita al dentista». Una línea por paso, la privacidad en una sola frase (alias, sin datos clínicos, permiso de la familia, fotos borradas a los 30 días) y «Ejemplo con Sofía, una nena inventada». Va en las plantillas, en cada perfil y como «Cómo funciona» de /profesionales (reemplaza los pasos «Crea tu cuenta / Elige una colección / Personaliza»).
+- **Sofía** es inventada: la foto y el dibujo de Familias (`heroes/familias-foto.webp`, `heroes/familias-pagina.webp`) y una tapa generada con esa referencia (`images/profesionales/sofia-dentista.webp`, gemini-3-pro-image, dentista mujer, sin contacto, sin texto en la imagen). Nunca fotos ni libros reales.
+- **Regla nueva: la foto del chico va con su propio libro.** Revisión del sitio: el hero decía «Mateo y el cohete de cartón» con Tomás en la tapa y su foto al lado (ahora «Tomás y…»); en «¿Para quién es?» la foto de Tomás iba con un libro de otro chico (Familias, sacado) y la de Sofía con tres tapas de otros (Profesionales, ahora su libro del dentista); en Celebraciones el kit de Tomás mostraba mini cuentos de otros chicos (hero y paso 2, ahora tapas de Tomás). Los abanicos de catálogo («elige la historia») pueden tener chicos distintos porque no van junto a una foto.
+
+## 397 — Personaje gratis: al volver, la página arranca de cero (13 dic)
+
+- **Antes:** el personaje gratis quedaba guardado en el navegador (`localStorage` `storynido.freeCharacter` + la sesión anónima) y cada visita lo volvía a mostrar en el paso 3, sin vencimiento. Sebas: «no se resetea de ninguna forma».
+- **Ahora:** al recargar o volver, la página muestra el formulario vacío (paso 1). Si dibujó uno hace menos de 24 h (lo que dura la foto), abajo aparece una línea chica «Ya dibujaste a Ignacio. Verlo otra vez» que lo vuelve a mostrar. Pasadas las 24 h se olvida solo; lo guardado antes de este cambio (sin fecha) se olvida al entrar.
+- Si empieza otro sin cuenta, se cierra la sesión anónima del anterior (el tope es un dibujo por sesión; el tope por IP por día sigue igual). «Hacer otro personaje» (#308) queda igual.
+
+## 398 — «Nuestra propuesta»: libros con título, qué se lleva y orden Profesionales, Familias, Celebraciones (14 dic)
+
+- **Antes:** las tapas de muestra se veían sin título (la franja de arriba viene vacía) y se leían como escenas: Profesionales parecía un dibujo del dentista y Familias era una página en una tablet. El subtítulo («Una misma magia, tres formas de usarla») no decía qué hace el producto y cada tarjeta terminaba en una flecha suelta.
+- **Ahora (Sebas eligió la opción A de la mesa, 14 dic):** cada tarjeta muestra la foto del chico, una flecha y SU libro con título (Sofía y su visita al dentista; Tomás y el cohete de cartón; El cumple de Tomás + la invitación), siguiendo DECISIONS 396. Subtítulo «Su foto se convierte en su propio libro. Elige para qué lo quieres.» Cada una suma una línea de qué se lleva (historias por objetivo; vista previa gratis y ebook al instante; invitación gratis antes de pagar) y un link con texto.
+- **Orden:** Profesionales, Familias, Celebraciones (Sebas, 14 dic). Reemplaza el orden de las tarjetas de DECISIONS 393; el lugar del bloque en la portada no cambia.
+- Maquetas y mesa: `auditorias/nuestra-propuesta-2026-12-13/` en los archivos del proyecto.
+
+## 399 — Los cuentos con objetivo terminan con el logro, no con el estribillo (14 dic)
+
+- **Problema**: en la medición del 7 dic (dentista, mesa 4/5) y en la ronda 3, la última página repetía el estribillo y el libro se quedaba sin cierre. La mesa pedía terminar con lo que el chico logró («¡Lo lograste, Gael!»).
+- **Decisión**: en los cuentos con objetivo, la última página celebra el logro con una frase propia y concreta. Si hay estribillo, puede sonar en esa página, pero la última frase es el logro. Sale de la revisión semanal del loop de mejora (14 dic).
+- **Límite**: solo cambia la regla del redactor; se mide en la próxima corrida del examen, sin gasto extra ahora.
+
+## 400 — Serie «Las travesuras de Tomás y Sofía»: cuentos cortos gratis en el blog (14 dic)
+
+- **Por qué:** el estudio de mercado del 14 dic dice que falta tráfico, no producto. La mesa eligió las travesuras («macanas») con enseñanza como ángulo orgánico: se comparten, se buscan («cuentos cortos divertidos», «cuento corto de Navidad/Reyes») y llevan a «El día que…». Sebas aprobó el plan el 14 dic.
+- **Qué:** 3 cuentos completos (pared, arbolito con medias, lechuga para los camellos) y una página de la serie en `/es/blog/`. Cada uno de 600 palabras o más, con preguntas para charlar y el botón «Empezar gratis». Solo en español: sin versiones en otros idiomas con el slug en español (ver la indexación de nov/dic).
+- **Palabra:** el nombre público es «travesuras» (en México «macana» es un garrote); «macana» queda para los textos de Argentina y Uruguay en redes.
+- **Reglas:** reír con el chico, nunca de él; ningún peligro como chiste; adultos sin gritos ni vergüenza; la enseñanza se ve en la historia; solo el elenco inventado.
+- **Tapas:** tipográficas con la paleta de la marca y formas simples, sin IA, hasta tener las ilustraciones del elenco (pendiente del OK de gasto de Sebas).
+- Plan de la mesa: Claude Doc «Macanas con enseñanza: plan de redes y tráfico»; carpeta `redes/travesuras-2026-12/` en los archivos del proyecto.
+
+## 401 — Tono del cuento: «Como viene el cuento», más divertido, más tierno, más aventura o tranquilo para dormir (14 dic)
+
+- **Pedido de Sebas (14 dic):** sumar un tono al formulario («divertidos, macana, serio, aprendizaje, otros»). La mesa: «aprendizaje» ya es el paso Enseñanza; «macana» es un tipo de cuento («El día que…», la travesura real es toda la historia), no un tono; «serio» no se elige para un regalo.
+- **Qué:** `book.storyTone` (`STORY_TONES`: `story` por defecto, `funny`, `tender`, `adventure`, `calm`). En Familias es una fila de botones arriba del paso «Recuerdos», no un paso nuevo. El tono cambia cómo se cuenta; la idea de la historia, la enseñanza y las reglas fijas no cambian (`toneSection` en el prompt del planificador y del redactor).
+- **Qué historias lo aceptan (`storyTonesFor`):** duelo, tristeza, dormir, calma y regulación solo `story`, `tender` y `calm`; bebés sin `adventure`; Profesionales nunca elige tono (sus cuentos tienen que ser claros y literales). Si el tono guardado no corresponde, el libro usa el de la historia (`effectiveStoryTone`).
+- **Celebraciones:** no suma pregunta; el cuento sigue el tono que ya se elige para la invitación (dulce → tierno, aventurero → aventura; divertido deja el texto de siempre).
+- **«Tranquilo, para dormir»** activa las reglas del cuento para dormir (`bedtime`).
+- **Humor:** el de la serie de travesuras (DECISIONS 400): con el protagonista, nunca de él; ningún peligro ni lastimadura como chiste.
+- **Pendiente:** el juez del pedido todavía no controla el tono. Antes de producción se mide con 2 cuentos (cerca de US$1,50, con OK de Sebas).
+
+## 402 — «El día que…»: «La gran travesura de [Nombre]», la travesura real es toda la historia (14 dic)
+
+- **Idea de Sebas (14 dic):** la familia cuenta una travesura real («el día que Pepe hizo…») y se escribe un cuento entero alrededor. Hasta ahora el «momento especial» de «Recuerdos» solo sumaba una escena.
+- **Qué:** historia de catálogo `la-gran-travesura-de-nombre` (3 a 8 años, Familias, colección «Nuestros recuerdos») con la etiqueta `travesura` (`isMischiefStory`). Con esa etiqueta:
+  - En «Recuerdos» el momento pasa a ser obligatorio y se pregunta «¿Qué travesura hizo?» («¿Qué macana se mandó?» con voseo); no hay «Saltar este paso».
+  - El prompt (`anecdoteSection`) cuenta la travesura completa y donde pasó de verdad: la buena razón, el lío, la familia tranquila, el arreglo juntos y un final gracioso. Mismas reglas que DECISIONS 400; si la travesura real tuvo un peligro, no se cuenta como chiste.
+  - La muestra no arranca sin la travesura (error 422 antes de gastar IA).
+  - Tonos: el de la historia (divertido), más tierno o para dormir.
+- **Portada:** generada el 14 dic con el OK de gasto de Sebas (`generate-brand-images.ts`, Sofi en el pasillo con el sol pintado, US$ 0,07); la historia ya se siembra (DECISIONS 405). En el filtro «Elige la aventura» va en «Momentos» (etiqueta `travesura`).
+
+## 403 — Carta de los Reyes gratis con el personaje (storynido.com/reyes) (14 dic)
+
+- **Por qué:** el estudio de mercado del 14 dic eligió la carta de los Reyes para la temporada (Sebas, 14 dic). Primero la versión gratis, porque trae gente: como el personaje gratis (DECISIONS 379), se comparte por WhatsApp con la franja de StoryNido.
+- **Qué:** en el resultado del personaje gratis, del 1 de diciembre al 6 de enero (o si se entra por `storynido.com/reyes`, `/three-kings`, `/reis`), se elige «Su personaje» o «Carta de los Reyes». La carta (1080×1350, `reyes-card.ts`) lleva su dibujo en un marco dorado, «Para {nombre}:», uno de 3 mensajes y la firma de Melchor, Gaspar y Baltasar. Se arma en el navegador: sin IA, sin servidor y sin la foto.
+- **Mensajes cerrados:** la familia elige entre 3 textos, sin texto libre, así no hay nada que moderar.
+- **Medición:** campaña `carta-reyes` (`utm_source=imagen` con la dirección impresa, `whatsapp` con el mensaje), contada en el embudo semanal como lo compartido.
+- **Pendiente:** la versión paga (carta limpia para imprimir + mini cuento, US$4,99) necesita un producto que no sea un libro en el checkout; se propone aparte.
+
+## 404 — Pack consultorio: 10 cuentos en PDF por US$ 99 (14 dic)
+
+- **Por qué:** el estudio de mercado del 14 dic propuso un pack para profesionales, y Sebas aprobó el de 10 cuentos por US$ 99 (14 dic) aunque cada cuento (US$ 9,90) quede debajo del piso de 13,99 por ebook (DECISIONS 246). Es la única excepción al piso.
+- **Qué:** `PACK_OFFERS` (`consultorio-10`: 10 cuentos, US$ 99, vence a los 365 días, devolución completa en 14 días si no se usó ninguno). La colección `packs/{id}` guarda el saldo; solo la API la lee y la escribe.
+- **Compra:** página `/pack-consultorio` (`/practice-pack`, `/pacote-consultorio`) con el mismo PayPal embebido que un pedido. La referencia del cobro es `pack_<id>`: el webhook y la confirmación en la página activan el pack si el monto coincide (si no, alerta al admin y no se activa).
+- **Uso:** en el checkout de un cuento en PDF (Familias o Profesionales; no el kit de Celebraciones, ni impresos, ni otra copia) aparece «Usar 1 cuento de mi pack», marcado por defecto. El pedido queda en cero, con el libro descontado (`withPack`, motivo `pack`), sin cupón, y se confirma sin pasar por el cobrador (proveedor `pack`). El cuento se descuenta en la misma transacción que crea el pedido, del pack que vence antes.
+- **Devoluciones:** reembolsar desde el admin un pedido pagado con el pack devuelve el cuento al pack (auditado como `pack.release`). Un reembolso del pack en PayPal lo deja sin saldo; si ya se habían usado cuentos, avisa al admin.
+- **Números:** en el margen por producto y en el detalle del pedido, el ingreso de un cuento del pack es US$ 9,90 y la comisión, la parte que le toca del cobro del pack. Los packs aparecen en «Cobros PayPal» como `pack_<id>`.
+- **Profesionales:** el bloque de precios suma el pack con un botón a la página, y el checkout de una cuenta profesional sin pack lo menciona en una línea.
+
+## 405 — «Hojeá las primeras páginas» en la ficha de cada cuento (14 dic)
+
+- **Por qué:** Sebas (14 dic): «para los cuentos que tenemos armados, no convendría poner un visor de vista previa?». El visor de libros completos de la mesa (DECISIONS 348) nunca se abrió: pide 3 libros enteros aprobados y en producción hay 0. Las corridas de la mesa dibujan la tapa y de 3 a 5 páginas, y varias pasaron (4/5, «lo compraría»).
+- **Qué:** un libro de ejemplo puede ser `kind: 'preview'`: la tapa y las primeras páginas dibujadas, con `totalPages` del cuento entero. Pasa por las mismas reglas (golden set o elenco de la marca, nota 4 o más, comprador «compra», sin fallas duras) y Sebas lo aprueba en el admin (Contenido → Ejemplos de la mesa, rótulo «Primeras páginas»). No cuenta para abrir «Así queda un libro real».
+- **Web:** la ficha del cuento muestra «Hojeá las primeras páginas» apenas hay uno aprobado (botón «Hojear el cuento» bajo la tapa): el mismo visor de la muestra, rótulo «Ejemplo», las páginas tal cual salieron y al final una página bloqueada con cuántas faltan y el botón para crear el de tu hijo. Hasta 3 ejemplos por cuento (`PREVIEW_MAX_PER_STORY`), con botones por protagonista. Si el cuento se arma con una anécdota (la travesura, DECISIONS 402), se muestra lo que contó la familia.
+- **Cómo se hacen:** `eval:pedidos --set primeras --only <caso>` dibuja con el chico del elenco de la tapa del catálogo (`PREVIEW_STORIES`, estilo gouache editorial, `PREVIEW_PAGES` = 4) y `showcase:import <corrida> --primeras-paginas --yes` los sube «por aprobar». Las corridas ya hechas del golden set también se suben así, sin gastar IA. Solo en español por ahora (el texto va armado en la imagen).
+- **Primeros:** Sebas eligió «La gran travesura, con 2 ejemplos» (14 dic): Tomás y el arbolito de medias, y Sofi y el sol en la pared, las travesuras de la serie de redes (DECISIONS 400). Cada cuento nuevo se dibuja con su OK de gasto (~US$ 1 por cuento).
+- **Primera prueba (14 dic, US$ 1,81):** los dos ejemplos de «La gran travesura» sacaron 2/5 en la mesa y no se subieron. Tomás: la tapa mostró una llave en la chimenea en vez del arbolito con medias, y en dos páginas aparecía descalzo. Sofi: en la página 4 se subía sola a una escalera. Arreglos:
+  - `eval:pedidos` no pasaba `anecdote`, así que no medía el mismo cuento que el pedido real. Ahora lo pasa, igual que la tapa con su ropa y sus objetos.
+  - `coverScene` recibe la travesura que contó la familia y la tapa la muestra, en la muestra y en el redibujo de la tapa.
+  - La regla de seguridad del cuento nombra las escaleras y los bancos altos. La de la anécdota prohíbe agregar peligros que la familia no contó.
+  - El elenco de marca lleva calzado en su ficha.
+
+## 406 — La ficha con ejemplo: un solo libro para hojear y la columna derecha liviana (14 dic)
+
+- **Por qué:** Sebas vio «Hojeá las primeras páginas» en producción (14 dic): «no me gusta cómo se ve», «mucha info a la derecha», «no sé qué es cada cosa». La mesa (diseño, producto, familia, ventas) encontró dos tapas distintas a la vez (la del catálogo y la del ejemplo), unos diez bloques apilados a la derecha con el visor apretado en el medio, un «Fragmento de muestra» con otro texto, el botón «Hojear el cuento» que solo bajaba, el contador «Página 1 · 2 de 6», páginas de distinto tamaño (las flechas saltaban) y la página bloqueada armada como doble, con media hoja en blanco.
+- **Qué:** con un ejemplo aprobado, el libro para hojear (`ExampleBook`) va en el lugar de la tapa del catálogo, grande y fijo en la compu (en el celular, primero). Todas las pantallas tienen la misma forma 3:4, se apilan cargadas y se ve la actual: tapa, páginas, y al final el candado de las que faltan o el fin si el ejemplo está completo, siempre con el botón de crear. Puntos y «Página 2 de 10» debajo; «Ver en grande» (o tocar la página) abre la pantalla completa, con flechas del teclado y Esc. El rótulo «Ejemplo» va una vez, en la esquina. Abajo, quién es el protagonista (inventado, sin retoques) y, si el cuento sale de una anécdota, «Así se pidió este cuento» (antes «Lo que contó la familia», que sonaba a testimonio real).
+- **Derecha:** título, texto, botón y enseñanzas. Las extensiones, los formatos y el aviso de envío pasan a un bloque plegado «Extensiones y formato» con el resumen a la vista («De 12 a 32 páginas · Ebook (PDF)»), en todas las fichas salvo Celebraciones. Con ejemplo no se muestran el «Fragmento de muestra» ni «Así queda un libro real».
+- **Libros completos:** Sebas pidió dibujar completos los 5 ejemplos aprobados (Sofi, Gael en el dentista, Martina en el cumpleaños, Simón y Bruno en la aventura espacial; ~US$ 9). Cuando un ejemplo tiene todas sus páginas, el visor termina en «Así termina el cuento» en lugar del candado. Pasaron Estribillo (Simón) y Cumpleaños (Martina), 4/5; se subieron como libros completos, así que `/v1/catalog/previews` devuelve también los libros completos aprobados de cada cuento (`storyExamples`): se hojean enteros en la ficha apenas se aprueban, y si el mismo chico tiene primeras páginas y libro completo, queda el completo. Siguen contando para abrir «Así queda un libro real» (3). Después del pase (v1.0.62), el rótulo «Ejemplo» bajó al renglón de la página (en el celular tapaba una letra del título de la tapa), y la descripción de «La gran travesura» dejó el «Nos cuentas» por una frase sin tú ni vos (el catálogo no pasa por el voseo de AR/UY).
+
+## 407 — Libros largos: pijama solo en la cama, objetos sin letras, la gente justa y más reparaciones (14 dic)
+
+- **Por qué:** Sebas (14 dic): «¿por qué hoy seguimos con puntajes tan bajos?» y «¿habría que fortalecer los prompts?». Los 5 ejemplos dibujados enteros (10 páginas) sacaron 1/5 (Sofi), 3/5 (Mascota, Dentista) y 4/5 (Estribillo, Cumpleaños). Siempre por continuidad a lo largo del libro: ropa que cambia, una persona que nadie pidió, objetos que cambian de forma y letras en una caja de crayones. Con 4 páginas no se veía.
+- **Sofi entera (US$ 1,68):** el plan la puso en pijama en 7 de 10 páginas de un domingo a la mañana por la casa y en vestido en la 8. El dibujo sigue la lámina (el vestido), la revisión pedía la pijama del plan y reprobó la tapa y 4 páginas aun después de redibujarlas. Un redibujo sumó un adulto con suéter amarillo y otro, letras en la caja de crayones. Alcanzaba para redibujar una vez 4 de las 11 imágenes.
+- **Qué:**
+  - **Pijama solo en la cama** (`sleepwearOnlyInBed`, después de `fillOutfitGaps`): una escena con ropa de dormir que no pasa en la cama ni a la hora de dormir (acostarse, dormir, despertarse en la cama, una pijamada) vuelve a la ropa de la lámina. La frase de la pijama sale del objetivo, de lo que tiene que verse y de los hechos de continuidad. El planificador lo dice también: de día por la casa, la ropa de siempre, y conviene la de siempre porque el dibujo copia la lámina.
+  - **El texto y la ropa:** cada página del plan con ropa especial va marcada «ropa: …» para el escritor, y el texto nombra otra ropa (pijama, malla, abrigo, disfraz) solo en esas páginas.
+  - **Objetos sin letras desde el primer dibujo:** los objetos de la biblia visual que suelen llevar letras (cajas, libros, carteles, crayones, frascos, mapas, cartas) van con «superficies lisas, sin letras, números ni logos». Antes eso aparecía recién en el tercer intento (DECISIONS 323).
+  - **La gente justa:** cada página del plan pide dibujar solo a las personas que nombra la escena; ningún otro adulto o chico a la vista, ni en una puerta. En un lugar lleno de gente (escuela, plaza, fiesta), el resto chico, lejos y sin detalle.
+  - **Más reparaciones:** `repairShare` pasa de 0,3 a 0,5. En 10 páginas son 6 redibujos en vez de 4, dentro del tope de US$ 1,50 por libro. Todo pedido pagado se sigue entregando (DECISIONS 384).
+- **Pendiente con OK de gasto:** dibujar cada página con la anterior (o la tapa) como segunda referencia, para que los objetos y los personajes secundarios no cambien (el extraterrestre con 3 ojos y después 2, el cohete, el autito que desaparece). Se mide con libros de 10 páginas, no de 4.
+
+## 408 — Fichas de cuentos con texto propio para Google (22 dic)
+
+- **Por qué:** en Search Console, del 23 nov al 7 dic hubo 300 impresiones (las de «cuentos con foto» en /es/familias, en la posición ~91) y las fichas aparecían en las posiciones 5–9 por su propio título. Desde el 8 dic, todas las páginas cayeron a la vez: 23 impresiones y 0 clics en 14 días. No hay acción manual, el sitemap está bien, el 99 % del rastreo da 200 y entre el 6 y el 8 dic no hubo cambios de SEO. Lo más probable: un dominio nuevo con ~300 páginas finas (cada ficha, ~170 palabras, en ES/EN/PT) que Google probó y después bajó.
+- **Qué:** cada ficha (menos Celebraciones, que vende el kit) suma abajo `StoryAbout`: «Sobre este cuento» (edad, foto → personaje, cómo se hace, PDF), enlace al personaje gratis, «Qué puede aprender» con las enseñanzas sugeridas o de su edad (nombre y frase, no solo chips), preguntas frecuentes con `FAQPage` en JSON-LD (edad, páginas, imprimir, foto, regalo) y hasta 4 cuentos parecidos de Familias (etiquetas en común y edad que se cruza) como enlaces internos. Todo sale de datos que la historia ya tiene: nada inventado por cuento. Los textos de la foto y del PDF repiten los ya aprobados en la home y el personaje gratis. Voseo cargado a mano en `es-voseo.json` (el generador está desfasado y pisa textos).
+- **Búsquedas clave:** artículo «Carta de los Reyes Magos personalizada para tu hijo, gratis» (blog ES, para México hasta el 6 ene) que lleva a `/es/personaje-gratis?carta=reyes`, con los tres mensajes reales de la carta. Familias usaba el mismo kicker, título y bajada que la home (casi duplicadas): ahora su kicker dice «Cuentos personalizados con foto para niños» (EN/PT igual), la búsqueda por la que aparecía. Medir en Search Console el 5 ene.

@@ -22,10 +22,22 @@ function currentPath(): string {
 }
 
 /**
+ * Avisos de terceros que no rompen nada para quien visita: reCAPTCHA (App Check) avisa que ya
+ * dibujó su casilla invisible cuando la página la vuelve a pedir; el token se sigue obteniendo.
+ */
+const KNOWN_NOISE = [/reCAPTCHA has already been rendered in this element/];
+
+export function isKnownNoise(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return KNOWN_NOISE.some((pattern) => pattern.test(message));
+}
+
+/**
  * Manda un error del navegador a nuestro log (no a un tercero). Solo el mensaje, el seguimiento
  * y la ruta, ya limpios; nunca el usuario ni el contenido de la página.
  */
 export function reportClientError(error: unknown, source: 'window' | 'promise' | 'boundary'): void {
+  if (isKnownNoise(error)) return;
   try {
     const count = Number(window.sessionStorage.getItem(COUNT_KEY) ?? 0);
     if (count >= MAX_PER_SESSION) return;

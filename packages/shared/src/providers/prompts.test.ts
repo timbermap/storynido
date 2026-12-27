@@ -20,6 +20,9 @@ import {
   hairstyleOf,
   lookMustKeep,
   isBathScene,
+  isBedScene,
+  isSleepwear,
+  sleepwearOnlyInBed,
   pageOutfitNote,
   languageName,
   lessonsBlock,
@@ -86,6 +89,42 @@ describe('plantillas de prompts', () => {
     expect(prompt).toContain('saltar en la cama');
   });
 
+  it('el tono elegido entra al prompt y el de la historia no agrega nada (DECISIONS 401)', () => {
+    expect(buildStoryPrompt(base)).not.toContain('Tono elegido por el adulto');
+    expect(buildStoryPrompt({ ...base, tone: 'story' })).not.toContain(
+      'Tono elegido por el adulto',
+    );
+    const funny = buildStoryPrompt({ ...base, tone: 'funny' });
+    expect(funny).toContain('Tono elegido por el adulto: DIVERTIDO');
+    expect(funny).toContain('nunca de él');
+    expect(funny).toContain('ningún golpe, peligro ni lastimadura como chiste');
+    expect(funny).toContain('la idea de la historia, la enseñanza y las reglas');
+    expect(buildStoryPrompt({ ...base, tone: 'tender' })).toContain('TIERNO');
+    expect(buildStoryPrompt({ ...base, tone: 'adventure' })).toContain('CON MÁS AVENTURA');
+    expect(buildStoryPrompt({ ...base, tone: 'calm' })).toContain('TRANQUILO, PARA DORMIR');
+  });
+
+  it('«El día que…»: la travesura del momento especial es toda la trama (DECISIONS 402)', () => {
+    const memories = {
+      moment: 'Pintó un sol en la pared del pasillo porque estaba oscuro',
+      companion: null,
+      nickname: 'Tini',
+      favorite: null,
+    };
+    const normal = buildStoryPrompt({ ...base, memories });
+    expect(normal).toContain('Detalles reales de la familia');
+    expect(normal).not.toContain('es TODA la historia');
+    const anecdote = buildStoryPrompt({ ...base, memories, anecdote: true });
+    expect(anecdote).toContain('La travesura real que contó la familia es TODA la historia');
+    expect(anecdote).toContain('«Pintó un sol en la pared del pasillo porque estaba oscuro»');
+    expect(anecdote).toContain('nunca de Martina');
+    expect(anecdote).toContain('no lo cuentes como gracioso');
+    expect(anecdote).toContain('nunca se sube a escaleras');
+    expect(anecdote).toContain('Cómo le dicen en casa: Tini');
+    // Sin la travesura, el prompt no inventa una: queda como siempre.
+    expect(buildStoryPrompt({ ...base, anecdote: true })).not.toContain('TODA la historia');
+  });
+
   it('el texto usa la ropa del dibujo y no inventa otra (DECISIONS 347)', () => {
     expect(buildStoryPrompt(base)).not.toContain('La ropa de');
     const prompt = buildStoryPrompt({ ...base, protagonistOutfit: 'pale blue pajamas' });
@@ -142,6 +181,8 @@ describe('plantillas de prompts', () => {
     expect(prompt).toContain('Un adulto cercano valida');
     expect(prompt).toContain('mágicamente');
     expect(buildStoryPrompt(base)).not.toContain('Un adulto cercano valida');
+    // Cierre con el logro, no con el estribillo (DECISIONS 399).
+    expect(prompt).toContain('la última frase del libro es el logro');
   });
 
   it('todos los libros usan un solo nombre para cada objeto o lugar central', () => {
@@ -285,6 +326,21 @@ describe('escena de la portada', () => {
     expect(scene).toContain('Book cover illustration');
     expect(scene).not.toContain('Story world');
     expect(scene).not.toContain('title (');
+    expect(scene).not.toContain('real mischief');
+  });
+
+  it('«El día que…» muestra la travesura que contó la familia (DECISIONS 405)', () => {
+    const scene = coverScene(
+      'Tomás in the living room.',
+      'La gran travesura de Tomás',
+      null,
+      null,
+      null,
+      '  Decoró el arbolito con las medias de toda la familia ',
+    );
+    expect(scene).toContain('“Decoró el arbolito con las medias de toda la familia”');
+    expect(scene).toContain('never a different object or adventure');
+    expect(coverScene(undefined, 'x', null, null, null, '  ')).not.toContain('real mischief');
   });
 });
 
@@ -924,5 +980,109 @@ describe('arreglos del paso 2 (DECISIONS 352)', () => {
     );
     expect(kept.missing).toEqual([]);
     expect(withRequestedMarks(look, 'light skin').missing).toEqual([]);
+  });
+});
+
+describe('libros largos: pijama solo en la cama y objetos sin letras (DECISIONS 407)', () => {
+  const pajamas = { context: 'in pajamas at home', look: 'soft lilac pajamas with white stars' };
+  const scene = (
+    pageIndex: number,
+    outfit: string | null,
+    sceneGoal: string,
+    mustBeVisible: string[] = [],
+    continuityFacts: string[] = [],
+  ) => ({
+    pageIndex,
+    sceneGoal,
+    emotionalBeat: 'curiosidad',
+    mustBeVisible,
+    notVisible: [],
+    continuityFacts,
+    wordBudget: 20,
+    personalDetail: null,
+    outfit,
+    place: null,
+  });
+
+  it('reconoce la ropa de dormir y la escena en la cama', () => {
+    expect(isSleepwear(pajamas)).toBe(true);
+    expect(isSleepwear({ context: 'in the water', look: 'yellow swimsuit' })).toBe(false);
+    expect(isSleepwear({ context: 'night', look: 'a long camisón celeste' })).toBe(true);
+    expect(isBedScene(scene(0, null, 'Sofi se despierta temprano el domingo'))).toBe(true);
+    expect(isBedScene(scene(0, null, 'Goodnight', ['Sofi tucked in bed']))).toBe(true);
+    expect(isBedScene(scene(0, null, 'Sofi entra al pasillo', ['Sofi in her bedroom']))).toBe(
+      false,
+    );
+    expect(isBedScene(scene(0, null, 'Sofi desayuna', ['Sofi at the kitchen table']))).toBe(false);
+  });
+
+  it('la pijama de un domingo por la casa vuelve a la ropa de la lámina (Sofi entera, 14 dic)', () => {
+    const context = pajamas.context;
+    const { scenes, cleared } = sleepwearOnlyInBed(
+      [
+        scene(0, context, 'Sofi se despierta y mira la pared blanca', ['Sofi in bed']),
+        scene(
+          1,
+          context,
+          'Sofi, todavía en pijama, camina por el pasillo',
+          ['Sofi in the hallway in her lilac pajamas with stars, holding a yellow crayon'],
+          ['Sofi wears lilac pajamas with white stars', 'the hallway wall is white'],
+        ),
+        scene(2, null, 'Sofi dibuja un sol', ['Sofi drawing a big sun on the wall']),
+        scene(3, context, 'Mamá encuentra el sol', ["Sofi's lilac pajamas", 'Mamá smiling']),
+      ],
+      [pajamas, { context: 'in the water', look: 'yellow swimsuit' }],
+    );
+    expect(cleared).toEqual([1, 3]);
+    expect(scenes.map((item) => item.outfit)).toEqual([context, null, null, null]);
+    expect(scenes[1]?.sceneGoal).toBe('Sofi camina por el pasillo');
+    expect(scenes[1]?.mustBeVisible).toEqual(['Sofi in the hallway, holding a yellow crayon']);
+    expect(scenes[1]?.continuityFacts).toEqual(['the hallway wall is white']);
+    // Lo que solo nombraba la pijama se saca; lo demás queda.
+    expect(scenes[3]?.mustBeVisible).toEqual(['Mamá smiling']);
+    // La escena en la cama no se toca.
+    expect(scenes[0]?.mustBeVisible).toEqual(['Sofi in bed']);
+  });
+
+  it('otra ropa especial (el agua) no se toca', () => {
+    const { cleared } = sleepwearOnlyInBed(
+      [scene(0, 'in the water', 'Lola nada', ['Lola swimming in the sea'])],
+      [{ context: 'in the water', look: 'yellow swimsuit' }],
+    );
+    expect(cleared).toEqual([]);
+  });
+
+  it('el texto nombra otra ropa solo en las páginas marcadas', () => {
+    const prompt = buildStoryPrompt({
+      ...base,
+      age: 5,
+      plan: {
+        theme: 'Travesura',
+        arc: 'Del pasillo a la cama',
+        scenes: [scene(0, null, 'Pasillo'), scene(1, 'in bed in pajamas', 'Cama')],
+      },
+    });
+    expect(prompt).toContain('Página 2: Cama (curiosidad) · ropa: in bed in pajamas');
+    expect(prompt).not.toContain('Página 1: Pasillo (curiosidad) · ropa');
+    expect(prompt).toContain('solo en las páginas marcadas con «ropa:»');
+  });
+
+  it('los objetos que suelen llevar letras se piden lisos', () => {
+    const note = visualBibleNote(
+      {
+        props: [
+          { name: 'crayon box', look: 'a small yellow cardboard box' },
+          { name: 'red ball', look: 'a shiny red rubber ball' },
+        ],
+        places: [],
+        outfits: [],
+      },
+      { ...scene(0, null, 'Sofi'), props: ['crayon box', 'red ball'] },
+    );
+    expect(note).toContain(
+      'crayon box: a small yellow cardboard box (plain surfaces with no letters, numbers, words or logos)',
+    );
+    expect(note).toContain('red ball: a shiny red rubber ball.');
+    expect(note).not.toContain('red rubber ball (plain');
   });
 });

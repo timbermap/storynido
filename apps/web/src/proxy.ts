@@ -12,7 +12,7 @@ import {
   parseCountry,
 } from './lib/country';
 import { LOCALE_CHOICE_COOKIE } from './lib/locale-choice';
-import { SHARE_TARGETS, shortLinkDestination, shortLinkPiece } from './lib/share-links';
+import { SHARE_TARGETS, shortLinkDestination, shortLinkMatch } from './lib/share-links';
 import { clientIp, countryFromIp } from './lib/server/geoip';
 
 const intl = createIntlMiddleware(routing);
@@ -55,11 +55,18 @@ export default function proxy(request: NextRequest) {
 
   // Dirección corta impresa en la imagen compartida (storynido.com/gratis, DECISIONS 391): va a la
   // página en el idioma de quien entra, con los UTM de «imagen» para contarla en el panel.
-  const piece = needsLocale ? shortLinkPiece(request.nextUrl.pathname) : null;
-  if (piece) {
+  // storynido.com/tiktok (DECISIONS 392) va al mismo lugar con `utm_source=tiktok`.
+  const short = needsLocale ? shortLinkMatch(request.nextUrl.pathname) : null;
+  if (short) {
+    const { piece } = short;
     const locale = target ?? browserLocale ?? routing.defaultLocale;
     const localized = routing.pathnames[SHARE_TARGETS[piece]][locale];
-    const destination = shortLinkDestination(piece, `/${locale}${localized}`);
+    const destination = shortLinkDestination(
+      piece,
+      `/${locale}${localized}`,
+      short.source,
+      short.medium,
+    );
     const url = request.nextUrl.clone();
     url.pathname = destination.pathname;
     url.search = destination.search;
