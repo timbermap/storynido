@@ -122,6 +122,12 @@ const { values } = parseArgs({
     arms: { type: 'string', default: 'base' },
     /** Carpeta de una corrida anterior: sus láminas se reusan (no se gastan ni cambian). */
     laminas: { type: 'string' },
+    /**
+     * Foto (simulada) del protagonista, para un solo pedido (--only): como en producción, la ficha
+     * sale de leer la foto (describeCharacter) y la lámina se dibuja con la foto; tapa y páginas,
+     * con la lámina. Nunca fotos de chicos reales.
+     */
+    photo: { type: 'string' },
   },
 });
 
@@ -142,6 +148,17 @@ if (unknown.length > 0) {
   console.error(`Historia o estilo desconocidos: ${unknown.map((item) => item.id).join(', ')}`);
   process.exit(1);
 }
+
+if (values.photo && cases.length !== 1) {
+  console.error('--photo va con un solo pedido (--only caso).');
+  process.exit(1);
+}
+const photoImage: ImageData | null = values.photo
+  ? {
+      bytes: readFileSync(path.resolve(values.photo)),
+      mimeType: values.photo.endsWith('.png') ? 'image/png' : 'image/jpeg',
+    }
+  : null;
 
 const withImages = values.images && !values['no-images'];
 const pagesToDraw = Number(values.pages);
@@ -234,6 +251,18 @@ const spend = (usage: { costUsdMicros: number }) => {
   spent += usage.costUsdMicros;
   if (spent / 1_000_000 > budget) throw new Error('tope de presupuesto alcanzado');
 };
+
+if (photoImage && cases[0]) {
+  // Como al subir la foto: la IA lee la ficha y los rasgos; reemplazan a los inventados del pedido.
+  const described = await text.describeCharacter(photoImage);
+  spend(described.usage);
+  cases[0] = {
+    ...cases[0],
+    sheet: described.sheet,
+    traits: { ...described.traits, distinctive: null },
+  };
+  console.log('Ficha leída de la foto:', JSON.stringify(described.sheet));
+}
 
 type Verdict = 'pass' | 'fail' | 'repaired' | 'soft';
 interface Row {
@@ -521,6 +550,7 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
         seed: number,
         aspect: ArtAspect = '3:4',
         who: string = description,
+        photo: ImageData | null = null,
       ) => {
         // Un dibujo que se cuelga o que la moderación bloquea no tumba el caso: un reintento, como el
         // worker, que en el segundo intento saca los objetos con letras (Diario, 25 nov:
@@ -535,7 +565,7 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
               direction,
             }),
             stylePrompt: style.promptModifier,
-            character: { description: who, photo: null },
+            character: { description: who, photo },
             references,
             traitReferences: [],
             aspectRatio: aspect,
@@ -556,7 +586,7 @@ for (const [round, testCase, arm] of Array.from({ length: runs }, (_, index) => 
       const lamina =
         shared.lamina ??
         fixedLamina(testCase.id, round) ??
-        (await draw('lamina', CHARACTER_REFERENCE_SCENE, [], 0));
+        (await draw('lamina', CHARACTER_REFERENCE_SCENE, [], 0, '3:4', description, photoImage));
       shared.lamina = lamina;
       if (laminasDir || shared.look !== undefined) {
         await sharp(lamina.bytes)
