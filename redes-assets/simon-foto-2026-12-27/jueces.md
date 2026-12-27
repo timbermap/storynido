@@ -24,3 +24,7 @@ Mesa 2/5, «lo compraría» no (comprador 2, regalo 2, muestra gratis 4, compart
 - En la tapa y la lámina tiene la ropa de la foto (remera verde) y en el viaje el pijama: el cuento lo pone en pijama (es de ir a dormir).
 - Páginas 5 y 6: Simón descalzo en el planeta (menor).
 - La tapa sale sin título: el producto lo compone encima.
+
+## Fuente del texto (27 dic, Sebas: «y los fonts?»)
+Las páginas publicadas salieron con **Arial**: `compose-page.ts` pide «Quicksand, Arial» pero la Mac no tiene Quicksand instalada y el armado cae en Arial. El libro real de 0 a 6 años usa **Quicksand Bold** (DECISIONS 359, embebida en el PDF). Las páginas 04 a 13 de esta carpeta ya están en Quicksand Bold (34 px, mismo lugar y color), renderizadas con Chromium y la fuente de @fontsource. Comparación: `comparacion-fuente-arial-vs-quicksand.jpg` (izquierda Arial, derecha Quicksand).
+Pendiente: que `compose-page.ts` dibuje con la fuente real en cualquier máquina (hoy el examen y la mesa de jueces también ven Arial).
