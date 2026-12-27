@@ -10,7 +10,9 @@ Pedido de Sebas: mostrar el producto entero en redes, foto → personaje → lib
    - Página 3: había dos Simón (uno en el cohete y otro sobre los anillos) → uno solo.
    - Página 8 (sin texto): remera verde y choque de manos con Tito → pijama y festejan sin tocarse.
 
-Total: US$2,06 (tope US$3).
+   - Página 5 (después de publicar, Sebas: «mirá el cuerpo»): el cuerpo de Simón no encajaba (torso retorcido, brazo saliendo del pecho, zapatos marrones) → acostado boca abajo al borde del cráter, un brazo hacia la pelota, pantuflas azules, cara de concentración.
+
+Total: US$2,13 (tope US$3).
 
 ## Mesa de jueces (antes de los arreglos)
 Mesa 2/5, «lo compraría» no (comprador 2, regalo 2, muestra gratis 4, compartir 2, continuidad 2, el chico 4).
