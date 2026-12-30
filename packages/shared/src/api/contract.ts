@@ -1135,6 +1135,8 @@ const socialNetworkSchema = z.object({
   profileVisits: z.number().nullable(),
   /** TikTok: vistas acumuladas de los últimos videos (no es un número diario). */
   videoViews: z.number().nullable(),
+  /** Videos o publicaciones de la cuenta (TikTok: video_count, sin necesitar video.list). */
+  posts: z.number().nullable().default(null),
   /** TikTok: «me gusta» acumulados de la cuenta. */
   likes: z.number().nullable(),
   /** TikTok: los últimos videos con sus números. */

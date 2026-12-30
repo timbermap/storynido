@@ -378,9 +378,14 @@ export default function SocialPage() {
                             }
                           : {})}
                       />
-                      <Kpi label="Impresiones" value={num(network.impressions)} />
-                      <Kpi label="Alcance" value={num(network.reach)} />
-                      <Kpi label="Clics al sitio" value={num(network.clicks)} />
+                      {/* TikTok no informa impresiones, alcance ni clics por API: no mostramos «—» que parece roto. */}
+                      {network.network !== 'tiktok' && (
+                        <>
+                          <Kpi label="Impresiones" value={num(network.impressions)} />
+                          <Kpi label="Alcance" value={num(network.reach)} />
+                          <Kpi label="Clics al sitio" value={num(network.clicks)} />
+                        </>
+                      )}
                       {(network.network === 'instagram' || network.network === 'facebook') && (
                         <Kpi
                           label={
@@ -396,13 +401,17 @@ export default function SocialPage() {
                           <Kpi label="Me gusta" value={num(network.likes)} />
                           <Kpi
                             label="Videos"
-                            value={num(network.videos.length ? network.videos.length : null)}
-                            hint="Los últimos publicados"
+                            value={num(network.posts ?? (network.videos.length || null))}
+                            hint="Publicados en la cuenta"
                           />
                           <Kpi
                             label="Vistas (últimos videos)"
                             value={num(network.videoViews)}
-                            hint="Acumulado de los últimos 20"
+                            hint={
+                              network.videoViews === null
+                                ? 'TikTok no las da todavía: falta el permiso de videos (video.list) en la app'
+                                : 'Acumulado de los últimos 20'
+                            }
                           />
                         </>
                       )}
