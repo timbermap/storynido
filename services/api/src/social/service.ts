@@ -236,6 +236,10 @@ export function buildNetworkReport(
     .reverse()
     .map((row) => (row as Partial<SocialSnapshot>).likes)
     .find((value): value is number => typeof value === 'number');
+  const latestPosts = [...series]
+    .reverse()
+    .map((row) => (row as Partial<SocialSnapshot>).posts)
+    .find((value): value is number => typeof value === 'number');
   return {
     network,
     handle: SOCIAL_HANDLES[network],
@@ -251,6 +255,7 @@ export function buildNetworkReport(
     profileVisits: sum('profileVisits'),
     videoViews: latestViews ?? null,
     likes: latestLikes ?? null,
+    posts: latestPosts ?? null,
     videos: extra.videos ?? [],
     canAuthorize: extra.canAuthorize ?? false,
     daily: series.map((row) => {
