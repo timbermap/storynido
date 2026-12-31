@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@storynido/shared';
 
 import { ChristmasDeadline } from '@/components/stories/christmas-deadline';
-import { HeroCovers } from '@/components/home/hero-photo';
+import { HeroBooks } from '@/components/home/hero-photo';
 import { HeroFacts } from '@/components/home/hero-facts';
 import { PrintSoon } from '@/components/home/print-soon';
 import { FaqList, faqHighlights, parseFaqGroups } from '@/components/home/faq-list';
@@ -123,18 +123,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
           {/* En el celular, más chica para que entren el título, la imagen y el botón. */}
           <div className="order-3 mx-auto w-full max-w-[21rem] sm:max-w-[30rem] lg:order-none lg:max-w-none">
-            <HeroCovers
-              bookAlt={t('hero.sceneBookAlt')}
-              photoAlt={t('hero.scenePhotoAlt')}
-              photoLabel={t('hero.scenePhotoLabel')}
-              characterLabel={t('hero.sceneCharacterLabel')}
-              coverTitles={{
-                main: t('hero.coverTitleMain'),
-                left: t('hero.coverTitleLeft'),
-                right: t('hero.coverTitleRight'),
-              }}
+            <HeroBooks
+              alt={t('hero.booksAlt')}
               caption={t('formats.caption')}
-            />{' '}
+              pdfBadge={t('hero.pdfBadge')}
+              pdfLabel={t('hero.pdfNow')}
+              printLabel={printAvailable ? t('hero.printNow') : t('hero.printSoon')}
+            />
           </div>
         </div>
       </section>

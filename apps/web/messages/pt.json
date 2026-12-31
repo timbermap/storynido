@@ -158,15 +158,16 @@
       "photoAlt": "Sobre uma mesa de cozinha de madeira, uma polaroid do Tomás, de 5 anos, rindo com seus óculos vermelhos, e ao lado o livro impresso aberto na página em que o mesmo Tomás voa num foguete de papelão.",
       "pageAlt": "Ilustração de uma menina de franja em cima de uma colina, de braços abertos, gritando de alegria.",
       "familiasPhotoAlt": "Uma menina de 6 anos ri e aponta para o livro.",
-      "sceneBookAlt": "Três livros de exemplo com o título na capa; no da frente, um menino de óculos viaja em um foguete de papelão.",
       "scenePhotoAlt": "Foto de exemplo de um menino de 5 anos rindo, com óculos vermelhos.",
       "sceneCharacterAlt": "O mesmo menino desenhado como personagem da história.",
       "scenePhotoLabel": "a foto",
-      "sceneCharacterLabel": "o livro",
       "homeLeadDigital": "Você envia uma foto, escolhem juntos a aventura e em minutos vê a história ilustrada. Se adorar, recebe em digital na hora. O livro impresso chega em breve.",
       "coverTitleMain": "Tomás e o foguete de papelão",
-      "coverTitleLeft": "Lucas no vale dos dinossauros",
-      "coverTitleRight": "Sofia e o reino encantado"
+      "booksAlt": "Foto ilustrativa: numa estante, três livros de capa dura com Tomás, de 5 anos, como protagonista; ao lado, a foto dele numa polaroide e o personagem desenhado, e um tablet com outra história dele em PDF.",
+      "pdfBadge": "PDF",
+      "pdfNow": "A história em PDF, na hora",
+      "printSoon": "Livro impresso, em breve",
+      "printNow": "Também impresso em capa dura"
     },
     "trust": {
       "preview": "Prévia grátis antes de pagar",
