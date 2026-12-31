@@ -158,15 +158,16 @@
       "photoAlt": "On a wooden kitchen table, a polaroid of five-year-old Tomás laughing in his red glasses, and next to it the printed book open to the page where the same Tomás flies a cardboard rocket.",
       "pageAlt": "Illustration of a girl with bangs standing on a hill with her arms wide open, shouting with joy.",
       "familiasPhotoAlt": "A 6-year-old girl laughs and points toward the book.",
-      "sceneBookAlt": "Three sample books with their titles on the cover; on the front one, a boy with glasses rides a cardboard rocket.",
       "scenePhotoAlt": "Sample photo of a laughing 5-year-old boy with red glasses.",
       "sceneCharacterAlt": "The same boy drawn as the story’s character.",
       "scenePhotoLabel": "their photo",
-      "sceneCharacterLabel": "their book",
       "homeLeadDigital": "Upload a photo, pick the adventure together and in minutes you see their illustrated story. If you love it, you get it as a digital book instantly. The printed book is coming soon.",
       "coverTitleMain": "Tomás and the Cardboard Rocket",
-      "coverTitleLeft": "Leo in Dinosaur Valley",
-      "coverTitleRight": "Sophie and the Enchanted Kingdom"
+      "booksAlt": "Illustrative photo: on a shelf, three hardcover books starring Tomás, age 5; beside them his photo in a polaroid and his drawn character, and a tablet showing another of his stories as a PDF.",
+      "pdfBadge": "PDF",
+      "pdfNow": "Their story as a PDF, instantly",
+      "printSoon": "Printed book coming soon",
+      "printNow": "Also as a printed hardcover"
     },
     "trust": {
       "preview": "Free preview before you pay",

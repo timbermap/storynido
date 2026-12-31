@@ -215,120 +215,43 @@ export function HeroScene({
 }
 
 /**
- * Hero de la home, marca v4 (DECISIONS 374): las tapas de tres cuentos de muestra en abanico, como
- * protagonistas, y la foto de quien se ve en la tapa del medio. Todo es del elenco de muestra
- * (nunca un libro de cliente): el rótulo «Imagen ilustrativa» lo aclara.
+ * Hero de la home (Sebas, 31 dic): una foto realista de su foto → su personaje → varios libros
+ * impresos con él y la tablet con el PDF, para que se entienda que es un libro de verdad. Todo es
+ * del elenco de muestra (Tomás, DECISIONS 396: la foto va con sus propios libros). Debajo, una
+ * línea que dice cómo se recibe hoy: el PDF al instante y, mientras no se venda, el impreso «muy pronto».
  */
-export function HeroCovers({
-  bookAlt,
-  photoAlt,
-  photoLabel,
-  characterLabel,
-  coverTitles,
+export function HeroBooks({
+  alt,
   caption,
+  pdfBadge,
+  pdfLabel,
+  printLabel,
 }: {
-  bookAlt: string;
-  photoAlt: string;
-  photoLabel: string;
-  characterLabel: string;
-  /** Títulos en la franja de arriba de cada tapa, para que se lean como libros y no como dibujos sueltos. */
-  coverTitles?: { main: string; left: string; right: string };
+  alt: string;
   caption?: string;
+  pdfBadge: string;
+  pdfLabel: string;
+  printLabel: string;
 }) {
-  // Las tapas de muestra traen la franja del título vacía (el título se compone aparte): acá lo ponemos.
-  const title =
-    'pointer-events-none absolute inset-x-0 top-0 flex h-[21%] items-center justify-center px-[9%] text-center font-display leading-[1.08] font-semibold text-balance';
-  // Con el bloque de hojas a la derecha y abajo, cada tapa se lee como un libro y no como un dibujo
-  // suelto (Sebas, 6 dic: que StoryNido se asocie a libros).
-  const cover =
-    'absolute overflow-hidden rounded-[3px_8px_8px_3px] shadow-[1.5px_1.5px_0_#fffdf8,3px_3px_0_#e9dfcf,4.5px_4.5px_0_#fffdf8,6px_6px_0_#e9dfcf,7.5px_7.5px_0_#fffdf8,9px_9px_0_#d9ccb8,0_30px_60px_-22px_rgb(29_39_64/0.5),inset_7px_0_0_rgb(0_0_0/0.1)]';
   return (
-    <figure className="relative mx-auto aspect-[10/9] w-full max-w-[36rem] lg:max-w-none">
-      <div className={`${cover} top-[14%] left-0 z-[2] w-[44%] -rotate-[7deg]`}>
-        <ImageSlot
-          src="/samples/valle-de-los-dinosaurios.webp"
-          alt=""
-          width={1200}
-          height={1600}
-          priority
-          sizes="(min-width: 1024px) 240px, 40vw"
-          tone="bg-[#bfe3d3]"
-        />
-        {coverTitles && (
-          <span
-            aria-hidden="true"
-            className={`${title} text-[clamp(0.6rem,1.15vw,0.85rem)] text-navy`}
-          >
-            {coverTitles.left}
+    <div>
+      <HeroPhoto
+        src="/images/heroes/libros-personaje.webp"
+        alt={alt}
+        width={1600}
+        height={1194}
+        tone="bg-[#efe5d6]"
+        caption={caption}
+      />
+      <p className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm font-semibold sm:text-[0.95rem]">
+        <span className="inline-flex items-center gap-2 rounded-full border border-success/25 bg-card px-4 py-2 text-success shadow-[0_4px_14px_-6px_rgb(36_93_79/0.25)]">
+          <span className="rounded-[5px] bg-success px-1.5 py-0.5 text-[0.7rem] font-extrabold tracking-wide text-white">
+            {pdfBadge}
           </span>
-        )}
-      </div>
-      <div className={`${cover} top-[24%] right-0 z-[1] w-[40%] rotate-[8deg]`}>
-        <ImageSlot
-          src="/samples/reino-encantado.webp"
-          alt=""
-          width={1200}
-          height={1600}
-          priority
-          sizes="(min-width: 1024px) 220px, 36vw"
-          tone="bg-[#d9d3ef]"
-        />
-        {coverTitles && (
-          <span
-            aria-hidden="true"
-            className={`${title} text-[clamp(0.58rem,1.05vw,0.8rem)] text-navy`}
-          >
-            {coverTitles.right}
-          </span>
-        )}
-      </div>
-      <div className={`${cover} top-0 left-[25%] z-[3] w-[54%] rotate-[2deg]`}>
-        <ImageSlot
-          src="/samples/aventura-espacial.webp"
-          alt={bookAlt}
-          width={1200}
-          height={1600}
-          priority
-          sizes="(min-width: 1024px) 300px, 50vw"
-          tone="bg-[#26324a]"
-        />
-        {coverTitles && (
-          <span
-            aria-hidden="true"
-            className={`${title} text-[clamp(0.85rem,1.7vw,1.3rem)] text-white`}
-          >
-            {coverTitles.main}
-          </span>
-        )}
-      </div>
-      <div className="absolute bottom-0 left-[4%] z-[4] w-[27%] -rotate-[4deg] bg-white p-[2.4%] pb-[8%] shadow-[0_18px_40px_-16px_rgb(29_39_64/0.5)]">
-        <ImageSlot
-          src="/images/secciones/foto-real.webp"
-          alt={photoAlt}
-          width={900}
-          height={900}
-          priority
-          sizes="(min-width: 1024px) 150px, 26vw"
-          tone="bg-[#f4a493]"
-        />
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-[2.5%] text-center font-display text-[clamp(0.8rem,1.4vw,1rem)] text-muted-foreground italic"
-        >
-          {photoLabel}
+          {pdfLabel}
         </span>
-      </div>
-      <span
-        aria-hidden="true"
-        className="absolute bottom-[13%] left-[33%] z-[5] font-display text-[clamp(0.9rem,1.6vw,1.15rem)] font-medium text-primary italic"
-      >
-        → {characterLabel}
-      </span>
-      {caption && (
-        <figcaption className="absolute right-[2%] bottom-[2%] z-[5] rounded-full bg-white/85 px-2.5 py-0.5 text-[0.72rem] font-semibold text-foreground">
-          {caption}
-        </figcaption>
-      )}
-    </figure>
+        <span className="font-medium text-muted-foreground">{printLabel}</span>
+      </p>
+    </div>
   );
 }

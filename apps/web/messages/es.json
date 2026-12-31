@@ -158,15 +158,16 @@
       "photoAlt": "Sobre una mesa de cocina de madera, una polaroid de Tomás, de 5 años, riéndose con sus anteojos rojos, y a su lado el libro impreso abierto en la página donde el mismo Tomás vuela en un cohete de cartón.",
       "pageAlt": "Ilustración de una nena con flequillo parada sobre una colina, con los brazos abiertos y gritando de alegría.",
       "familiasPhotoAlt": "Una nena de 6 años se ríe y señala hacia el libro.",
-      "sceneBookAlt": "Tres libros de muestra con su título en la tapa; en el del frente, un niño con anteojos viaja en un cohete de cartón.",
       "scenePhotoAlt": "Foto de muestra de un niño de 5 años riéndose, con anteojos rojos.",
       "sceneCharacterAlt": "El mismo niño dibujado como personaje del cuento.",
       "scenePhotoLabel": "su foto",
-      "sceneCharacterLabel": "su libro",
       "homeLeadDigital": "Subes una foto, eligen juntos la aventura y en minutos ves su cuento ilustrado. Si te encanta, lo recibes en digital al instante. El libro impreso llega muy pronto.",
       "coverTitleMain": "Tomás y el cohete de cartón",
-      "coverTitleLeft": "Lucas en el valle de los dinosaurios",
-      "coverTitleRight": "Sofía y el reino encantado"
+      "booksAlt": "Foto ilustrativa: en un estante, tres libros de tapa dura con Tomás, de 5 años, de protagonista; a un lado su foto en una polaroid y su personaje dibujado, y una tablet con otro de sus cuentos en PDF.",
+      "pdfBadge": "PDF",
+      "pdfNow": "Su cuento en PDF, al instante",
+      "printSoon": "Libro impreso, muy pronto",
+      "printNow": "También impreso en tapa dura"
     },
     "trust": {
       "preview": "Vista previa gratis antes de pagar",
